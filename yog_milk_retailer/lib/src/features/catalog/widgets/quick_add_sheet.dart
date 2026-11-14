@@ -360,12 +360,16 @@ class QuickAddSheet extends ConsumerWidget {
                                     color: AppColors.secondary,
                                   ),
                                   const SizedBox(width: 3),
-                                  Text(
-                                    'Ordered $repeatCount times this month',
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.secondary,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
+                                  Flexible(
+                                    child: Text(
+                                      'Ordered $repeatCount times this month',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: AppColors.secondary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -373,6 +377,8 @@ class QuickAddSheet extends ConsumerWidget {
                               const SizedBox(height: 2),
                               Text(
                                 product.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.titleMedium.copyWith(
                                   color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,

@@ -515,31 +515,41 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${order.items.length} items · ${order.totalUnits} units',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${order.items.length} items · ${order.totalUnits} units',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '₹${order.totalPayable.toStringAsFixed(2)}',
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.primary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '₹${order.totalPayable.toStringAsFixed(2)}',
+                        style: AppTypography.titleMedium.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpacing.xs),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
                     height: 36,
                     child: YogButton.outline(
-                      label: 'View Details',
+                      label: 'Details',
                       height: 36,
                       isFullWidth: false,
                       onPressed: () {

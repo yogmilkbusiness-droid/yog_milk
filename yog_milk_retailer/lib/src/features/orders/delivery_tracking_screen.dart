@@ -46,6 +46,8 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           children: [
             Text(
               'Dawn Delivery Tracking',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppColors.primary,
@@ -53,6 +55,8 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             ),
             Text(
               'Order ${order.orderCode}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textSecondary,
               ),

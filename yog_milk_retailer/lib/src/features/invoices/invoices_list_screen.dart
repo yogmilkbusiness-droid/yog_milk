@@ -74,11 +74,15 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           children: [
             const Icon(Icons.receipt_long_rounded, color: AppColors.primary, size: 20),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              'Commercial Invoices',
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+            Expanded(
+              child: Text(
+                'Commercial Invoices',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],
@@ -221,6 +225,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                       ),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           pendingCount == 0 ? Icons.verified_user_rounded : Icons.pending_actions_rounded,

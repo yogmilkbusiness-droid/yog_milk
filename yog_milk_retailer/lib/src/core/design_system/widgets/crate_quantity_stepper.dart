@@ -77,6 +77,8 @@ class CrateQuantityStepper extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             _buildCrateText(crateCount, looseCount),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppTypography.labelSmall.copyWith(
               color: AppColors.secondary,
               fontWeight: FontWeight.w600,
@@ -96,10 +98,15 @@ class CrateQuantityStepper extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadius.radiusMd,
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        constraints: const BoxConstraints(
+          minWidth: 42,
+          minHeight: 42,
+        ),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(AppSpacing.xs),
         child: Icon(
           icon,
-          size: 18,
+          size: 20,
           color: isEnabled ? AppColors.primary : AppColors.textMuted,
         ),
       ),

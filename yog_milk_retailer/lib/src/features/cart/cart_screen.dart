@@ -407,7 +407,7 @@ class CartScreen extends ConsumerWidget {
 
                     // Stepper
                     Container(
-                      height: 32,
+                      height: 36,
                       decoration: BoxDecoration(
                         color: AppColors.surfaceContainerLow,
                         borderRadius: AppRadius.radiusMd,
@@ -416,9 +416,9 @@ class CartScreen extends ConsumerWidget {
                       child: Row(
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.remove, size: 14),
+                            icon: const Icon(Icons.remove, size: 16),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 28),
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                             onPressed: () {
                               cartNotifier.updateItemQuantity(
                                 item.productId,
@@ -437,9 +437,9 @@ class CartScreen extends ConsumerWidget {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.add, size: 14),
+                            icon: const Icon(Icons.add, size: 16),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 28),
+                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                             onPressed: () {
                               cartNotifier.updateItemQuantity(
                                 item.productId,
@@ -820,27 +820,37 @@ class CartScreen extends ConsumerWidget {
         top: false,
         child: Row(
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${cart.totalUnits} items (${cart.totalCrates} crates)',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                Text(
-                  '₹${cart.totalPayable.toStringAsFixed(2)}',
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: AppSpacing.base),
             Expanded(
+              flex: 4,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${cart.totalUnits} items (${cart.totalCrates} crates)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '₹${cart.totalPayable.toStringAsFixed(2)}',
+                      style: AppTypography.headlineSmall.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              flex: 5,
               child: YogButton(
                 label: !isWindowOpen
                     ? 'Ordering Closed'

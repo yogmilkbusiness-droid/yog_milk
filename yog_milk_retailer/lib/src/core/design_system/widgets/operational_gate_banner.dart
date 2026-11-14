@@ -58,18 +58,14 @@ class OperationalGateBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      isOpen
-                          ? 'Ordering Window Open'
-                          : 'Ordering Window Closed',
-                      style: AppTypography.titleMedium.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                Text(
+                  isOpen
+                      ? 'Ordering Window Open'
+                      : 'Ordering Window Closed',
+                  style: AppTypography.titleMedium.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(

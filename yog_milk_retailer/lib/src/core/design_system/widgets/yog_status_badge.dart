@@ -47,11 +47,15 @@ class YogStatusBadge extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs + 2),
           ],
-          Text(
-            displayText,
-            style: AppTypography.labelSmall.copyWith(
-              color: style.textColor,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              displayText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelSmall.copyWith(
+                color: style.textColor,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

@@ -432,7 +432,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
               onPressed: () {
                 ref.read(authControllerProvider.notifier).signOut();
-                context.go('/auth/sign-in');
+                context.go('/welcome');
               },
             ),
           ),
@@ -696,7 +696,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         borderRadius: AppRadius.radiusXl,
         border: Border.all(color: AppColors.borderSubtle),
       ),
-      child: Column(children: children),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadius.radiusXl,
+        child: Column(children: children),
+      ),
     );
   }
 

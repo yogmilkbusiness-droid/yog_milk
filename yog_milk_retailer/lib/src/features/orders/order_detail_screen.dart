@@ -438,11 +438,15 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  order.orderStatusLabel,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w800,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    order.orderStatusLabel,
+                    maxLines: 1,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -478,13 +482,17 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  order.paymentStatusLabel,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: isPending
-                        ? const Color(0xFF856404)
-                        : AppColors.onStatusSuccess,
-                    fontWeight: FontWeight.w800,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    order.paymentStatusLabel,
+                    maxLines: 1,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: isPending
+                          ? const Color(0xFF856404)
+                          : AppColors.onStatusSuccess,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -512,11 +520,15 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  order.deliveryStatusLabel,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    order.deliveryStatusLabel,
+                    maxLines: 1,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],

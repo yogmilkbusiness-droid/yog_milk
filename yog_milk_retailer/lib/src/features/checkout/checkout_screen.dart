@@ -506,11 +506,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             color: AppColors.secondary,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            'Instant verified confirmation · Mock Gateway',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.secondary,
-                              fontWeight: FontWeight.w700,
+                          Expanded(
+                            child: Text(
+                              'Instant verified confirmation · Mock Gateway',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.secondary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -606,13 +610,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Cash on Delivery (COD)',
-                            style: AppTypography.titleMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                          Expanded(
+                            child: Text(
+                              'Cash on Delivery (COD)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.titleMedium.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: AppSpacing.xs),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.sm,

@@ -114,6 +114,8 @@ class YogProductCard extends StatelessWidget {
                 // Product Title
                 Text(
                   title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -127,6 +129,8 @@ class YogProductCard extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: Text(
                       '${fatPercentage!.toStringAsFixed(1)}% FAT • ${snfPercentage!.toStringAsFixed(1)}% SNF',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.secondary,
                         fontWeight: FontWeight.w600,
@@ -137,6 +141,8 @@ class YogProductCard extends StatelessWidget {
                 // Crate rule subtitle
                 Text(
                   '1 Crate = $unitsPerCrate pkts (₹${cratePrice.toStringAsFixed(2)})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -148,22 +154,31 @@ class YogProductCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '₹${wholesalePrice.toStringAsFixed(2)}',
-                          style: AppTypography.metricMedium,
-                        ),
-                        Text(
-                          'Wholesale / unit',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 10,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '₹${wholesalePrice.toStringAsFixed(2)}',
+                              style: AppTypography.metricMedium,
+                            ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            'Wholesale / unit',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textMuted,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: AppSpacing.sm),
                     if (isAvailable) ...[
                       if (currentQuantity == 0)
                         SizedBox(

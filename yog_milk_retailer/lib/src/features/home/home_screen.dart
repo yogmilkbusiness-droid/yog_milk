@@ -168,11 +168,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Row(
             children: [
-              Text(
-                shopName,
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+              Flexible(
+                child: Text(
+                  shopName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -188,6 +192,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           Text(
             area,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppTypography.labelSmall.copyWith(
               color: AppColors.textMuted,
             ),
@@ -494,23 +500,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.history_rounded,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    'Order Usual (Reorder Last Basket)',
-                    style: AppTypography.titleSmall.copyWith(
-                      fontWeight: FontWeight.w800,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.history_rounded,
                       color: AppColors.primary,
+                      size: 20,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        'Order Usual (Reorder Last Basket)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpacing.xs),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -533,26 +546,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryContainer,
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Gir Cow A2 Milk 1L',
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Gir Cow A2 Milk 1L',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 'x 36 pkts',
                 style: AppTypography.bodySmall.copyWith(
@@ -566,26 +586,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryContainer,
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Spiced Masala Taak 200ml',
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Spiced Masala Taak 200ml',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 'x 48 pkts',
                 style: AppTypography.bodySmall.copyWith(
@@ -833,20 +860,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Recent Commercial Invoices (Non-GST)',
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+            Expanded(
+              child: Text(
+                'Recent Commercial Invoices (Non-GST)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             InkWell(
               onTap: () => context.push('/invoices'),
-              child: Text(
-                'View All',
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.secondary,
-                  fontWeight: FontWeight.w700,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                child: Text(
+                  'View All',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.secondary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -877,20 +912,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Recent Operational Notices',
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+            Expanded(
+              child: Text(
+                'Recent Operational Notices',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             InkWell(
               onTap: () => context.push('/notifications'),
-              child: Text(
-                'View All',
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.secondary,
-                  fontWeight: FontWeight.w700,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                child: Text(
+                  'View All',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.secondary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -933,73 +976,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         borderRadius: AppRadius.radiusLg,
         border: Border.all(color: AppColors.borderSubtle),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Prototype Test Bench',
-                style: AppTypography.titleSmall.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: AppRadius.radiusPill,
-                ),
-                child: Text(
-                  'STAGE 1 DEMO',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: Colors.white,
-                    fontSize: 9,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Prototype Test Bench',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.titleSmall.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: AppRadius.radiusPill,
+                  ),
+                  child: Text(
+                    'STAGE 1 DEMO',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: Colors.white,
+                      fontSize: 9,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: AppSpacing.md),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Ordering Window Gate (Rule 4.1)',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
-            ],
-          ),
-          const Divider(height: AppSpacing.md),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Ordering Window Gate (Rule 4.1)',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              subtitle: Text(
+                scheduleState.isWindowOpen
+                    ? 'Currently OPEN (07:00 - 17:00 IST)'
+                    : 'Currently CLOSED (Order submit blocked)',
+                style: const TextStyle(fontSize: 10),
+              ),
+              value: scheduleState.isWindowOpen,
+              onChanged: (val) {
+                ref.read(scheduleProvider.notifier).toggleWindow(val);
+              },
             ),
-            subtitle: Text(
-              scheduleState.isWindowOpen
-                  ? 'Currently OPEN (07:00 - 17:00 IST)'
-                  : 'Currently CLOSED (Order submit blocked)',
-              style: const TextStyle(fontSize: 10),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Pending Payment Block (Rule 4.4)',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                hasPendingBlock
+                    ? 'ACTIVE: Order #YM-2026-8841 due ₹2,450.00 blocks new orders'
+                    : 'CLEARED: Zero outstanding debt',
+                style: const TextStyle(fontSize: 10),
+              ),
+              value: hasPendingBlock,
+              onChanged: (val) {
+                ref
+                    .read(authControllerProvider.notifier)
+                    .setPendingPaymentBlock(val);
+              },
             ),
-            value: scheduleState.isWindowOpen,
-            onChanged: (val) {
-              ref.read(scheduleProvider.notifier).toggleWindow(val);
-            },
-          ),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Pending Payment Block (Rule 4.4)',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(
-              hasPendingBlock
-                  ? 'ACTIVE: Order #YM-2026-8841 due ₹2,450.00 blocks new orders'
-                  : 'CLEARED: Zero outstanding debt',
-              style: const TextStyle(fontSize: 10),
-            ),
-            value: hasPendingBlock,
-            onChanged: (val) {
-              ref
-                  .read(authControllerProvider.notifier)
-                  .setPendingPaymentBlock(val);
-            },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

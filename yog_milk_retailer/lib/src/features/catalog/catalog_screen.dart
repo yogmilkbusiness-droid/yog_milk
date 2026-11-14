@@ -472,23 +472,30 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.wb_twilight_rounded,
-                                size: 16,
-                                color: AppColors.secondary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Order by 5:00 PM for 5:30 AM Dawn Delivery',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.wb_twilight_rounded,
+                                  size: 16,
+                                  color: AppColors.secondary,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Order by 5:00 PM for 5:30 AM Dawn Delivery',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.labelSmall.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             '100% Pure A2',
                             style: AppTypography.labelSmall.copyWith(
@@ -601,64 +608,78 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: const BoxDecoration(
-                                color: AppColors.secondary,
-                                shape: BoxShape.circle,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.secondary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.water_drop_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
                               ),
-                              child: const Icon(
-                                Icons.water_drop_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'View Basket',
-                                      style:
-                                          AppTypography.titleSmall.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'View Basket',
+                                          style:
+                                              AppTypography.titleSmall.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Expanded(
+                                          child: Text(
+                                            '• ${cartState.totalUnits} items (${cartState.totalCrates} crates)',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style:
+                                                AppTypography.labelSmall.copyWith(
+                                              color: AppColors.secondaryLight,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 6),
                                     Text(
-                                      '• ${cartState.totalUnits} items (${cartState.totalCrates} crates)',
-                                      style:
-                                          AppTypography.labelSmall.copyWith(
-                                        color: AppColors.secondaryLight,
-                                        fontWeight: FontWeight.w700,
+                                      'Dawn Drop · Tomorrow 5:30 AM',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: Colors.white70,
+                                        fontSize: 10,
                                       ),
                                     ),
                                   ],
                                 ),
-                                Text(
-                                  'Dawn Drop · Tomorrow 5:30 AM',
-                                  style: AppTypography.labelSmall.copyWith(
-                                    color: Colors.white70,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: AppSpacing.sm),
                         Row(
                           children: [
-                            Text(
-                              '₹${cartState.totalPayable.toStringAsFixed(2)}',
-                              style: AppTypography.titleMedium.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '₹${cartState.totalPayable.toStringAsFixed(2)}',
+                                style: AppTypography.titleMedium.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 4),

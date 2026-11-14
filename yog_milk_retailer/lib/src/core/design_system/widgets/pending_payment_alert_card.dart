@@ -81,7 +81,7 @@ class PendingPaymentAlertCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           SizedBox(
             width: double.infinity,
-            height: 38,
+            height: 40,
             child: OutlinedButton(
               onPressed: onViewOrder,
               style: OutlinedButton.styleFrom(
@@ -93,16 +93,20 @@ class PendingPaymentAlertCard extends StatelessWidget {
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppRadius.radiusMd,
                 ),
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    'View Order #$orderCode Details',
-                    style: AppTypography.labelMedium.copyWith(
-                      color: AppColors.statusError,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      'View Order #$orderCode Details',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelMedium.copyWith(
+                        color: AppColors.statusError,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),

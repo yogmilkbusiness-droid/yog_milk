@@ -59,25 +59,33 @@ class YogOrderCard extends StatelessWidget {
             // Row 1: Order Code, Date & Order Status Badge
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '#$orderCode',
-                      style: AppTypography.titleSmall.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '#$orderCode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
                       ),
-                    ),
-                    Text(
-                      formattedDate,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textMuted,
+                      Text(
+                        formattedDate,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 YogStatusBadge(status: orderStatus),
               ],
             ),
@@ -100,32 +108,40 @@ class YogOrderCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '$paymentMethod • ',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textSecondary,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '$paymentMethod • ',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
+                          YogStatusBadge(
+                            status: paymentStatus,
+                            customLabel: isPaymentPending
+                                ? 'Payment Due'
+                                : 'Paid',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '₹${totalAmount.toStringAsFixed(2)}',
+                          style: AppTypography.metricMedium,
                         ),
-                        YogStatusBadge(
-                          status: paymentStatus,
-                          customLabel: isPaymentPending
-                              ? 'Payment Due'
-                              : 'Paid',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      '₹${totalAmount.toStringAsFixed(2)}',
-                      style: AppTypography.metricMedium,
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 SizedBox(
                   height: 36,
                   child: YogButton(
