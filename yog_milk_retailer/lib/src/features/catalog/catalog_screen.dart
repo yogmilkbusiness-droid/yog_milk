@@ -136,27 +136,35 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: AppColors.secondary,
-                                shape: BoxShape.circle,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.secondary,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Dawn Batch Dispatched · Chilled at 4°C',
-                              style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w600,
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  'Dawn Batch Dispatched · Chilled at 4°C',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.textSecondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: AppSpacing.xs),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
                               Icons.location_on_rounded,
@@ -166,6 +174,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             const SizedBox(width: 2),
                             Text(
                               area,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
@@ -496,11 +506,23 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            '100% Pure A2',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.secondary,
-                              fontWeight: FontWeight.w700,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withValues(alpha: 0.1),
+                              borderRadius: AppRadius.radiusPill,
+                            ),
+                            child: Text(
+                              '100% Pure A2',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.secondary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -537,7 +559,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       AppSpacing.base,
                       AppSpacing.sm,
                       AppSpacing.base,
-                      120, // Extra padding for floating cart bar
+                      130, // Extra padding ensures last product is completely visible above floating cart bar
                     ),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
@@ -640,7 +662,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        Expanded(
+                                        Flexible(
                                           child: Text(
                                             '• ${cartState.totalUnits} items (${cartState.totalCrates} crates)',
                                             maxLines: 1,

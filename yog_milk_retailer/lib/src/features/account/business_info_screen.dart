@@ -22,7 +22,7 @@ class BusinessInfoScreen extends ConsumerWidget {
     final businessName = profile?.businessName ?? 'Om Sai Dairy & Sweets';
     final ownerName = profile?.ownerName ?? 'Ramesh Patil';
     final phone = profile?.phone ?? '+91 98220 12345';
-    const email = 'ramesh.patil.dairy@gmail.com';
+    final email = profile?.email ?? 'ramesh.patil.dairy@gmail.com';
     const fssaiLicense = '21522026000412';
     const tradeLicense = 'MH-PN-RET-2024-9912';
     final registeredAddress = profile?.deliveryAddress ??

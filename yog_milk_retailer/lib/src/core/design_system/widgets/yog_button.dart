@@ -89,14 +89,16 @@ class YogButton extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
               ],
               Flexible(
-                child: Text(
-                  label,
-                  style: AppTypography.labelLarge.copyWith(
-                    color: colors.fg,
-                    letterSpacing: 0.2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: AppTypography.labelLarge.copyWith(
+                      color: colors.fg,
+                      letterSpacing: 0.2,
+                    ),
+                    maxLines: 1,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
                 ),
               ),
             ],

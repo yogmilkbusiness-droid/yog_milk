@@ -87,6 +87,8 @@ class QuickAddSheet extends ConsumerWidget {
                         children: [
                           Text(
                             'Quick Add · Your Usual Items',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTypography.headlineSmall.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
@@ -95,6 +97,8 @@ class QuickAddSheet extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                             'Daily morning essentials & fast re-stock',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -141,6 +145,8 @@ class QuickAddSheet extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           'Ordering open · closes today 5:00 PM',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelMedium.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -230,6 +236,8 @@ class QuickAddSheet extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         "$shopName's Daily Basket",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleMedium.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w800,
@@ -430,8 +438,8 @@ class QuickAddSheet extends ConsumerWidget {
                                   children: [
                                     IconButton(
                                       constraints: const BoxConstraints(
-                                        minWidth: 32,
-                                        minHeight: 32,
+                                        minWidth: 36,
+                                        minHeight: 36,
                                       ),
                                       padding: EdgeInsets.zero,
                                       icon: const Icon(
@@ -443,17 +451,20 @@ class QuickAddSheet extends ConsumerWidget {
                                         cartNotifier.decrementUnit(product);
                                       },
                                     ),
-                                    Text(
-                                      '$qtyInCart',
-                                      style: AppTypography.titleSmall.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                                      child: Text(
+                                        '$qtyInCart',
+                                        style: AppTypography.titleSmall.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
                                     ),
                                     IconButton(
                                       constraints: const BoxConstraints(
-                                        minWidth: 32,
-                                        minHeight: 32,
+                                        minWidth: 36,
+                                        minHeight: 36,
                                       ),
                                       padding: EdgeInsets.zero,
                                       icon: const Icon(

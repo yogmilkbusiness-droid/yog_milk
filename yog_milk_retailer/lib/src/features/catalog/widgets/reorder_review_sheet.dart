@@ -249,94 +249,112 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                   final currentPrice = product?.wholesalePrice ?? item.unitPrice;
                   final lineTotal = currentPrice * item.quantity;
 
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: isAvailable ? Colors.white : AppColors.surfaceContainerLow,
-                      borderRadius: AppRadius.radiusLg,
-                      border: Border.all(
-                        color: isChecked
-                            ? AppColors.primary
-                            : AppColors.borderSubtle,
-                        width: isChecked ? 1.5 : 1.0,
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Checkbox
-                        Checkbox(
-                          value: isChecked,
-                          onChanged: isAvailable
-                              ? (val) {
-                                  setState(() {
-                                    _selectedItemIds[item.productId] =
-                                        val ?? false;
-                                  });
-                                }
-                              : null,
-                          activeColor: AppColors.primary,
+                  return InkWell(
+                    onTap: isAvailable
+                        ? () {
+                            setState(() {
+                              _selectedItemIds[item.productId] = !isChecked;
+                            });
+                          }
+                        : null,
+                    borderRadius: AppRadius.radiusLg,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: isAvailable ? Colors.white : AppColors.surfaceContainerLow,
+                        borderRadius: AppRadius.radiusLg,
+                        border: Border.all(
+                          color: isChecked
+                              ? AppColors.primary
+                              : AppColors.borderSubtle,
+                          width: isChecked ? 1.5 : 1.0,
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        // Details
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.productName,
-                                style: AppTypography.titleMedium.copyWith(
-                                  color: isAvailable
-                                      ? AppColors.textPrimary
-                                      : AppColors.textMuted,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${item.packSize} • Qty: ${item.quantity} (${item.crateCount} crates)',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              if (!isAvailable) ...[
-                                const SizedBox(height: AppSpacing.xs),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.sm,
-                                    vertical: AppSpacing.xxs,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Checkbox
+                          Checkbox(
+                            value: isChecked,
+                            onChanged: isAvailable
+                                ? (val) {
+                                    setState(() {
+                                      _selectedItemIds[item.productId] =
+                                          val ?? false;
+                                    });
+                                  }
+                                : null,
+                            activeColor: AppColors.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          // Details
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.productName,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.titleMedium.copyWith(
+                                    color: isAvailable
+                                        ? AppColors.textPrimary
+                                        : AppColors.textMuted,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.statusErrorContainer,
-                                    borderRadius: AppRadius.radiusPill,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${item.packSize} • Qty: ${item.quantity} (${item.crateCount} crates)',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.textSecondary,
                                   ),
-                                  child: Text(
-                                    'Currently unavailable • Dawn quota full',
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.onStatusError,
-                                      fontWeight: FontWeight.w600,
+                                ),
+                                if (!isAvailable) ...[
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.sm,
+                                      vertical: AppSpacing.xxs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.statusErrorContainer,
+                                      borderRadius: AppRadius.radiusPill,
+                                    ),
+                                    child: Text(
+                                      'Currently unavailable • Dawn quota full',
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: AppColors.onStatusError,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
-                        ),
-                        // Line Price
-                        Text(
-                          '₹${lineTotal.toStringAsFixed(2)}',
-                          style: AppTypography.titleMedium.copyWith(
-                            color: isAvailable
-                                ? AppColors.primary
-                                : AppColors.textMuted,
-                            fontWeight: FontWeight.w700,
-                            decoration: isAvailable
-                                ? null
-                                : TextDecoration.lineThrough,
+                          const SizedBox(width: AppSpacing.sm),
+                          // Line Price
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '₹${lineTotal.toStringAsFixed(2)}',
+                              style: AppTypography.titleMedium.copyWith(
+                                color: isAvailable
+                                    ? AppColors.primary
+                                    : AppColors.textMuted,
+                                fontWeight: FontWeight.w700,
+                                decoration: isAvailable
+                                    ? null
+                                    : TextDecoration.lineThrough,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 }),

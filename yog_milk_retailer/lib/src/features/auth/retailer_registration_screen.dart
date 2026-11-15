@@ -27,6 +27,7 @@ class _RetailerRegistrationScreenState
   );
   final _ownerNameController = TextEditingController(text: 'Suresh Shinde');
   final _phoneController = TextEditingController(text: '98220 77665');
+  final _emailController = TextEditingController(text: 'krishna.dairy@example.com');
   final _addressController = TextEditingController(
     text: 'Shop 2, Karve Road, Deccan',
   );
@@ -41,6 +42,7 @@ class _RetailerRegistrationScreenState
     _shopNameController.dispose();
     _ownerNameController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
     _addressController.dispose();
     _pincodeController.dispose();
     _fssaiController.dispose();
@@ -58,6 +60,7 @@ class _RetailerRegistrationScreenState
             businessName: _shopNameController.text.trim(),
             ownerName: _ownerNameController.text.trim(),
             phone: '+91 ${_phoneController.text.trim()}',
+            email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
             deliveryAddress:
                 '${_addressController.text.trim()}, Pune ${_pincodeController.text.trim()}',
             city: 'Pune',
@@ -148,6 +151,18 @@ class _RetailerRegistrationScreenState
                   keyboardType: TextInputType.phone,
                   prefixIcon: const Icon(
                     Icons.phone_outlined,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                YogTextField(
+                  label: 'Email Address (Optional)',
+                  hint: 'e.g. shop@example.com',
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
                     color: AppColors.primary,
                     size: 20,
                   ),

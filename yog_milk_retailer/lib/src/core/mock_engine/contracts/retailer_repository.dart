@@ -6,6 +6,7 @@ class RetailerProfileEntity {
   final String businessName; // e.g. "Om Sai Dairy & Sweets"
   final String ownerName; // e.g. "Ramesh Patil"
   final String phone;
+  final String? email;
   final String city; // "Pune"
   final String area; // "Kothrud"
   final String deliveryAddress;
@@ -19,6 +20,7 @@ class RetailerProfileEntity {
     required this.businessName,
     required this.ownerName,
     required this.phone,
+    this.email,
     required this.city,
     required this.area,
     required this.deliveryAddress,

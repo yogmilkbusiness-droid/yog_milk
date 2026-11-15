@@ -352,6 +352,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         const SizedBox(height: AppSpacing.xs),
         Text(
           product.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.headlineSmall.copyWith(
             color: AppColors.primary,
             fontWeight: FontWeight.w800,
@@ -360,6 +362,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         const SizedBox(height: 2),
         Text(
           product.description,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.bodySmall.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -606,17 +610,25 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      row.$1,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                    Expanded(
+                      flex: 4,
+                      child: Text(
+                        row.$1,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                    Text(
-                      row.$2,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      flex: 5,
+                      child: Text(
+                        row.$2,
+                        textAlign: TextAlign.end,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -753,6 +765,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Row(
                     children: [
                       IconButton(
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 48,
+                        ),
+                        padding: EdgeInsets.zero,
                         icon: const Icon(Icons.remove, size: 18),
                         onPressed: _selectedCrates > 1
                             ? () {
@@ -783,6 +800,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         ),
                       ),
                       IconButton(
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 48,
+                        ),
+                        padding: EdgeInsets.zero,
                         icon: const Icon(Icons.add, size: 18),
                         onPressed: () {
                           setState(() => _selectedCrates++);
