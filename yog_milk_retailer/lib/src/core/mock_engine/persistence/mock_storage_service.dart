@@ -103,6 +103,11 @@ class MockStorageService {
     return prefs?.getString(_keyRetailerId);
   }
 
+  static Future<void> clearActiveRetailerId() async {
+    final prefs = await _getPrefs();
+    await prefs?.remove(_keyRetailerId);
+  }
+
   // ==========================================
   // ADDRESSES PERSISTENCE
   // ==========================================
@@ -186,6 +191,8 @@ class MockStorageService {
         'totalPayable': o.totalPayable,
         'deliveryAddress': o.deliveryAddress,
         'deliveryReference': o.deliveryReference,
+        'driverName': o.driverName,
+        'driverPhone': o.driverPhone,
         'specialInstructions': o.specialInstructions,
         'invoiceNumber': o.invoiceNumber,
         'statusHistory': o.statusHistory.map((h) => {
@@ -285,6 +292,8 @@ class MockStorageService {
           totalPayable: (m['totalPayable'] as num).toDouble(),
           deliveryAddress: m['deliveryAddress'] as String,
           deliveryReference: m['deliveryReference'] as String,
+          driverName: m['driverName'] as String?,
+          driverPhone: m['driverPhone'] as String?,
           specialInstructions: m['specialInstructions'] as String?,
           invoiceNumber: m['invoiceNumber'] as String?,
           statusHistory: statusHistoryList,

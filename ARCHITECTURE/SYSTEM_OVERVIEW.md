@@ -41,7 +41,7 @@ YOG MILK is an enterprise-grade B2B dairy commerce and logistics coordination pl
 │                                                                                                  │
 │   ┌───────────────────────────────┐  ┌──────────────────────────────┐  ┌─────────────────────┐   │
 │   │  Supabase Auth & RBAC         │  │  PostgreSQL 15+ Relational   │  │  Supabase Storage   │   │
-│   │  (Google OAuth + Phone OTP)   │  │  (Orders, Payments, Items)   │  │  (Private PDF Bills)│   │
+│   │  (Phone OTP + MSG91 Hook)     │  │  (Orders, Payments, Items)   │  │  (Private PDF Bills)│   │
 │   ├───────────────────────────────┤  ├──────────────────────────────┤  ├─────────────────────┤   │
 │   │  Supabase Edge Functions      │  │  Row Level Security (RLS)    │  │  Realtime Engine    │   │
 │   │  (Schedule gate & verification│  │  (Multi-tenant isolation)    │  │  (Live status sync) │   │
@@ -157,3 +157,21 @@ The following business items from Section 15 of Master Plan v2.0 require client 
 | **OD-006** | COD Proof | Mandatory offline proof required. | **Mandatory text voucher/receipt # and staff note** |
 | **OD-007** | Invoice Legal | Final legal supplier name and FSSAI number. | **"YOG MILK DAIRY PRODUCTS PVT. LTD." / FSSAI #11519036000281** |
 | **OD-008** | Pricing Tiers | Universal wholesale pricing vs retailer-specific. | **Universal wholesale pricing by SKU** |
+
+---
+
+## 7. MSG91 + Supabase Phone Authentication Architecture (Planned — PENDING)
+
+> [!IMPORTANT]
+> **Status: PENDING Backend Phase.** Current Phase 4 uses `MockAuthRepository` (in-memory UI simulation with dev-only OTP `123456`). No live Supabase Auth, Send SMS Hook, or MSG91 credentials are configured in this phase.
+
+- **Single Authentication Authority:** **Supabase Auth** (`signInWithOtp` / `verifyOtp`) manages all OTP generation, expiration, rate limiting, and JWT session issuance. MSG91 is used **strictly** for SMS delivery via Supabase's **Send SMS Hook** (Edge Function), never as an independent second OTP verification system.
+- **Planned Delivery Flow:**
+  ```text
+  Flutter Retailer App -> Supabase Auth -> Supabase Send SMS Hook (Edge Function) -> MSG91 SMS API -> Retailer Mobile (+91)
+  ```
+- **Onboarding & Approval Gate:**
+  - Verified OTP establishes an authenticated Supabase session (`auth.uid()`).
+  - Existing retailers route by `approval_status`: `ACTIVE` -> Home Dashboard; `PENDING_APPROVAL` -> Approval Pending; `SUSPENDED` / `REJECTED` / `DEACTIVATED` -> Account Status screen.
+  - Unregistered verified phone numbers route to the 4-step Business Registration flow (locked verified mobile number) and submit into `PENDING_APPROVAL`.
+- **Planned Backend Environment Variables (Deferred):** `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_SENDER_ID`, `SEND_SMS_HOOK_SECRET`. Never exposed to Flutter or Next.js client bundles.

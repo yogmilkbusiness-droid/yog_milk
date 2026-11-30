@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yog_milk_retailer/src/core/localization/app_localizations.dart';
 import 'package:yog_milk_retailer/src/features/auth/approval_pending_screen.dart';
 import 'package:yog_milk_retailer/src/features/auth/welcome_screen.dart';
 import 'package:yog_milk_retailer/src/features/home/home_screen.dart';
@@ -38,13 +40,23 @@ void main() {
   testWidgets('Welcome screen smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(
       const ProviderScope(
-        child: MaterialApp(home: WelcomeScreen()),
+        child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: WelcomeScreen(),
+        ),
       ),
     );
 
-    expect(find.text('Retailer Sign In'), findsOneWidget);
-    expect(find.text('Send OTP'), findsOneWidget);
-    expect(find.text('Sign In with Google (1-Tap Mock)'), findsOneWidget);
+    expect(find.text('Welcome to Yog Milk'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('+91'), findsOneWidget);
+    expect(find.textContaining('Google'), findsNothing);
   });
 
   testWidgets('Approval pending screen smoke test', (WidgetTester tester) async {
@@ -56,7 +68,7 @@ void main() {
 
     expect(find.text('Application Submitted'), findsOneWidget);
     expect(find.text('#APP-2026-7719'), findsOneWidget);
-    expect(find.text('Explore Catalog (View Only)'), findsOneWidget);
+    expect(find.text('Sign Out & Use Another Number'), findsOneWidget);
   });
 
   testWidgets('Home screen all required sections smoke test', (WidgetTester tester) async {

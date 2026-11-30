@@ -1,132 +1,318 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'contracts/auth_repository.dart';
 import 'contracts/retailer_repository.dart';
+import 'mock_auth_repository.dart';
 import 'persistence/mock_storage_service.dart';
 import 'seed/mock_retailers.dart';
 
-enum AuthStatus { unauthenticated, pendingApproval, approved, onHold }
+enum AuthStatus {
+  unauthenticated,
+  otpPending,
+  profileIncomplete,
+  pendingApproval,
+  approved, // ACTIVE
+  suspended, // SUSPENDED / ON_HOLD
+  rejected, // REJECTED
+  deactivated, // DEACTIVATED
+}
 
 class AuthState {
   final AuthStatus status;
   final RetailerProfileEntity? profile;
+  final String? pendingPhoneE164;
+  final String? maskedPhone;
+  final String? verifiedPhoneE164;
+  final int resendCooldownSeconds;
+  final int otpExpirySeconds;
+  final bool isLoading;
+  final String? errorMessage;
+  final OtpVerificationError otpError;
   final bool isFirstLaunch;
 
   const AuthState({
     required this.status,
     this.profile,
+    this.pendingPhoneE164,
+    this.maskedPhone,
+    this.verifiedPhoneE164,
+    this.resendCooldownSeconds = 30,
+    this.otpExpirySeconds = 300,
+    this.isLoading = false,
+    this.errorMessage,
+    this.otpError = OtpVerificationError.none,
     this.isFirstLaunch = false,
   });
 
   bool get isAuthenticated => status == AuthStatus.approved;
   bool get isWaitingApproval => status == AuthStatus.pendingApproval;
-  bool get isOnHold => status == AuthStatus.onHold;
+  bool get isOnHold =>
+      status == AuthStatus.suspended ||
+      status == AuthStatus.rejected ||
+      status == AuthStatus.deactivated;
+  bool get isOtpPending => status == AuthStatus.otpPending;
+  bool get needsRegistration => status == AuthStatus.profileIncomplete;
 
   AuthState copyWith({
     AuthStatus? status,
     RetailerProfileEntity? profile,
+    bool clearProfile = false,
+    String? pendingPhoneE164,
+    String? maskedPhone,
+    String? verifiedPhoneE164,
+    int? resendCooldownSeconds,
+    int? otpExpirySeconds,
+    bool? isLoading,
+    String? errorMessage,
+    bool clearError = false,
+    OtpVerificationError? otpError,
     bool? isFirstLaunch,
   }) {
     return AuthState(
       status: status ?? this.status,
-      profile: profile ?? this.profile,
+      profile: clearProfile ? null : (profile ?? this.profile),
+      pendingPhoneE164: pendingPhoneE164 ?? this.pendingPhoneE164,
+      maskedPhone: maskedPhone ?? this.maskedPhone,
+      verifiedPhoneE164: verifiedPhoneE164 ?? this.verifiedPhoneE164,
+      resendCooldownSeconds:
+          resendCooldownSeconds ?? this.resendCooldownSeconds,
+      otpExpirySeconds: otpExpirySeconds ?? this.otpExpirySeconds,
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      otpError: otpError ?? this.otpError,
       isFirstLaunch: isFirstLaunch ?? this.isFirstLaunch,
     );
   }
 }
 
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return MockAuthRepository();
+});
+
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier()
-    : super(
-        AuthState(
-          status: AuthStatus.approved,
-          profile: mockRetailerApproved,
-          isFirstLaunch: false,
-        ),
-      ) {
+  final AuthRepository _repo;
+
+  AuthNotifier(this._repo)
+      : super(
+          AuthState(
+            status: AuthStatus.approved,
+            profile: mockRetailerApproved,
+            verifiedPhoneE164: '+919822012345',
+            isFirstLaunch: false,
+          ),
+        ) {
     _loadSaved();
   }
 
   Future<void> _loadSaved() async {
     final savedId = await MockStorageService.getActiveRetailerId();
-    if (savedId != null) {
-      final accounts = [
-        mockRetailerApproved,
-        mockRetailerClean,
-        mockRetailerPendingApproval,
-        mockRetailerOnHold,
-      ];
-      final match = accounts.cast<RetailerProfileEntity?>().firstWhere(
-        (r) => r?.id == savedId,
-        orElse: () => null,
-      );
+    if (savedId != null && savedId.isNotEmpty) {
+      final match = allSeedRetailers.cast<RetailerProfileEntity?>().firstWhere(
+            (r) => r?.id == savedId,
+            orElse: () => null,
+          );
       if (match != null) {
-        signInWithGoogle(match);
+        selectMockScenario(match);
       }
     }
   }
 
-  /// 1-tap Mock Google Sign-In with an existing or new profile
-  void signInWithGoogle(RetailerProfileEntity selectedAccount) {
-    AuthStatus resolvedStatus;
-    if (selectedAccount.approvalStatus == RetailerApprovalStatus.onHold ||
-        selectedAccount.approvalStatus == RetailerApprovalStatus.blocked) {
-      resolvedStatus = AuthStatus.onHold;
-    } else if (selectedAccount.approvalStatus == RetailerApprovalStatus.approved) {
-      resolvedStatus = AuthStatus.approved;
-    } else {
-      resolvedStatus = AuthStatus.pendingApproval;
+  static AuthStatus _mapApprovalStatus(RetailerApprovalStatus approvalStatus) {
+    switch (approvalStatus) {
+      case RetailerApprovalStatus.approved:
+        return AuthStatus.approved;
+      case RetailerApprovalStatus.waitingApproval:
+        return AuthStatus.pendingApproval;
+      case RetailerApprovalStatus.rejected:
+        return AuthStatus.rejected;
+      case RetailerApprovalStatus.deactivated:
+        return AuthStatus.deactivated;
+      case RetailerApprovalStatus.suspended:
+      case RetailerApprovalStatus.onHold:
+      case RetailerApprovalStatus.blocked:
+        return AuthStatus.suspended;
+    }
+  }
+
+  /// Step 1: Request OTP for a validated phone number (Mock Supabase + MSG91 flow).
+  Future<bool> requestOtp({
+    required String countryCode,
+    required String nationalNumber,
+  }) async {
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      otpError: OtpVerificationError.none,
+    );
+
+    try {
+      final result = await _repo.requestOtp(
+        countryCode: countryCode,
+        nationalNumber: nationalNumber,
+      );
+      state = state.copyWith(
+        status: AuthStatus.otpPending,
+        pendingPhoneE164: result.phoneE164,
+        maskedPhone: result.maskedPhone,
+        resendCooldownSeconds: result.resendCooldownSeconds,
+        otpExpirySeconds: result.otpExpirySeconds,
+        isLoading: false,
+        clearError: true,
+      );
+      return true;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Unable to send verification code. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Step 2: Resend OTP respecting cooldown.
+  Future<bool> resendOtp() async {
+    final phone = state.pendingPhoneE164;
+    if (phone == null) return false;
+
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      otpError: OtpVerificationError.none,
+    );
+
+    try {
+      final result = await _repo.resendOtp(phoneE164: phone);
+      state = state.copyWith(
+        resendCooldownSeconds: result.resendCooldownSeconds,
+        otpExpirySeconds: result.otpExpirySeconds,
+        isLoading: false,
+      );
+      return true;
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to resend OTP. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Step 3: Verify 6-digit OTP and resolve retailer profile / account status.
+  Future<AuthStatus?> verifyOtp(String otp) async {
+    final phone = state.pendingPhoneE164;
+    if (phone == null) return null;
+
+    state = state.copyWith(
+      isLoading: true,
+      clearError: true,
+      otpError: OtpVerificationError.none,
+    );
+
+    final result = await _repo.verifyOtp(phoneE164: phone, otp: otp);
+    if (!result.success) {
+      state = state.copyWith(
+        isLoading: false,
+        otpError: result.error,
+        errorMessage: result.errorMessage ?? 'Invalid OTP.',
+      );
+      return null;
     }
 
+    final existing = result.existingProfile;
+    if (existing == null) {
+      state = state.copyWith(
+        status: AuthStatus.profileIncomplete,
+        clearProfile: true,
+        verifiedPhoneE164: result.phoneE164,
+        isLoading: false,
+        clearError: true,
+        otpError: OtpVerificationError.none,
+      );
+      return AuthStatus.profileIncomplete;
+    }
+
+    final resolvedStatus = _mapApprovalStatus(existing.approvalStatus);
+    state = state.copyWith(
+      status: resolvedStatus,
+      profile: existing,
+      verifiedPhoneE164: result.phoneE164,
+      isLoading: false,
+      clearError: true,
+      otpError: OtpVerificationError.none,
+    );
+    await MockStorageService.saveActiveRetailerId(existing.id);
+    return resolvedStatus;
+  }
+
+  /// Allow returning to phone input to change mobile number.
+  void changePhoneNumber() {
+    state = state.copyWith(
+      status: AuthStatus.unauthenticated,
+      clearProfile: true,
+      clearError: true,
+      otpError: OtpVerificationError.none,
+      isLoading: false,
+    );
+  }
+
+  /// QA / Stakeholder Mock Scenario Switcher (replaces legacy Mock Google Sheet).
+  void selectMockScenario(RetailerProfileEntity selectedAccount) {
+    final resolvedStatus = _mapApprovalStatus(selectedAccount.approvalStatus);
     state = state.copyWith(
       status: resolvedStatus,
       profile: selectedAccount,
+      verifiedPhoneE164: selectedAccount.phone,
+      clearError: true,
+      isLoading: false,
     );
     MockStorageService.saveActiveRetailerId(selectedAccount.id);
   }
 
-  /// 1-tap simulated phone authentication
-  void signInWithPhone(String phone) {
-    if (phone.contains('98220')) {
-      // Recognized registered retailer
-      state = state.copyWith(
-        status: AuthStatus.approved,
-        profile: mockRetailerApproved,
-      );
-    } else {
-      // New phone number -> navigate to complete profile
-      state = state.copyWith(status: AuthStatus.unauthenticated, profile: null);
-    }
-  }
-
-  /// Register new retailer profile
-  void registerRetailer({
+  /// Register new retailer profile (always enters PENDING_APPROVAL).
+  Future<void> registerRetailer({
     required String businessName,
     required String ownerName,
     required String phone,
     String? email,
+    String businessType = 'Dairy Parlor',
+    String? fssaiNumber,
+    String? shopAddress,
     required String deliveryAddress,
     required String city,
+    String district = 'Pune',
+    String stateName = 'Maharashtra',
+    String pincode = '411004',
     required String area,
-  }) {
-    final newProfile = RetailerProfileEntity(
-      id: 'ret-${DateTime.now().millisecondsSinceEpoch}',
+  }) async {
+    state = state.copyWith(isLoading: true, clearError: true);
+
+    final verifiedPhone = state.verifiedPhoneE164 ?? phone;
+    final newProfile = await _repo.registerRetailer(
       businessName: businessName,
       ownerName: ownerName,
-      phone: phone,
+      verifiedPhoneE164: verifiedPhone,
       email: email,
-      city: city,
-      area: area,
+      businessType: businessType,
+      fssaiNumber: fssaiNumber,
+      shopAddress: shopAddress ?? deliveryAddress,
       deliveryAddress: deliveryAddress,
-      approvalStatus: RetailerApprovalStatus.waitingApproval,
-      hasPendingPaymentBlock: false,
+      city: city,
+      district: district,
+      state: stateName,
+      pincode: pincode,
+      area: area,
     );
 
     state = state.copyWith(
       status: AuthStatus.pendingApproval,
       profile: newProfile,
+      isLoading: false,
     );
+    await MockStorageService.saveActiveRetailerId(newProfile.id);
   }
 
-  void signOut() {
+  Future<void> signOut() async {
+    await _repo.signOut();
+    await MockStorageService.clearActiveRetailerId();
     state = const AuthState(
       status: AuthStatus.unauthenticated,
       profile: null,
@@ -134,20 +320,29 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
   }
 
-  /// Toggle simulated pending debt block for Rule 4.4 testing
+  /// Toggle simulated pending debt block for Rule 4.4 testing.
   void setPendingPaymentBlock(bool hasBlock) {
     if (state.profile != null) {
+      final p = state.profile!;
       final updated = RetailerProfileEntity(
-        id: state.profile!.id,
-        businessName: state.profile!.businessName,
-        ownerName: state.profile!.ownerName,
-        phone: state.profile!.phone,
-        email: state.profile!.email,
-        city: state.profile!.city,
-        area: state.profile!.area,
-        deliveryAddress: state.profile!.deliveryAddress,
-        approvalStatus: state.profile!.approvalStatus,
+        id: p.id,
+        accountCode: p.accountCode,
+        businessName: p.businessName,
+        ownerName: p.ownerName,
+        phone: p.phone,
+        email: p.email,
+        businessType: p.businessType,
+        fssaiNumber: p.fssaiNumber,
+        shopAddress: p.shopAddress,
+        city: p.city,
+        district: p.district,
+        state: p.state,
+        pincode: p.pincode,
+        area: p.area,
+        deliveryAddress: p.deliveryAddress,
+        approvalStatus: p.approvalStatus,
         hasPendingPaymentBlock: hasBlock,
+        holdReason: p.holdReason,
       );
       state = state.copyWith(profile: updated);
     }
@@ -157,5 +352,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
 final authControllerProvider = StateNotifierProvider<AuthNotifier, AuthState>((
   ref,
 ) {
-  return AuthNotifier();
+  final repo = ref.watch(authRepositoryProvider);
+  return AuthNotifier(repo);
 });

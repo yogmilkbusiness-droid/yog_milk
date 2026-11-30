@@ -25,7 +25,7 @@
 
 ### Backend & Cloud Architecture (Planned / Blueprint)
 - **Database & Identity**: Supabase (PostgreSQL 15+)
-- **Authentication**: Supabase Auth (Google OAuth, Phone OTP)
+- **Planned Authentication**: Supabase Auth (Phone Number + OTP via MSG91 Send SMS Hook) — currently simulated via `MockAuthRepository` in Phase 4 UI Implementation.
 - **Authorization**: PostgreSQL Row Level Security (RLS) for tenant isolation
 - **Storage**: Supabase Storage (Private buckets for Non-GST PDF commercial invoices and product media)
 - **Payment Gateway**: Razorpay (Client SDK + Webhook verification)
@@ -60,7 +60,7 @@ yog_milk_retailer/
 │       │   └── router/                # Centralized GoRouter routing table
 │       └── features/                  # Domain feature modules
 │           ├── account/               # Account profile, addresses, business info, account on hold
-│           ├── auth/                  # Welcome, registration, approval pending, mock Google sign-in
+│           ├── auth/                  # Phone login, OTP verification, 4-step registration, approval pending, mock scenario sheet
 │           ├── cart/                  # Morning basket, crate calculation, non-GST bill summary
 │           ├── catalog/               # Category tabs, live search, product detail, quick add, reorder review
 │           ├── checkout/              # Schedule gate check, debt block check, COD/online payment

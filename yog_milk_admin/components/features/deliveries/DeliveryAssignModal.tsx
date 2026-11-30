@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { X, Truck, Check, MapPin, User, ShieldCheck } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Truck, Check, MapPin, User, Phone } from "lucide-react";
 import { Order } from "@/lib/contracts/order";
-import { DeliveryRoute } from "@/lib/contracts/delivery";
-import { getMockDeliveryRoutes } from "@/lib/mock/admin-orders-repo";
 
 interface DeliveryAssignModalProps {
   order: Order | null;
@@ -12,11 +10,17 @@ interface DeliveryAssignModalProps {
   onClose: () => void;
   onAssign: (
     orderId: string,
-    routeId: string,
     driverName: string,
-    vehicleNumber: string
+    driverPhone: string,
+    commonVanInfo: string
   ) => void;
 }
+
+const COMMON_DRIVERS = [
+  { name: "Santosh Jadhav", phone: "+91 98230 11223" },
+  { name: "Kishore Pawar", phone: "+91 98231 44556" },
+  { name: "Sachin Jadhav", phone: "+91 98232 77889" },
+];
 
 export function DeliveryAssignModal({
   order,
@@ -24,17 +28,40 @@ export function DeliveryAssignModal({
   onClose,
   onAssign,
 }: DeliveryAssignModalProps) {
-  const routes = getMockDeliveryRoutes();
-  const [selectedRouteId, setSelectedRouteId] = useState(routes[0]?.id || "");
+  const [driverName, setDriverName] = useState("Santosh Jadhav");
+  const [driverPhone, setDriverPhone] = useState("+91 98230 11223");
+  const [commonVanInfo, setCommonVanInfo] = useState("Yog Milk Delivery Van");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (order) {
+      setDriverName(order.deliveryDriverName || "Santosh Jadhav");
+      setDriverPhone(order.deliveryDriverPhone || "+91 98230 11223");
+      setCommonVanInfo(order.deliveryVehicleNumber || "Yog Milk Delivery Van");
+      setError(null);
+    }
+  }, [order]);
 
   if (!isOpen || !order) return null;
 
-  const currentRoute = routes.find((r) => r.id === selectedRouteId) || routes[0];
-
   const handleAssign = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentRoute) return;
-    onAssign(order.id, currentRoute.id, currentRoute.driverName, currentRoute.vehicleNumber);
+    if (driverName.trim().length < 2) {
+      setError("Please enter the driver's name.");
+      return;
+    }
+    const digits = driverPhone.replace(/\D/g, "");
+    if (digits.length < 10) {
+      setError("Please enter a valid 10-digit driver phone number.");
+      return;
+    }
+    setError(null);
+    onAssign(
+      order.id,
+      driverName.trim(),
+      driverPhone.trim(),
+      commonVanInfo.trim() || "Yog Milk Delivery Van"
+    );
     onClose();
   };
 
@@ -48,9 +75,12 @@ export function DeliveryAssignModal({
               <Truck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="font-serif text-lg font-bold text-primary">Assign Route &amp; Van</h3>
+              <h3 className="font-serif text-lg font-bold text-primary">
+                Assign Delivery Driver
+              </h3>
               <p className="text-xs text-muted-foreground">
-                Consignment for <strong className="text-dairy-dark">{order.orderCode}</strong>
+                Consignment for{" "}
+                <strong className="text-dairy-dark">{order.orderCode}</strong>
               </p>
             </div>
           </div>
@@ -66,60 +96,104 @@ export function DeliveryAssignModal({
         <form onSubmit={handleAssign} className="p-6 space-y-4 text-xs">
           {/* Outlet Summary */}
           <div className="p-3 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-xs">
-            <p className="font-bold text-dairy-dark">{order.retailerBusinessName}</p>
+            <p className="font-bold text-dairy-dark">
+              {order.retailerBusinessName}
+            </p>
             <p className="text-muted-foreground flex items-center gap-1 mt-0.5">
               <MapPin className="h-3 w-3" />
               {order.deliveryAddress}
             </p>
             <div className="mt-2 text-[11px] font-mono text-secondary font-bold">
-              Total Crate Volume: {order.crateCount || 3} Insulated Crates (₹{order.totalPayable.toFixed(2)})
+              {order.crateCount || 3} Crates · ₹{order.totalPayable.toFixed(2)}
             </div>
           </div>
 
-          {/* Route Options List */}
+          {/* Quick-Pick Drivers */}
           <div>
-            <label className="block font-bold text-dairy-dark mb-2">Select Active Cold-Route</label>
-            <div className="space-y-2">
-              {routes.map((route) => {
-                const isSelected = selectedRouteId === route.id;
-                return (
-                  <label
-                    key={route.id}
-                    className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                      isSelected
-                        ? "border-primary bg-primary/5 shadow-2xs font-semibold"
-                        : "border-dairy-subtle hover:bg-dairy-surface-low text-muted-foreground"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="route_selection"
-                        value={route.id}
-                        checked={isSelected}
-                        onChange={() => setSelectedRouteId(route.id)}
-                        className="text-primary focus:ring-primary"
-                      />
-                      <div>
-                        <p className="font-bold text-dairy-dark text-xs">{route.routeName}</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          Driver: {route.driverName} · Van: {route.vehicleNumber} ({route.vanTemperature})
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-dairy-surface text-dairy-dark">
-                      {route.completedDrops}/{route.totalDrops} Drops
-                    </span>
-                  </label>
-                );
-              })}
+            <label className="block font-bold text-dairy-dark mb-1.5">
+              Quick Select Driver
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {COMMON_DRIVERS.map((d) => (
+                <button
+                  key={d.name}
+                  type="button"
+                  onClick={() => {
+                    setDriverName(d.name);
+                    setDriverPhone(d.phone);
+                    setError(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
+                    driverName === d.name
+                      ? "bg-primary text-white border-primary"
+                      : "bg-dairy-surface-low text-dairy-dark border-dairy-subtle hover:bg-dairy-surface"
+                  }`}
+                >
+                  {d.name}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>Consignment temperature will be calibrated at 3.8°C upon hub departure.</span>
+          {/* Driver Name */}
+          <div>
+            <label className="block font-bold text-dairy-dark mb-1">
+              Driver Name *
+            </label>
+            <div className="relative">
+              <User className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={driverName}
+                onChange={(e) => setDriverName(e.target.value)}
+                placeholder="e.g. Santosh Jadhav"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
           </div>
+
+          {/* Driver Phone */}
+          <div>
+            <label className="block font-bold text-dairy-dark mb-1">
+              Driver Phone Number *
+            </label>
+            <div className="relative">
+              <Phone className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="tel"
+                value={driverPhone}
+                onChange={(e) => setDriverPhone(e.target.value)}
+                placeholder="+91 98230 11223"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          {/* Common Van Info */}
+          <div>
+            <label className="block font-bold text-dairy-dark mb-1">
+              Common Van Info
+            </label>
+            <div className="relative">
+              <Truck className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={commonVanInfo}
+                onChange={(e) => setCommonVanInfo(e.target.value)}
+                placeholder="Yog Milk Delivery Van"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1">
+              Note: Retailers only see the Driver Name and Driver Phone Number.
+            </p>
+          </div>
+
+          {error && (
+            <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-semibold">
+              {error}
+            </div>
+          )}
 
           {/* Footer Actions */}
           <div className="pt-3 border-t border-dairy-subtle flex items-center justify-end gap-2">
@@ -135,7 +209,7 @@ export function DeliveryAssignModal({
               className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white font-bold shadow-md transition-all flex items-center gap-1.5"
             >
               <Check className="h-4 w-4" />
-              <span>Confirm Route Assignment</span>
+              <span>Confirm Driver Assignment</span>
             </button>
           </div>
         </form>
@@ -143,4 +217,3 @@ export function DeliveryAssignModal({
     </div>
   );
 }
-

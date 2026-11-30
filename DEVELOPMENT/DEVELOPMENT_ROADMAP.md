@@ -1,12 +1,21 @@
 # YOG MILK — Staged Development Roadmap (DEVELOPMENT_ROADMAP.md)
 *Controlled Implementation Stages for Frontend Mock-Data Milestone*
-*Current Milestone: Frontend UI Implementation with Realistic Mock Data ONLY (COMPLETED)*
+*Current Milestone: Phase 4 – UI Implementation with Mock Data ONLY (Phone + OTP Auth Revision)*
 
 ---
 
 ## 1. Roadmap Overview & Governance
 
-Development proceeds through strictly controlled stages. Every stage requires all acceptance criteria to be fulfilled and verified before graduation.
+Development proceeds through strictly controlled stages. **No backend integration (Supabase, MSG91, Razorpay, database migrations) occurs in Phase 4.** Every stage requires all acceptance criteria to be fulfilled and verified before graduation.
+
+- **Completed:** Stage 0 (Workspace & Governance), Stage 1 (Scaffolding & Design System), Stage 2 (Core Mock Data Engines & Local Persistence), Stage 3–6 (Retailer & Admin UI, Stitch Visual Audit).
+- **Current Phase (Phase 4 – UI Implementation with Mock Data):**
+  - Phone Number Login UI (+91 default, validation) & 6-digit OTP Verification UI (mock OTP `123456` via `MockAuthRepository`, Google Sign-In removed).
+  - 4-step Retailer Registration UI & Account Approval Status UI (`PENDING_APPROVAL`, `ACTIVE`, `REJECTED`, `SUSPENDED`, `DEACTIVATED`).
+  - Existing Retailer & Admin Dashboard UI modules with deterministic mock data.
+- **Pending / Future Backend Integration Phase:**
+  - Live Supabase Auth (Phone OTP single authority) + Supabase Send SMS Hook Edge Function + MSG91 SMS API delivery.
+  - PostgreSQL schema (`DATABASE/schema.sql`), RLS policies, Storage, Realtime, Razorpay, and FCM.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐

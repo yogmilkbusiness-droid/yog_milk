@@ -133,6 +133,41 @@ class AppLocalizations {
       'notify_when_opens': 'Notify me when ordering opens',
       'view_saved_cart': 'View Saved Cart',
       'back_to_home': 'Back to Home',
+      'login_welcome_heading': 'Welcome to Yog Milk',
+      'login_welcome_subtitle': 'Your trusted dairy business ordering partner.',
+      'mobile_number_label': 'Mobile Number',
+      'enter_mobile_hint': 'Enter your mobile number',
+      'continue_btn': 'Continue',
+      'sms_otp_notice': "We'll send you a verification code to confirm your mobile number.",
+      'invalid_mobile_error': 'Please enter a valid 10-digit Indian mobile number',
+      'terms_privacy_notice': 'By continuing, you agree to YOG MILK B2B Terms of Supply, Privacy Policy, and Non-GST Commercial Invoicing terms.',
+      'verify_number_heading': 'Verify your number',
+      'otp_sent_prefix': 'Enter the 6-digit verification code sent to',
+      'verify_otp_btn': 'Verify & Continue',
+      'resend_otp_btn': 'Resend OTP',
+      'resend_in_prefix': 'Resend code in',
+      'change_mobile_number': 'Change mobile number',
+      'invalid_otp_error': 'Incorrect 6-digit verification code. Please try again.',
+      'expired_otp_error': 'This verification code has expired. Please request a new OTP.',
+      'checking_retailer_profile': 'Verifying retailer account...',
+      'reg_step_owner': 'Owner Info',
+      'reg_step_business': 'Business',
+      'reg_step_address': 'Address',
+      'reg_step_review': 'Review',
+      'reg_same_as_shop': 'Delivery address is same as shop address',
+      'reg_next_btn': 'Next Step',
+      'reg_back_btn': 'Back',
+      'reg_submit_btn': 'Submit for Verification',
+      'status_rejected_badge': 'Application Rejected',
+      'status_rejected_title': 'Registration Not Approved',
+      'status_rejected_desc': 'Your retailer onboarding application was not approved by YOG MILK Operations.',
+      'status_suspended_badge': 'Account Suspended',
+      'status_suspended_title': 'Account Temporarily Suspended',
+      'status_suspended_desc': 'Ordering access is temporarily restricted pending operational or compliance review.',
+      'status_deactivated_badge': 'Account Deactivated',
+      'status_deactivated_title': 'Retailer Account Deactivated',
+      'status_deactivated_desc': 'This dairy booth account is currently inactive. Contact operations to reactivate.',
+      'sign_out_use_another': 'Sign Out & Use Another Number',
     },
     'hi': {
       'app_title': 'योग मिल्क',
@@ -244,6 +279,41 @@ class AppLocalizations {
       'notify_when_opens': 'खुलने पर मुझे सूचित करें',
       'view_saved_cart': 'सुरक्षित कार्ट देखें',
       'back_to_home': 'होम पर वापस जाएं',
+      'login_welcome_heading': 'योग मिल्क में आपका स्वागत है',
+      'login_welcome_subtitle': 'आपका विश्वसनीय डेयरी व्यवसाय ऑर्डरिंग भागीदार।',
+      'mobile_number_label': 'मोबाइल नंबर',
+      'enter_mobile_hint': 'अपना मोबाइल नंबर दर्ज करें',
+      'continue_btn': 'आगे बढ़ें',
+      'sms_otp_notice': 'हम आपके मोबाइल नंबर की पुष्टि के लिए एक सत्यापन कोड भेजेंगे।',
+      'invalid_mobile_error': 'कृपया मान्य 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें',
+      'terms_privacy_notice': 'आगे बढ़कर, आप योग मिल्क B2B आपूर्ति शर्तों, गोपनीयता नीति और गैर-जीएसटी बिलिंग नियमों से सहमत होते हैं।',
+      'verify_number_heading': 'अपना नंबर सत्यापित करें',
+      'otp_sent_prefix': 'भेजा गया 6-अंकीय सत्यापन कोड दर्ज करें:',
+      'verify_otp_btn': 'सत्यापित करें और आगे बढ़ें',
+      'resend_otp_btn': 'OTP पुनः भेजें',
+      'resend_in_prefix': 'पुनः भेजने का समय',
+      'change_mobile_number': 'मोबाइल नंबर बदलें',
+      'invalid_otp_error': 'गलत 6-अंकीय सत्यापन कोड। कृपया पुनः प्रयास करें।',
+      'expired_otp_error': 'यह सत्यापन कोड समाप्त हो गया है। कृपया नया OTP मंगवाएं।',
+      'checking_retailer_profile': 'रिटेलर खाता सत्यापित किया जा रहा है...',
+      'reg_step_owner': 'मालिक विवरण',
+      'reg_step_business': 'व्यवसाय',
+      'reg_step_address': 'पता',
+      'reg_step_review': 'समीक्षा',
+      'reg_same_as_shop': 'डिलीवरी पता दुकान के पते के समान है',
+      'reg_next_btn': 'अगला चरण',
+      'reg_back_btn': 'पीछे',
+      'reg_submit_btn': 'सत्यापन के लिए सबमिट करें',
+      'status_rejected_badge': 'आवेदन अस्वीकृत',
+      'status_rejected_title': 'पंजीकरण स्वीकृत नहीं हुआ',
+      'status_rejected_desc': 'योग मिल्क ऑपरेशंस द्वारा आपका रिटेलर पंजीकरण आवेदन स्वीकृत नहीं किया गया है।',
+      'status_suspended_badge': 'खाता निलंबित',
+      'status_suspended_title': 'खाता अस्थायी रूप से निलंबित',
+      'status_suspended_desc': 'ऑपरेशनल समीक्षा पूर्ण होने तक ऑर्डरिंग सेवा अस्थायी रूप से प्रतिबंधित है।',
+      'status_deactivated_badge': 'खाता निष्क्रिय',
+      'status_deactivated_title': 'रिटेलर खाता निष्क्रिय है',
+      'status_deactivated_desc': 'यह डेयरी बूथ खाता वर्तमान में निष्क्रिय है। पुनः सक्रिय करने के लिए संपर्क करें।',
+      'sign_out_use_another': 'लॉग आउट करें और दूसरा नंबर उपयोग करें',
     },
     'mr': {
       'app_title': 'योग मिल्क',
@@ -355,6 +425,41 @@ class AppLocalizations {
       'notify_when_opens': 'सुरू झाल्यावर मला कळवा',
       'view_saved_cart': 'जतन केलेली बास्केट पहा',
       'back_to_home': 'मुख्यपृष्ठावर परत जा',
+      'login_welcome_heading': 'योग मिल्कमध्ये आपले स्वागत आहे',
+      'login_welcome_subtitle': 'आपला विश्वासू डेअरी व्यवसाय ऑर्डरिंग भागीदार.',
+      'mobile_number_label': 'मोबाईल नंबर',
+      'enter_mobile_hint': 'तुमचा मोबाईल नंबर प्रविष्ट करा',
+      'continue_btn': 'पुढे जा',
+      'sms_otp_notice': 'तुमचा मोबाईल नंबर निश्चित करण्यासाठी आम्ही पडताळणी कोड पाठवू.',
+      'invalid_mobile_error': 'कृपया वैध १०-अंकी भारतीय मोबाईल नंबर प्रविष्ट करा',
+      'terms_privacy_notice': 'पुढे जाऊन, तुम्ही योग मिल्क B2B पुरवठा अटी, गोपनीयता धोरण आणि विना-जीएसटी बिलिंग नियमांशी सहमत आहात.',
+      'verify_number_heading': 'तुमचा नंबर पडताळा',
+      'otp_sent_prefix': 'पाठवलेला ६-अंकी पडताळणी कोड प्रविष्ट करा:',
+      'verify_otp_btn': 'पडताळा आणि पुढे जा',
+      'resend_otp_btn': 'OTP पुन्हा पाठवा',
+      'resend_in_prefix': 'पुन्हा पाठवण्याची वेळ',
+      'change_mobile_number': 'मोबाईल नंबर बदला',
+      'invalid_otp_error': 'चुकीचा ६-अंकी पडताळणी कोड. कृपया पुन्हा प्रयत्न करा.',
+      'expired_otp_error': 'हा पडताळणी कोड कालबाह्य झाला आहे. कृपया नवीन OTP मागवा.',
+      'checking_retailer_profile': 'रिटेलर खाते तपासत आहे...',
+      'reg_step_owner': 'मालक माहिती',
+      'reg_step_business': 'व्यवसाय',
+      'reg_step_address': 'पत्ता',
+      'reg_step_review': 'तपासणी',
+      'reg_same_as_shop': 'डिलिव्हरी पत्ता दुकानाच्या पत्त्यासारखाच आहे',
+      'reg_next_btn': 'पुढील टप्पा',
+      'reg_back_btn': 'मागे',
+      'reg_submit_btn': 'पडताळणीसाठी सबमिट करा',
+      'status_rejected_badge': 'अर्ज नाकारला',
+      'status_rejected_title': 'नोंदणी मंजूर झाली नाही',
+      'status_rejected_desc': 'योग मिल्क ऑपरेशन्सद्वारे तुमचा रिटेलर नोंदणी अर्ज मंजूर केला गेला नाही.',
+      'status_suspended_badge': 'खाते निलंबित',
+      'status_suspended_title': 'खाते तात्पुरते निलंबित',
+      'status_suspended_desc': 'ऑपरेशनल तपासणी पूर्ण होईपर्यंत ऑर्डरिंग सेवा तात्पुरती बंद आहे.',
+      'status_deactivated_badge': 'खाते बंद',
+      'status_deactivated_title': 'रिटेलर खाते निष्क्रिय आहे',
+      'status_deactivated_desc': 'हे डेअरी बूथ खाते सध्या निष्क्रिय आहे. पुन्हा सुरू करण्यासाठी संपर्क साधा.',
+      'sign_out_use_another': 'साइन आउट करा आणि दुसरा नंबर वापरा',
     },
   };
 
@@ -464,6 +569,41 @@ class AppLocalizations {
   String get notifyWhenOpens => translate('notify_when_opens');
   String get viewSavedCart => translate('view_saved_cart');
   String get backToHome => translate('back_to_home');
+  String get loginWelcomeHeading => translate('login_welcome_heading');
+  String get loginWelcomeSubtitle => translate('login_welcome_subtitle');
+  String get mobileNumberLabel => translate('mobile_number_label');
+  String get enterMobileHint => translate('enter_mobile_hint');
+  String get continueBtn => translate('continue_btn');
+  String get smsOtpNotice => translate('sms_otp_notice');
+  String get invalidMobileError => translate('invalid_mobile_error');
+  String get termsPrivacyNotice => translate('terms_privacy_notice');
+  String get verifyNumberHeading => translate('verify_number_heading');
+  String get otpSentPrefix => translate('otp_sent_prefix');
+  String get verifyOtpBtn => translate('verify_otp_btn');
+  String get resendOtpBtn => translate('resend_otp_btn');
+  String get resendInPrefix => translate('resend_in_prefix');
+  String get changeMobileNumber => translate('change_mobile_number');
+  String get invalidOtpError => translate('invalid_otp_error');
+  String get expiredOtpError => translate('expired_otp_error');
+  String get checkingRetailerProfile => translate('checking_retailer_profile');
+  String get regStepOwner => translate('reg_step_owner');
+  String get regStepBusiness => translate('reg_step_business');
+  String get regStepAddress => translate('reg_step_address');
+  String get regStepReview => translate('reg_step_review');
+  String get regSameAsShop => translate('reg_same_as_shop');
+  String get regNextBtn => translate('reg_next_btn');
+  String get regBackBtn => translate('reg_back_btn');
+  String get regSubmitBtn => translate('reg_submit_btn');
+  String get statusRejectedBadge => translate('status_rejected_badge');
+  String get statusRejectedTitle => translate('status_rejected_title');
+  String get statusRejectedDesc => translate('status_rejected_desc');
+  String get statusSuspendedBadge => translate('status_suspended_badge');
+  String get statusSuspendedTitle => translate('status_suspended_title');
+  String get statusSuspendedDesc => translate('status_suspended_desc');
+  String get statusDeactivatedBadge => translate('status_deactivated_badge');
+  String get statusDeactivatedTitle => translate('status_deactivated_title');
+  String get statusDeactivatedDesc => translate('status_deactivated_desc');
+  String get signOutUseAnother => translate('sign_out_use_another');
 }
 
 class _AppLocalizationsDelegate

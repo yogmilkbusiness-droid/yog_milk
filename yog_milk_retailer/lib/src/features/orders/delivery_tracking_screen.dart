@@ -101,8 +101,12 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
           ],
 
-          // 1. Header Card: Tracking Ref Code, Status Pill, Destination
+          // 1. Header Card: Tracking Ref Code, Status Pill, Destination & Driver Info
           _buildTrackingHeaderCard(context, order, isOutForDelivery),
+          const SizedBox(height: AppSpacing.md),
+
+          // 1B. Assigned Driver Card (Driver Name & Phone Number only)
+          _buildDriverInfoCard(context, order),
           const SizedBox(height: AppSpacing.md),
 
           // 2. 5-Stage Doorstep Delivery Timeline Stepper
@@ -371,25 +375,102 @@ class DeliveryTrackingScreen extends ConsumerWidget {
     );
   }
 
+  /// Displays ONLY the assigned Driver Name and Driver Phone Number to the retailer.
+  Widget _buildDriverInfoCard(BuildContext context, OrderEntity order) {
+    final isAssigned = order.deliveryStatus != DeliveryLifecycleStatus.notAssigned;
+    final driverName = isAssigned ? (order.driverName ?? 'Santosh Jadhav') : 'Pending Assignment';
+    final driverPhone = isAssigned ? (order.driverPhone ?? '+91 98230 11223') : 'Will be shared once assigned';
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.base),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: AppRadius.radiusXl,
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceContainerLow,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.person_rounded,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'DELIVERY DRIVER',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  driverName,
+                  style: AppTypography.titleSmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  driverPhone,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (isAssigned)
+            IconButton(
+              icon: const Icon(Icons.phone_in_talk_rounded, color: AppColors.secondary),
+              tooltip: 'Call Driver',
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Calling $driverName ($driverPhone)...')),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDeliveryTimelineStepper(OrderEntity order) {
+    final driverName = order.driverName ?? 'Santosh Jadhav';
+    final driverPhone = order.driverPhone ?? '+91 98230 11223';
     final stages = [
       (
         DeliveryLifecycleStatus.notAssigned,
         'Not assigned',
-        'Order received and queued in route dispatcher',
+        'Order received and queued for driver assignment',
         'Dawn Batch Synchronized',
       ),
       (
         DeliveryLifecycleStatus.assigned,
         'Assigned',
-        'Assigned to Kothrud-Paud Morning Delivery Route',
-        'Driver: Santosh Jadhav (MH 12 QX 4812)',
+        'Delivery driver assigned for morning drop',
+        'Driver: $driverName • $driverPhone',
       ),
       (
         DeliveryLifecycleStatus.pickedUp,
         'Picked up',
-        'Package picked up from central cold storage depot',
-        'Cold-chain temperature inspected at 4°C',
+        'Package picked up from central dairy depot',
+        'Packed for morning doorstep drop',
       ),
       (
         DeliveryLifecycleStatus.outForDelivery,

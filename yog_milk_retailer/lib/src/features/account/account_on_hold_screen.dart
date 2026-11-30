@@ -28,7 +28,10 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authControllerProvider);
-    final retailer = authState.profile ?? mockRetailerOnHold;
+    final retailer =
+        (authState.isOnHold && authState.profile != null)
+            ? authState.profile!
+            : mockRetailerOnHold;
 
     final customerId = retailer.accountCode ?? 'YM-ACC-0942';
     final businessName = retailer.businessName;

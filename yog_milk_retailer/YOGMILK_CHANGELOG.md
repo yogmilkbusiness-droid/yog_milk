@@ -528,6 +528,35 @@ This document serves as the mandatory central record for all build, architectura
 
 ---
 
+### Step 10: Phase 4 UI Update — Phone Number + OTP Authentication (Mock Auth) & Documentation Alignment
+- **Date**: 2026-11-30
+- **Problem Identified**:
+  - Retailer authentication previously exposed a mock Google Sign-In button and sheet (`mock_google_sign_in_sheet.dart`) and bypassed OTP verification during phone login.
+  - Client requirement updated retailer authentication to **Phone Number + OTP Authentication** (planned Supabase Phone Auth + MSG91 Send SMS Hook; current Phase 4 remains UI-only with mock data).
+- **Changes Implemented**:
+  - Replaced Google Sign-In UI (`mock_google_sign_in_sheet.dart` deleted) with a Phone Number Login screen (`welcome_screen.dart` with `+91` selector, 10-digit Indian mobile validation, localized copy, and dev-only `MockPhoneScenariosSheet` without Google branding).
+  - Created `OtpVerificationScreen` (`otp_verification_screen.dart`) with 6-digit auto-focus/backspace/paste OTP input, masked phone display, resend countdown, change mobile number, dev mock OTP (`123456` / `000000` expired), and profile verification transition.
+  - Created `AuthRepository` contract (`contracts/auth_repository.dart`) and `MockAuthRepository` (`mock_auth_repository.dart`) cleanly separated from UI for future Supabase Phone Auth + MSG91 Send SMS Hook integration (**PENDING** backend phase).
+  - Upgraded `RetailerRegistrationScreen` (`retailer_registration_screen.dart`) to a 4-step wizard (Owner Info with locked verified phone, Business Info, Address Info with same-as-shop toggle, Review & Submit -> `PENDING_APPROVAL`).
+  - Added `AccountStatusScreen` (`account_status_screen.dart`) and GoRouter `redirect` guards enforcing `ACTIVE`-only access to main dashboard/ordering routes while handling `PENDING_APPROVAL`, `SUSPENDED`, `REJECTED`, and `DEACTIVATED`.
+  - Updated `ARCHITECTURE/SYSTEM_OVERVIEW.md`, `ARCHITECTURE/RETAILER_APP_ARCHITECTURE.md`, `DEVELOPMENT/DECISIONS_LOG.md` (ADR-012), `DEVELOPMENT/IMPLEMENTATION_TRACKER.md`, `DEVELOPMENT/DEVELOPMENT_ROADMAP.md`, and `yog_milk_retailer/docs/*`.
+  - Note: `DATABASE/schema.sql` in root remains 0 bytes; zero live Supabase/MSG91 credentials or Edge Functions were introduced in this Phase 4 UI milestone.
+- **Tests and Validation Performed**:
+  - `flutter analyze` and `flutter test` (including `test/phone_auth_onboarding_test.dart`), plus `yog_milk_admin` `tsc --noEmit` and `next lint`.
+
+---
+
+### Step 11: Simplified Driver-Only Delivery Assignment (No Van Fleet / Route Overhead)
+- **Date**: 2026-11-30
+- **Problem Identified**:
+  - Admin delivery dispatch and retailer delivery tracking included route IDs, route filters, van plate numbers, and temperature telemetry overhead.
+- **Changes Implemented**:
+  - **Admin (`yog_milk_admin`)**: Simplified `DeliveryConsignment` (`lib/contracts/delivery.ts`), `assignMockOrderDriver` (`lib/mock/admin-orders-repo.ts`), `DeliveryAssignModal.tsx`, `deliveries/page.tsx`, `orders/page.tsx`, `OrderDetailStatusDialog.tsx`, and `DeliveryUpdateDrawer.tsx` to assign **Driver Name**, **Driver Phone Number**, and **Common Van Info** only—removing route filters, route radio lists, and van-fleet telemetry.
+  - **Retailer (`yog_milk_retailer`)**: Added `driverName` and `driverPhone` to `OrderEntity` (`order_repository.dart`) and `MockStorageService`; updated `delivery_tracking_screen.dart` to display **ONLY Driver Name and Driver Phone Number** (with one-tap call action) and removed route/vehicle-plate strings from `mock_orders.dart`, `order_controller.dart`, and `retailer_registration_screen.dart`.
+  - **Documentation**: Recorded `ADR-013` in `DEVELOPMENT/DECISIONS_LOG.md`, updated `DATABASE/DATABASE_DESIGN.md`, `ARCHITECTURE/ADMIN_ARCHITECTURE.md`, and `docs/CLIENT_REQUIREMENTS.md`.
+
+---
+
 ## 4. Documentation Rules
 1. Never delete previous change history entries.
 2. Append new dated implementation entries as each step is completed.

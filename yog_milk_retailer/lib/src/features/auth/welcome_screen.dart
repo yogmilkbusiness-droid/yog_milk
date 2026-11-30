@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart';
@@ -8,11 +9,14 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_text_field.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/localization/locale_controller.dart';
 import '../../core/mock_engine/auth_controller.dart';
-import 'mock_google_sign_in_sheet.dart';
+import '../../core/mock_engine/mock_auth_repository.dart';
+import 'mock_phone_scenarios_sheet.dart';
 
-/// Welcome / Retailer Sign-In Screen matching Stitch: yog_milk_sign_in.
+/// Screen 1: Phone Number Login (Phase 4 Mock Phone + OTP Auth).
+/// Replaces legacy Google Sign-In UI with Indian mobile number verification.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -21,9 +25,8 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 }
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
-  final TextEditingController _phoneController = TextEditingController(
-    text: '98220 12345',
-  );
+  final TextEditingController _phoneController = TextEditingController();
+  String _countryCode = '+91';
   String? _phoneError;
 
   @override
@@ -32,29 +35,38 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     super.dispose();
   }
 
-  void _handlePhoneLogin() {
-    final raw = _phoneController.text.replaceAll(' ', '').trim();
-    if (raw.length < 10) {
-      setState(
-        () => _phoneError = 'Please enter a valid 10-digit mobile number',
-      );
+  String get _cleanDigits =>
+      _phoneController.text.replaceAll(RegExp(r'\D'), '');
+
+  bool get _isValidInput =>
+      _countryCode == '+91'
+          ? MockAuthRepository.isValidIndianMobile(_cleanDigits)
+          : _cleanDigits.length >= 8;
+
+  Future<void> _handleContinue() async {
+    final l10n = AppLocalizations.of(context);
+    if (!_isValidInput) {
+      setState(() => _phoneError = l10n.invalidMobileError);
       return;
     }
     setState(() => _phoneError = null);
 
-    // Call mock auth controller
-    ref.read(authControllerProvider.notifier).signInWithPhone(raw);
-    final auth = ref.read(authControllerProvider);
-    if (auth.isAuthenticated) {
-      context.go('/home');
-    } else {
-      context.push('/complete-profile');
+    final ok = await ref.read(authControllerProvider.notifier).requestOtp(
+          countryCode: _countryCode,
+          nationalNumber: _cleanDigits,
+        );
+
+    if (!mounted) return;
+    if (ok) {
+      context.push('/otp-verification');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final currentLocale = ref.watch(localeControllerProvider);
+    final auth = ref.watch(authControllerProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -113,131 +125,136 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               ),
               const SizedBox(height: AppSpacing.xxl),
 
-              // Title Card
+              // Welcome Heading & Subtitle
               Text(
-                'Retailer Sign In',
+                l10n.loginWelcomeHeading,
                 style: AppTypography.headlineSmall.copyWith(
+                  fontFamily: AppTypography.fontHeading,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                'Enter your registered dairy booth mobile number to receive an OTP.',
-                style: AppTypography.bodySmall.copyWith(
+                l10n.loginWelcomeSubtitle,
+                style: AppTypography.bodyMedium.copyWith(
                   color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
 
-              // Phone Number Field
+              // Country Code + Mobile Number Input
               YogTextField(
-                label: 'Mobile Number',
-                hint: '98220 00000',
+                label: l10n.mobileNumberLabel,
+                hint: l10n.enterMobileHint,
                 controller: _phoneController,
-                errorText: _phoneError,
+                errorText: _phoneError ?? auth.errorMessage,
                 keyboardType: TextInputType.phone,
-                prefixIcon: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
+                onChanged: (_) {
+                  if (_phoneError != null) {
+                    setState(() => _phoneError = null);
+                  } else {
+                    setState(() {});
+                  }
+                },
+                prefixIcon: _buildCountrySelector(),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.smsOtpNotice,
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textMuted,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Primary Continue Button (Disabled when invalid)
+              YogButton(
+                label: l10n.continueBtn,
+                isLoading: auth.isLoading,
+                onPressed:
+                    (_isValidInput && !auth.isLoading) ? _handleContinue : null,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+
+              // Dev-Only Quick Scenario Helper (No Google Branding)
+              Center(
+                child: TextButton.icon(
+                  onPressed: () {
+                    MockPhoneScenariosSheet.show(
+                      context,
+                      onFillPhone: (digits) {
+                        setState(() {
+                          _phoneController.text = digits;
+                          _phoneError = null;
+                        });
+                      },
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.science_outlined,
+                    size: 16,
+                    color: AppColors.primary,
                   ),
-                  alignment: Alignment.centerLeft,
-                  width: 58,
-                  child: Text(
-                    '+91',
-                    style: AppTypography.bodyLarge.copyWith(
-                      fontWeight: FontWeight.w700,
+                  label: Text(
+                    'Test Retailer Scenarios (Dev Mock)',
+                    style: AppTypography.labelMedium.copyWith(
                       color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
 
-              // Primary Continue Button
-              YogButton(label: 'Send OTP', onPressed: _handlePhoneLogin),
-              const SizedBox(height: AppSpacing.lg),
-
-              // Divider
-              Row(
-                children: [
-                  const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.base,
-                    ),
-                    child: Text(
-                      'OR',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const Expanded(child: Divider()),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-
-              // Mock Google Sign-In Button
-              OutlinedButton(
-                onPressed: () => MockGoogleSignInSheet.show(context),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.borderSubtle),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadius.radiusMd,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF4285F4),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'G',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Sign In with Google (1-Tap Mock)',
-                      style: AppTypography.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-
-              // Non-GST and B2B Policy Notice
+              // Terms & Privacy Policy Notice
               Center(
                 child: Text(
-                  'By continuing, you agree to YOG MILK B2B Terms of Supply and Non-GST Commercial Invoicing policies.',
+                  l10n.termsPrivacyNotice,
                   textAlign: TextAlign.center,
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textMuted,
-                    fontSize: 10,
+                    fontSize: 11,
                     height: 1.4,
                   ),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCountrySelector() {
+    return PopupMenuButton<String>(
+      onSelected: (code) => setState(() => _countryCode = code),
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: '+91', child: Text('🇮🇳 India (+91)')),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.only(left: AppSpacing.sm, right: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _countryCode,
+              style: AppTypography.bodyLarge.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+            const Icon(
+              Icons.arrow_drop_down_rounded,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
       ),
     );

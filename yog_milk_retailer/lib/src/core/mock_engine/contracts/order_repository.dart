@@ -121,6 +121,8 @@ class OrderEntity {
   final double totalPayable;
   final String deliveryAddress;
   final String deliveryReference; // e.g. "YMD-2026-000124"
+  final String? driverName;
+  final String? driverPhone;
   final String? specialInstructions;
   final String? invoiceNumber; // e.g. "INV-2026-1049" (Commercial Non-GST)
   final List<OrderStatusHistoryEntry> statusHistory;
@@ -140,6 +142,8 @@ class OrderEntity {
     required this.totalPayable,
     required this.deliveryAddress,
     required this.deliveryReference,
+    this.driverName,
+    this.driverPhone,
     this.specialInstructions,
     this.invoiceNumber,
     this.statusHistory = const [],
@@ -225,6 +229,8 @@ class OrderEntity {
     double? totalPayable,
     String? deliveryAddress,
     String? deliveryReference,
+    String? driverName,
+    String? driverPhone,
     String? specialInstructions,
     String? invoiceNumber,
     List<OrderStatusHistoryEntry>? statusHistory,
@@ -244,6 +250,8 @@ class OrderEntity {
       totalPayable: totalPayable ?? this.totalPayable,
       deliveryAddress: deliveryAddress ?? this.deliveryAddress,
       deliveryReference: deliveryReference ?? this.deliveryReference,
+      driverName: driverName ?? this.driverName,
+      driverPhone: driverPhone ?? this.driverPhone,
       specialInstructions: specialInstructions ?? this.specialInstructions,
       invoiceNumber: invoiceNumber ?? this.invoiceNumber,
       statusHistory: statusHistory ?? this.statusHistory,

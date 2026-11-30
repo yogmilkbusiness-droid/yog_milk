@@ -19,6 +19,8 @@
 | **ADR-009** | **Pending Payment Block** | A retailer with any order having an unresolved positive balance (Payment Status = `PENDING`) is strictly blocked from placing new orders. | Master Project Plan v2.0 §5.3 |
 | **ADR-010** | **Non-GST Billing** | YOG MILK is not GST registered. The platform prints clean commercial bills / farm memos without fictitious GSTIN, CGST, SGST, IGST, or HSN codes. | Master Project Plan v2.0 §8.1–8.2 |
 | **ADR-011** | **Trilingual Support** | Complete UI localization in English, Hindi, and Marathi across the retailer mobile experience. | Master Project Plan v2.0 §2.1 |
+| **ADR-012** | **Retailer Phone + OTP Auth** | Replaced retailer Google Sign-In with **Phone Number + OTP Authentication**. Planned backend architecture uses **Supabase Auth** as the single OTP/identity authority and **MSG91** via **Supabase Send SMS Hook** for SMS delivery (**PENDING** backend phase). Phase 4 implements UI + `MockAuthRepository` only. | Phase 4 Auth Revision (2026-11-30) |
+| **ADR-013** | **Simplified Delivery Assignment** | Eliminated delivery route/van-fleet overhead. Admin assigns **Driver Name**, **Driver Phone Number**, and **Common Van Info** only. Retailer delivery tracking displays **ONLY Driver Name and Driver Phone Number**. | Client Operations Simplification (2026-11-30) |
 
 ---
 

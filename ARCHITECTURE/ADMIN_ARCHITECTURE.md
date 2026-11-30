@@ -28,7 +28,7 @@ yog_milk_admin/
 │   │   │   ├── page.tsx               # Live orders queue with multi-filter & status tabs
 │   │   │   └── [id]/page.tsx          # Order details & status progression modal
 │   │   ├── deliveries/
-│   │   │   ├── page.tsx               # Logistics dispatch desk & route batches
+│   │   │   ├── page.tsx               # Driver dispatch desk & delivery queue (driver + phone + common van info; no route overhead)
 │   │   │   └── [id]/page.tsx          # Delivery tracking drawer & driver assignment
 │   │   ├── payments/
 │   │   │   ├── page.tsx               # Financial ledger (Online vs Cash)

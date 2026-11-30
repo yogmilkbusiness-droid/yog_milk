@@ -27,7 +27,7 @@ import {
   getMockOrders,
   updateMockOrderStatus,
   updateMockDeliveryStatus,
-  assignMockOrderRoute,
+  assignMockOrderDriver,
 } from "@/lib/mock/admin-orders-repo";
 import { OrderDetailStatusDialog } from "@/components/features/orders/OrderDetailStatusDialog";
 import { DeliveryAssignModal } from "@/components/features/deliveries/DeliveryAssignModal";
@@ -185,22 +185,22 @@ export default function OrdersPage() {
     }
   };
 
-  const handleAssignRoute = (
+  const handleAssignDriver = (
     orderId: string,
-    routeId: string,
     driverName: string,
-    vehicleNumber: string
+    driverPhone: string,
+    commonVanInfo: string
   ) => {
-    const updated = assignMockOrderRoute(
+    const updated = assignMockOrderDriver(
       orderId,
-      routeId,
       driverName,
-      vehicleNumber,
+      driverPhone,
+      commonVanInfo,
       "Vikram Mehta (Operations Lead)"
     );
     if (updated) {
       refreshOrders();
-      showToast(`Order ${updated.orderCode} assigned to ${driverName} (${vehicleNumber})`);
+      showToast(`Order ${updated.orderCode} assigned to ${driverName} (${driverPhone})`);
     }
   };
 
@@ -633,7 +633,7 @@ export default function OrdersPage() {
           order={assigningOrder}
           isOpen={!!assigningOrder}
           onClose={() => setAssigningOrder(null)}
-          onAssign={handleAssignRoute}
+          onAssign={handleAssignDriver}
         />
       )}
     </div>

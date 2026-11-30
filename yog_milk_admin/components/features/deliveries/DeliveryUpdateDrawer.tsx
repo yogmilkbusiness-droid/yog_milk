@@ -65,7 +65,9 @@ export function DeliveryUpdateDrawer({
       } else {
         setSelectedStatus("DELIVERED");
         setDispatchNotes(
-          `Van in transit. Driver ${consignment.driverName} on route.`
+          `Out for delivery. Driver ${consignment.driverName}${
+            consignment.driverPhone ? ` (${consignment.driverPhone})` : ""
+          }.`
         );
       }
     }

@@ -22,24 +22,21 @@ import {
   PlusCircle,
   FileSpreadsheet,
 } from "lucide-react";
-import { DeliveryRoute, DeliveryConsignment } from "@/lib/contracts/delivery";
+import { DeliveryConsignment } from "@/lib/contracts/delivery";
 import { DeliveryStatus, Order } from "@/lib/contracts/order";
 import {
   getMockOrders,
-  getMockDeliveryRoutes,
   getMockConsignments,
   updateMockDeliveryStatus,
-  assignMockOrderRoute,
+  assignMockOrderDriver,
 } from "@/lib/mock/admin-orders-repo";
 import { DeliveryUpdateDrawer } from "@/components/features/deliveries/DeliveryUpdateDrawer";
 import { DeliveryAssignModal } from "@/components/features/deliveries/DeliveryAssignModal";
 import { cn } from "@/lib/utils";
 
 export default function DeliveriesPage() {
-  const [routes, setRoutes] = useState<DeliveryRoute[]>([]);
   const [consignments, setConsignments] = useState<DeliveryConsignment[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [selectedRouteId, setSelectedRouteId] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"board" | "table">("board");
 
@@ -51,7 +48,6 @@ export default function DeliveriesPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setRoutes(getMockDeliveryRoutes());
     refreshData();
   }, []);
 
@@ -70,9 +66,6 @@ export default function DeliveriesPage() {
   // Filtered consignments
   const filteredConsignments = useMemo(() => {
     return consignments.filter((c) => {
-      if (selectedRouteId !== "all" && c.routeId !== selectedRouteId) {
-        return false;
-      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchId = c.id.toLowerCase().includes(q);
@@ -80,13 +73,14 @@ export default function DeliveriesPage() {
         const matchRetailer = c.retailerName.toLowerCase().includes(q);
         const matchArea = c.area.toLowerCase().includes(q);
         const matchDriver = c.driverName.toLowerCase().includes(q);
-        if (!matchId && !matchCode && !matchRetailer && !matchArea && !matchDriver) {
+        const matchPhone = c.driverPhone.toLowerCase().includes(q);
+        if (!matchId && !matchCode && !matchRetailer && !matchArea && !matchDriver && !matchPhone) {
           return false;
         }
       }
       return true;
     });
-  }, [consignments, selectedRouteId, searchQuery]);
+  }, [consignments, searchQuery]);
 
   // Kanban Columns Mapping
   const kanbanColumns = useMemo(() => {
@@ -163,22 +157,22 @@ export default function DeliveriesPage() {
     }
   };
 
-  const handleAssignRoute = (
+  const handleAssignDriver = (
     orderId: string,
-    routeId: string,
     driverName: string,
-    vehicleNumber: string
+    driverPhone: string,
+    commonVanInfo: string
   ) => {
-    const updated = assignMockOrderRoute(
+    const updated = assignMockOrderDriver(
       orderId,
-      routeId,
       driverName,
-      vehicleNumber,
+      driverPhone,
+      commonVanInfo,
       "Vikram Mehta (Operations Lead)"
     );
     if (updated) {
       refreshData();
-      showToast(`Assigned ${updated.orderCode} to Van ${vehicleNumber} (${driverName})`);
+      showToast(`Assigned ${updated.orderCode} to ${driverName} (${driverPhone})`);
     }
   };
 
@@ -206,44 +200,16 @@ export default function DeliveriesPage() {
           </div>
           <div className="flex items-center gap-3">
             <h1 className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight">
-              Deliveries &amp; Cold-Chain Dispatch
+              Deliveries &amp; Driver Dispatch
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-              Live Route Pulse
-            </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Morning Vedic consignment departures, temperature telemetry, and Western Maharashtra dairy hub drop progression.
+            Assign delivery drivers with phone number and common van info, and track dawn drop progression.
           </p>
         </div>
 
-        {/* Toolbar: Route Filter, Telemetry, Export, View Toggle */}
+        {/* Toolbar: Export, View Toggle */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0 text-xs">
-          {/* Route Filter Dropdown */}
-          <div className="relative">
-            <select
-              value={selectedRouteId}
-              onChange={(e) => setSelectedRouteId(e.target.value)}
-              className="bg-white border border-dairy-subtle rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-dairy-dark focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
-            >
-              <option value="all">All Routes ({consignments.length} Deliveries)</option>
-              {routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.routeName} ({r.totalDrops} Drops)
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Van Fleet Telemetry Pill */}
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-secondary/30 shadow-2xs text-primary">
-            <ThermometerSnowflake className="h-4 w-4 text-emerald-600" />
-            <span className="text-[11px] font-bold">
-              4 Insulated Vans Active · <span className="text-emerald-700">Avg Temp 3.8°C</span>
-            </span>
-          </div>
-
           {/* Export Manifest */}
           <button
             onClick={exportManifest}
@@ -295,10 +261,10 @@ export default function DeliveriesPage() {
 
         <div className="p-3.5 rounded-xl bg-white border border-dairy-subtle shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-            Active Cold-Vans
+            Common Van Dispatch
           </div>
-          <div className="text-xl font-bold font-mono text-primary">5 Fleet Vehicles</div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">All sensors calibrated &lt;4.0°C</p>
+          <div className="text-xl font-bold font-mono text-primary">Active Drivers</div>
+          <p className="text-[11px] text-muted-foreground mt-0.5">Simple driver &amp; phone assignment</p>
         </div>
 
         <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 shadow-xs">
@@ -390,26 +356,23 @@ export default function DeliveriesPage() {
                           <span className="font-mono text-secondary font-bold">{c.orderCode}</span>
                         </p>
 
-                        {/* Driver & Van Box */}
+                        {/* Driver & Common Van Box */}
                         {c.driverName !== "Not Assigned" ? (
                           <div className="mt-2.5 p-2 rounded-lg bg-dairy-surface-low border border-dairy-subtle text-[11px] space-y-0.5">
                             <div className="flex items-center justify-between text-dairy-dark font-semibold">
                               <span>Driver: {c.driverName}</span>
                               <span className="text-[10px] font-mono text-muted-foreground">
-                                {c.vehicleNumber}
+                                {c.driverPhone || "No phone"}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between text-emerald-800 text-[10px] font-medium">
+                            <div className="flex items-center justify-between text-muted-foreground text-[10px] font-medium">
                               <span>{c.cratesCount} Crates</span>
-                              <span className="flex items-center gap-1">
-                                <ThermometerSnowflake className="h-3 w-3 text-emerald-600" />
-                                {c.coldBoxTemp || "3.8°C"}
-                              </span>
+                              <span>{c.commonVanInfo}</span>
                             </div>
                           </div>
                         ) : (
                           <div className="mt-2.5 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-800 flex items-center justify-between">
-                            <span>Route Van Unassigned</span>
+                            <span>Driver Unassigned</span>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -418,7 +381,7 @@ export default function DeliveriesPage() {
                               }}
                               className="font-bold text-primary hover:underline"
                             >
-                              Assign Now →
+                              Assign Driver →
                             </button>
                           </div>
                         )}
@@ -457,8 +420,8 @@ export default function DeliveriesPage() {
                   <th className="py-3 px-6">Consignment ID</th>
                   <th className="py-3 px-4">Order Code</th>
                   <th className="py-3 px-4">Retailer Outlet</th>
-                  <th className="py-3 px-4">Route &amp; Van</th>
-                  <th className="py-3 px-4">Crates &amp; Temp</th>
+                  <th className="py-3 px-4">Driver &amp; Van Info</th>
+                  <th className="py-3 px-4">Crates</th>
                   <th className="py-3 px-4">Delivery Status</th>
                   <th className="py-3 px-4">Value</th>
                   <th className="py-3 px-6 text-right">Actions</th>
@@ -484,14 +447,13 @@ export default function DeliveriesPage() {
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-dairy-dark">{c.driverName}</div>
                       <div className="text-[10px] text-muted-foreground font-mono">
-                        {c.vehicleNumber}
+                        {c.driverPhone || c.commonVanInfo}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-mono">
                       <div className="font-bold text-dairy-dark">{c.cratesCount} Crates</div>
-                      <div className="text-[10px] text-emerald-700 flex items-center gap-1">
-                        <ThermometerSnowflake className="h-3 w-3" />
-                        {c.coldBoxTemp}
+                      <div className="text-[10px] text-muted-foreground">
+                        {c.commonVanInfo}
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
@@ -538,13 +500,13 @@ export default function DeliveriesPage() {
         />
       )}
 
-      {/* Assign Route Modal */}
+      {/* Assign Driver Modal */}
       {assigningOrder && (
         <DeliveryAssignModal
           order={assigningOrder}
           isOpen={!!assigningOrder}
           onClose={() => setAssigningOrder(null)}
-          onAssign={handleAssignRoute}
+          onAssign={handleAssignDriver}
         />
       )}
     </div>

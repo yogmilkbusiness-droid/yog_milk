@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/design_system/tokens/app_colors.dart';
+import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_dropdown.dart';
 import '../../core/design_system/widgets/yog_text_field.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
 
-/// Complete Business Profile / Retailer Registration matching Stitch: yog_milk_complete_profile.
+/// Screen 3: Multi-Step Retailer Business Registration (Phase 4 Mock Onboarding).
+/// Steps: 1. Owner Info (Verified Phone Locked) -> 2. Business Info -> 3. Address Info -> 4. Review & Submit.
 class RetailerRegistrationScreen extends ConsumerStatefulWidget {
   const RetailerRegistrationScreen({super.key});
 
@@ -20,239 +24,720 @@ class RetailerRegistrationScreen extends ConsumerStatefulWidget {
 
 class _RetailerRegistrationScreenState
     extends ConsumerState<RetailerRegistrationScreen> {
-  final _formKey = GlobalKey<FormState>();
+  int _currentStep = 0;
 
-  final _shopNameController = TextEditingController(
-    text: 'Shree Krishna Daily Dairy',
-  );
-  final _ownerNameController = TextEditingController(text: 'Suresh Shinde');
-  final _phoneController = TextEditingController(text: '98220 77665');
-  final _emailController = TextEditingController(text: 'krishna.dairy@example.com');
-  final _addressController = TextEditingController(
-    text: 'Shop 2, Karve Road, Deccan',
-  );
-  final _pincodeController = TextEditingController(text: '411004');
-  final _fssaiController = TextEditingController(text: '11522036000192');
+  // Step 1: Owner Info
+  final _ownerNameController = TextEditingController();
+  final _emailController = TextEditingController();
 
-  String _selectedArea = 'Deccan / Karve Road';
+  // Step 2: Business Info
+  final _shopNameController = TextEditingController();
+  final _fssaiController = TextEditingController();
+  String _businessType = 'Dairy Parlor';
+
+  // Step 3: Address Info
+  String _selectedArea = 'Kothrud / Paud Road';
+  final _shopAddressController = TextEditingController();
+  final _cityController = TextEditingController(text: 'Pune');
+  final _districtController = TextEditingController(text: 'Pune');
+  final _stateController = TextEditingController(text: 'Maharashtra');
+  final _pincodeController = TextEditingController();
+  bool _sameAsShopAddress = true;
+  final _deliveryAddressController = TextEditingController();
+
+  String? _stepError;
   bool _isSubmitting = false;
 
   @override
   void dispose() {
-    _shopNameController.dispose();
     _ownerNameController.dispose();
-    _phoneController.dispose();
     _emailController.dispose();
-    _addressController.dispose();
-    _pincodeController.dispose();
+    _shopNameController.dispose();
     _fssaiController.dispose();
+    _shopAddressController.dispose();
+    _cityController.dispose();
+    _districtController.dispose();
+    _stateController.dispose();
+    _pincodeController.dispose();
+    _deliveryAddressController.dispose();
     super.dispose();
   }
 
-  void _handleSubmit() {
+  bool _validateCurrentStep() {
+    setState(() => _stepError = null);
+
+    if (_currentStep == 0) {
+      if (_ownerNameController.text.trim().length < 2) {
+        setState(() => _stepError = 'Please enter the owner full name.');
+        return false;
+      }
+      final email = _emailController.text.trim();
+      if (email.isNotEmpty && !email.contains('@')) {
+        setState(() => _stepError = 'Please enter a valid email address.');
+        return false;
+      }
+      return true;
+    }
+
+    if (_currentStep == 1) {
+      if (_shopNameController.text.trim().length < 2) {
+        setState(() => _stepError = 'Please enter your shop or dairy booth name.');
+        return false;
+      }
+      return true;
+    }
+
+    if (_currentStep == 2) {
+      if (_shopAddressController.text.trim().length < 5) {
+        setState(() => _stepError = 'Please enter your complete shop address.');
+        return false;
+      }
+      if (_cityController.text.trim().isEmpty ||
+          _districtController.text.trim().isEmpty ||
+          _stateController.text.trim().isEmpty) {
+        setState(() => _stepError = 'Please complete city, district, and state.');
+        return false;
+      }
+      if (_pincodeController.text.trim().length != 6) {
+        setState(() => _stepError = 'Please enter a valid 6-digit PIN code.');
+        return false;
+      }
+      if (!_sameAsShopAddress &&
+          _deliveryAddressController.text.trim().length < 5) {
+        setState(() => _stepError = 'Please enter the separate delivery address.');
+        return false;
+      }
+      return true;
+    }
+
+    return true;
+  }
+
+  void _nextStep() {
+    if (!_validateCurrentStep()) return;
+    if (_currentStep < 3) {
+      setState(() => _currentStep += 1);
+    }
+  }
+
+  void _previousStep() {
+    if (_currentStep > 0) {
+      setState(() {
+        _stepError = null;
+        _currentStep -= 1;
+      });
+    }
+  }
+
+  Future<void> _handleSubmit() async {
     setState(() => _isSubmitting = true);
 
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (!mounted) return;
-      ref
-          .read(authControllerProvider.notifier)
-          .registerRetailer(
-            businessName: _shopNameController.text.trim(),
-            ownerName: _ownerNameController.text.trim(),
-            phone: '+91 ${_phoneController.text.trim()}',
-            email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-            deliveryAddress:
-                '${_addressController.text.trim()}, Pune ${_pincodeController.text.trim()}',
-            city: 'Pune',
-            area: _selectedArea,
-          );
+    final authState = ref.read(authControllerProvider);
+    final verifiedPhone =
+        authState.verifiedPhoneE164 ?? authState.pendingPhoneE164 ?? '+919822077665';
 
-      context.go('/approval-pending');
-    });
+    final fullShopAddress =
+        '${_shopAddressController.text.trim()}, ${_cityController.text.trim()} ${_pincodeController.text.trim()}';
+    final finalDeliveryAddress = _sameAsShopAddress
+        ? fullShopAddress
+        : '${_deliveryAddressController.text.trim()}, ${_cityController.text.trim()} ${_pincodeController.text.trim()}';
+
+    await ref.read(authControllerProvider.notifier).registerRetailer(
+          businessName: _shopNameController.text.trim(),
+          ownerName: _ownerNameController.text.trim(),
+          phone: verifiedPhone,
+          email: _emailController.text.trim().isEmpty
+              ? null
+              : _emailController.text.trim(),
+          businessType: _businessType,
+          fssaiNumber: _fssaiController.text.trim().isEmpty
+              ? null
+              : _fssaiController.text.trim(),
+          shopAddress: fullShopAddress,
+          deliveryAddress: finalDeliveryAddress,
+          city: _cityController.text.trim(),
+          district: _districtController.text.trim(),
+          stateName: _stateController.text.trim(),
+          pincode: _pincodeController.text.trim(),
+          area: _selectedArea,
+        );
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    context.go('/approval-pending');
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final authState = ref.watch(authControllerProvider);
+    final verifiedPhone = authState.verifiedPhoneE164 ??
+        authState.pendingPhoneE164 ??
+        '+91 98220 77665';
+
+    final stepTitles = [
+      l10n.regStepOwner,
+      l10n.regStepBusiness,
+      l10n.regStepAddress,
+      l10n.regStepReview,
+    ];
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Complete Retailer Profile')),
+      appBar: AppBar(
+        title: const Text('Complete Retailer Profile'),
+        leading: _currentStep > 0
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: _previousStep,
+              )
+            : null,
+      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.base),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Info Banner
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.borderSubtle),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.verified_user_outlined,
-                        color: AppColors.primary,
-                        size: 24,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
+        child: Column(
+          children: [
+            // Stepper Header
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.base,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
+                children: List.generate(stepTitles.length, (idx) {
+                  final isActive = idx == _currentStep;
+                  final isDone = idx < _currentStep;
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: 3,
+                                color: idx == 0
+                                    ? Colors.transparent
+                                    : (isDone || isActive
+                                        ? AppColors.primary
+                                        : AppColors.borderSubtle),
+                              ),
+                            ),
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: isDone
+                                    ? AppColors.statusSuccess
+                                    : (isActive
+                                        ? AppColors.primary
+                                        : AppColors.surfaceContainerLow),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isDone
+                                      ? AppColors.statusSuccess
+                                      : (isActive
+                                          ? AppColors.primary
+                                          : AppColors.borderSubtle),
+                                ),
+                              ),
+                              child: Center(
+                                child: isDone
+                                    ? const Icon(
+                                        Icons.check,
+                                        size: 14,
+                                        color: Colors.white,
+                                      )
+                                    : Text(
+                                        '${idx + 1}',
+                                        style: AppTypography.labelSmall.copyWith(
+                                          color: isActive
+                                              ? Colors.white
+                                              : AppColors.textMuted,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Container(
+                                height: 3,
+                                color: idx == stepTitles.length - 1
+                                    ? Colors.transparent
+                                    : (isDone
+                                        ? AppColors.primary
+                                        : AppColors.borderSubtle),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          stepTitles[idx],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            fontSize: 10,
+                            fontWeight:
+                                isActive ? FontWeight.w800 : FontWeight.w600,
+                            color: isActive
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            ),
+
+            // Form Content
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.base),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_stepError != null) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: AppColors.statusError.withValues(alpha: 0.08),
+                          borderRadius: AppRadius.radiusMd,
+                          border: Border.all(
+                            color:
+                                AppColors.statusError.withValues(alpha: 0.35),
+                          ),
+                        ),
                         child: Text(
-                          'Authorized B2B supply is restricted to verified milk parlors, grocers, and commercial institutions.',
+                          _stepError!,
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
+                            color: AppColors.statusError,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Section 1: Business Details
-                Text(
-                  '1. Dairy Booth Identity',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'Dairy Booth / Shop Name',
-                  hint: 'e.g. Om Sai Dairy & Sweets',
-                  controller: _shopNameController,
-                  prefixIcon: const Icon(
-                    Icons.storefront_outlined,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'Proprietor / Owner Full Name',
-                  hint: 'e.g. Ramesh Patil',
-                  controller: _ownerNameController,
-                  prefixIcon: const Icon(
-                    Icons.person_outline,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'Contact Mobile Number',
-                  hint: '98220 00000',
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  prefixIcon: const Icon(
-                    Icons.phone_outlined,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'Email Address (Optional)',
-                  hint: 'e.g. shop@example.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: const Icon(
-                    Icons.email_outlined,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Section 2: Delivery Logistics
-                Text(
-                  '2. Morning Delivery Location',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogDropdown<String>(
-                  label: 'Logistics Route / Delivery Zone',
-                  value: _selectedArea,
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'Kothrud / Paud Road',
-                      child: Text('Route 1: Kothrud & Paud Road'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Deccan / Karve Road',
-                      child: Text('Route 2: Deccan & Karve Road'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Hadapsar / Gadital',
-                      child: Text('Route 3: Hadapsar & Magarpatta'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'Wakad / Hinjewadi',
-                      child: Text('Route 4: Wakad & Hinjewadi'),
-                    ),
+                    if (_currentStep == 0) _buildStep1Owner(verifiedPhone),
+                    if (_currentStep == 1) _buildStep2Business(),
+                    if (_currentStep == 2) _buildStep3Address(l10n),
+                    if (_currentStep == 3)
+                      _buildStep4Review(verifiedPhone, l10n),
                   ],
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedArea = val);
-                  },
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'Detailed Delivery Address',
-                  hint: 'Shop number, building name, nearest landmark',
-                  controller: _addressController,
-                  maxLines: 2,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'Pincode',
-                  hint: '411038',
-                  controller: _pincodeController,
-                  keyboardType: TextInputType.number,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Section 3: Statutory Credentials
-                Text(
-                  '3. Food Safety Credentials',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                YogTextField(
-                  label: 'FSSAI Registration / License Number',
-                  hint: '14-digit FSSAI number (e.g. 11522036000192)',
-                  controller: _fssaiController,
-                  keyboardType: TextInputType.number,
-                  prefixIcon: const Icon(
-                    Icons.verified_outlined,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-
-                // Submit CTA
-                YogButton(
-                  label: 'Submit for Verification',
-                  isLoading: _isSubmitting,
-                  icon: const Icon(Icons.check_circle_outline, size: 20),
-                  onPressed: _handleSubmit,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-              ],
+              ),
             ),
+
+            // Bottom Navigation Controls
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.base),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+              ),
+              child: Row(
+                children: [
+                  if (_currentStep > 0) ...[
+                    Expanded(
+                      flex: 2,
+                      child: OutlinedButton(
+                        onPressed: _isSubmitting ? null : _previousStep,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: AppRadius.radiusMd,
+                          ),
+                        ),
+                        child: Text(l10n.regBackBtn),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Expanded(
+                    flex: 3,
+                    child: YogButton(
+                      label: _currentStep < 3
+                          ? l10n.regNextBtn
+                          : l10n.regSubmitBtn,
+                      isLoading: _isSubmitting,
+                      onPressed: _isSubmitting
+                          ? null
+                          : (_currentStep < 3 ? _nextStep : _handleSubmit),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStep1Owner(String verifiedPhone) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '1. Owner Information',
+          style: AppTypography.titleMedium.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
           ),
         ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Your mobile number has been verified via OTP and is locked to your account.',
+          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        // Read-only Verified Phone Card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: AppColors.statusSuccess.withValues(alpha: 0.08),
+            borderRadius: AppRadius.radiusMd,
+            border: Border.all(
+              color: AppColors.statusSuccess.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.verified_rounded,
+                color: AppColors.statusSuccess,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'VERIFIED MOBILE NUMBER',
+                      style: AppTypography.labelSmall.copyWith(
+                        fontSize: 10,
+                        color: AppColors.statusSuccess,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      verifiedPhone,
+                      style: AppTypography.titleSmall.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.textMuted),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        YogTextField(
+          label: 'Proprietor / Owner Full Name *',
+          hint: 'e.g. Suresh Shinde',
+          controller: _ownerNameController,
+          prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary, size: 20),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        YogTextField(
+          label: 'Email Address (Optional)',
+          hint: 'e.g. krishna.dairy@example.com',
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary, size: 20),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep2Business() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '2. Dairy Booth / Business Identity',
+          style: AppTypography.titleMedium.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'YOG MILK supplies pure non-GST agricultural dairy produce exclusively to verified businesses.',
+          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        YogTextField(
+          label: 'Shop / Dairy Booth Name *',
+          hint: 'e.g. Shree Krishna Daily Dairy',
+          controller: _shopNameController,
+          prefixIcon: const Icon(Icons.storefront_outlined, color: AppColors.primary, size: 20),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        YogDropdown<String>(
+          label: 'Business Type',
+          value: _businessType,
+          items: const [
+            DropdownMenuItem(value: 'Dairy Parlor', child: Text('Dairy Parlor / Milk Booth')),
+            DropdownMenuItem(value: 'Kirana & Daily Needs', child: Text('Kirana & Daily Needs Store')),
+            DropdownMenuItem(value: 'Sweet Mart', child: Text('Sweet Mart & Mithai')),
+            DropdownMenuItem(value: 'Institutional / Caterer', child: Text('Institutional / Hotel / Caterer')),
+          ],
+          onChanged: (val) {
+            if (val != null) setState(() => _businessType = val);
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+        YogTextField(
+          label: 'FSSAI License Number (Optional)',
+          hint: '14-digit FSSAI number (e.g. 11522036000192)',
+          controller: _fssaiController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(14),
+          ],
+          prefixIcon: const Icon(Icons.verified_outlined, color: AppColors.primary, size: 20),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep3Address(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '3. Shop & Dawn Delivery Address',
+          style: AppTypography.titleMedium.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        YogDropdown<String>(
+          label: 'Delivery Area / Locality',
+          value: _selectedArea,
+          items: const [
+            DropdownMenuItem(value: 'Kothrud / Paud Road', child: Text('Kothrud & Paud Road')),
+            DropdownMenuItem(value: 'Deccan / Karve Road', child: Text('Deccan & Karve Road')),
+            DropdownMenuItem(value: 'Hadapsar / Gadital', child: Text('Hadapsar & Magarpatta')),
+            DropdownMenuItem(value: 'Wakad / Hinjewadi', child: Text('Wakad & Hinjewadi')),
+          ],
+          onChanged: (val) {
+            if (val != null) setState(() => _selectedArea = val);
+          },
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        YogTextField(
+          label: 'Shop Address & Street / Locality *',
+          hint: 'Shop no., building, street, landmark',
+          controller: _shopAddressController,
+          maxLines: 2,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: YogTextField(
+                label: 'City *',
+                hint: 'Pune',
+                controller: _cityController,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: YogTextField(
+                label: 'District *',
+                hint: 'Pune',
+                controller: _districtController,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Expanded(
+              child: YogTextField(
+                label: 'State *',
+                hint: 'Maharashtra',
+                controller: _stateController,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: YogTextField(
+                label: 'PIN Code *',
+                hint: '411038',
+                controller: _pincodeController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _sameAsShopAddress,
+          activeColor: AppColors.primary,
+          title: Text(
+            l10n.regSameAsShop,
+            style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
+          ),
+          onChanged: (val) => setState(() => _sameAsShopAddress = val ?? true),
+        ),
+        if (!_sameAsShopAddress) ...[
+          const SizedBox(height: AppSpacing.xs),
+          YogTextField(
+            label: 'Separate Delivery Drop Address *',
+            hint: 'Cold-room / godown address for 5:30 AM drop',
+            controller: _deliveryAddressController,
+            maxLines: 2,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildStep4Review(String verifiedPhone, AppLocalizations l10n) {
+    final fullShop =
+        '${_shopAddressController.text.trim()}, ${_cityController.text.trim()}, ${_districtController.text.trim()}, ${_stateController.text.trim()} - ${_pincodeController.text.trim()}';
+    final deliveryAddr = _sameAsShopAddress
+        ? fullShop
+        : '${_deliveryAddressController.text.trim()}, ${_cityController.text.trim()} - ${_pincodeController.text.trim()}';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '4. Review & Submit Application',
+          style: AppTypography.titleMedium.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Upon submission, your account enters PENDING_APPROVAL for central operations verification.',
+          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _reviewCard(
+          title: l10n.regStepOwner,
+          onEdit: () => setState(() => _currentStep = 0),
+          rows: [
+            ('Owner Name', _ownerNameController.text.trim()),
+            ('Verified Mobile', verifiedPhone),
+            if (_emailController.text.trim().isNotEmpty)
+              ('Email', _emailController.text.trim()),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _reviewCard(
+          title: l10n.regStepBusiness,
+          onEdit: () => setState(() => _currentStep = 1),
+          rows: [
+            ('Business Name', _shopNameController.text.trim()),
+            ('Business Type', _businessType),
+            if (_fssaiController.text.trim().isNotEmpty)
+              ('FSSAI No.', _fssaiController.text.trim()),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _reviewCard(
+          title: l10n.regStepAddress,
+          onEdit: () => setState(() => _currentStep = 2),
+          rows: [
+            ('Route Zone', _selectedArea),
+            ('Shop Address', fullShop),
+            ('Delivery Drop', deliveryAddr),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _reviewCard({
+    required String title,
+    required VoidCallback onEdit,
+    required List<(String, String)> rows,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: AppRadius.radiusMd,
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                title.toUpperCase(),
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.secondary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              TextButton(
+                onPressed: onEdit,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(40, 24),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Edit'),
+              ),
+            ],
+          ),
+          const Divider(height: AppSpacing.sm),
+          ...rows.map(
+            (r) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 110,
+                    child: Text(
+                      r.$1,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      r.$2,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

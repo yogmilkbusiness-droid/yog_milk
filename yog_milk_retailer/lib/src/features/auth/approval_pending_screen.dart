@@ -8,7 +8,7 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/auth_controller.dart';
-import 'mock_google_sign_in_sheet.dart';
+import 'mock_phone_scenarios_sheet.dart';
 
 /// Approval Pending Screen matching Stitch: yog_milk_approval_pending.
 class ApprovalPendingScreen extends ConsumerWidget {
@@ -26,8 +26,8 @@ class ApprovalPendingScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.swap_horiz_rounded),
-            tooltip: 'Switch Mock Account',
-            onPressed: () => MockGoogleSignInSheet.show(context),
+            tooltip: 'Switch Mock Scenario',
+            onPressed: () => MockPhoneScenariosSheet.show(context),
           ),
         ],
       ),
@@ -183,14 +183,19 @@ class ApprovalPendingScreen extends ConsumerWidget {
               Column(
                 children: [
                   YogButton(
-                    label: 'Explore Catalog (View Only)',
-                    icon: const Icon(Icons.grid_view_outlined, size: 20),
-                    onPressed: () => context.go('/home'),
+                    label: 'Sign Out & Use Another Number',
+                    icon: const Icon(Icons.logout_rounded, size: 20),
+                    onPressed: () async {
+                      await ref.read(authControllerProvider.notifier).signOut();
+                      if (context.mounted) {
+                        context.go('/welcome');
+                      }
+                    },
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   YogButton.text(
-                    label: 'Switch Account (Mock OAuth)',
-                    onPressed: () => MockGoogleSignInSheet.show(context),
+                    label: 'Switch Mock Scenario (Dev)',
+                    onPressed: () => MockPhoneScenariosSheet.show(context),
                   ),
                 ],
               ),

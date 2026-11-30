@@ -149,12 +149,14 @@ GoRouter provides declarative navigation, typed parameters, and authentication r
 ### 4.1 Route Declarations & Paths
 | Route Path | Name | Screen Widget | Purpose / Redirect Rule |
 | :--- | :--- | :--- | :--- |
-| `/splash` | `splash` | `SplashScreen` | App boot & mock session initialization. |
-| `/welcome` | `welcome` | `WelcomeCarouselScreen` | 3-slide value proposition carousel. |
-| `/auth/sign-in` | `signIn` | `SignInScreen` | Simulated phone/Google authentication. |
-| `/auth/complete-profile`| `completeProfile` | `CompleteProfileScreen` | Capture shop name, address, FSSAI #. |
-| `/auth/approval-pending`| `approvalPending` | `ApprovalPendingScreen` | Verification under review holding state. |
-| `/auth/account-on-hold` | `accountOnHold` | `AccountOnHoldScreen` | Account suspension with support phone. |
+| `/` | `splash` | `SplashScreen` | App boot & mock session restoration. |
+| `/onboarding` | `onboarding` | `OnboardingScreen` | 3-slide value proposition carousel. |
+| `/welcome` | `welcome` | `WelcomeScreen` | Phone Number Login (+91 default, validation, mock OTP request). |
+| `/otp-verification` | `otp_verification` | `OtpVerificationScreen` | 6-digit OTP verification, resend countdown, change phone, profile check. |
+| `/complete-profile` | `complete_profile` | `RetailerRegistrationScreen` | 4-step business registration (Owner, Business, Address, Review). |
+| `/approval-pending` | `approval_pending` | `ApprovalPendingScreen` | Verification under review (`PENDING_APPROVAL`) holding state. |
+| `/account-status` | `account_status` | `AccountStatusScreen` | `SUSPENDED`, `REJECTED`, and `DEACTIVATED` restriction states. |
+| `/account-on-hold` | `account_on_hold` | `AccountOnHoldScreen` | Route hold / pause view with support actions. |
 | `/home` | `home` | `HomeScreen` | Operational Gate banner, Quick Add, Categories. |
 | `/catalog` | `catalog` | `CatalogScreen` | SKU list with category chips and fat filters. |
 | `/catalog/:productId` | `productDetail` | `ProductDetailScreen` | Crate specs, fat/snf badges, crate stepper. |

@@ -1,9 +1,15 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/account/account_on_hold_screen.dart';
+import '../../features/account/account_screen.dart';
+import '../../features/account/account_status_screen.dart';
+import '../../features/account/address_management_screen.dart';
+import '../../features/account/business_info_screen.dart';
 import '../../features/auth/approval_pending_screen.dart';
+import '../../features/auth/otp_verification_screen.dart';
 import '../../features/auth/retailer_registration_screen.dart';
 import '../../features/auth/welcome_screen.dart';
-import '../../features/account/account_on_hold_screen.dart';
 import '../../features/cart/cart_screen.dart';
 import '../../features/catalog/catalog_screen.dart';
 import '../../features/catalog/product_detail_screen.dart';
@@ -22,17 +28,64 @@ import '../../features/orders/order_detail_screen.dart';
 import '../../features/orders/order_success_screen.dart';
 import '../../features/orders/orders_list_screen.dart';
 import '../../features/payments/payment_history_screen.dart';
-import '../../features/splash/splash_screen.dart';
-import '../../features/account/account_screen.dart';
-import '../../features/account/address_management_screen.dart';
-import '../../features/account/business_info_screen.dart';
 import '../../features/purchases/purchases_screen.dart';
+import '../../features/splash/splash_screen.dart';
+import '../mock_engine/auth_controller.dart';
+
+class _RouterAuthRefreshNotifier extends ChangeNotifier {
+  _RouterAuthRefreshNotifier(Ref ref) {
+    ref.listen<AuthState>(authControllerProvider, (_, _) {
+      notifyListeners();
+    });
+  }
+}
 
 /// Master GoRouter navigation routing for Yog Milk Retailer App.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _RouterAuthRefreshNotifier(ref);
+
+  const publicAuthRoutes = {
+    '/',
+    '/onboarding',
+    '/welcome',
+    '/otp-verification',
+    '/complete-profile',
+    '/approval-pending',
+    '/account-status',
+    '/account-on-hold',
+    '/components-showcase',
+  };
+
   return GoRouter(
     initialLocation: '/',
     debugLogDiagnostics: false,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final loc = state.matchedLocation;
+      final isPublicOrAuthRoute = publicAuthRoutes.contains(loc);
+
+      // Protect all main retailer dashboard/ordering routes behind ACTIVE approval
+      if (!isPublicOrAuthRoute && !auth.isAuthenticated) {
+        switch (auth.status) {
+          case AuthStatus.unauthenticated:
+            return '/welcome';
+          case AuthStatus.otpPending:
+            return '/otp-verification';
+          case AuthStatus.profileIncomplete:
+            return '/complete-profile';
+          case AuthStatus.pendingApproval:
+            return '/approval-pending';
+          case AuthStatus.suspended:
+          case AuthStatus.rejected:
+          case AuthStatus.deactivated:
+            return '/account-status';
+          case AuthStatus.approved:
+            return null;
+        }
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
@@ -50,6 +103,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WelcomeScreen(),
       ),
       GoRoute(
+        path: '/otp-verification',
+        name: 'otp_verification',
+        builder: (context, state) => const OtpVerificationScreen(),
+      ),
+      GoRoute(
         path: '/complete-profile',
         name: 'complete_profile',
         builder: (context, state) => const RetailerRegistrationScreen(),
@@ -58,6 +116,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/approval-pending',
         name: 'approval_pending',
         builder: (context, state) => const ApprovalPendingScreen(),
+      ),
+      GoRoute(
+        path: '/account-status',
+        name: 'account_status',
+        builder: (context, state) => const AccountStatusScreen(),
       ),
       GoRoute(
         path: '/account-on-hold',

@@ -387,19 +387,18 @@ export function OrderDetailStatusDialog({
                 </div>
                 <div className="text-xs mb-1">
                   <span className="font-semibold text-dairy-dark">
-                    {order.deliveryRouteName || "Route not yet assigned"}
+                    Driver: {order.deliveryDriverName || "Not yet assigned"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-3">
-                  <span>Van: {order.deliveryVehicleNumber || "Pending"}</span>
-                  <span>Driver: {order.deliveryDriverName || "Unassigned"}</span>
+                  <span>Phone: {order.deliveryDriverPhone || "Pending"}</span>
+                  <span>Van: {order.deliveryVehicleNumber || "Yog Milk Delivery Van"}</span>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-dairy-subtle/70 flex items-center justify-between">
-                <span className="text-[11px] text-emerald-700 flex items-center gap-1">
-                  <ThermometerSnowflake className="h-3.5 w-3.5" />
-                  {order.coldBoxTemp || "3.8°C"}
+                <span className="text-[11px] text-muted-foreground">
+                  {order.scheduledSlot || "Dawn Drop"}
                 </span>
                 {order.deliveryStatus === "NOT_ASSIGNED" && onOpenAssignRoute && (
                   <button
@@ -407,7 +406,7 @@ export function OrderDetailStatusDialog({
                     className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
                   >
                     <Truck className="h-3.5 w-3.5" />
-                    <span>Assign Route Van</span>
+                    <span>Assign Driver</span>
                   </button>
                 )}
               </div>

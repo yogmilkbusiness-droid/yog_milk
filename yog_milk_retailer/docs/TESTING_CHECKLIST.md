@@ -12,7 +12,10 @@
 ### 2.1 Authentication & Retailer Profiles
 - [x] Splash screen initializes session and navigates to correct route.
 - [x] Onboarding carousel renders 3 slides with smooth pagination.
-- [x] Welcome screen renders phone login input and 1-tap Google sign-in.
+- [x] Welcome screen renders Phone Number Login (+91 default), validation, Continue button, and zero Google Sign-In UI.
+- [x] OTP Verification screen renders 6-digit OTP boxes, masked phone number, resend countdown, change number, and mock OTP error/expired states.
+- [x] Multi-step Retailer Registration locks verified phone number and submits into `PENDING_APPROVAL`.
+- [x] Account Status & Approval screens handle `ACTIVE`, `PENDING_APPROVAL`, `SUSPENDED`, `REJECTED`, and `DEACTIVATED`.
 - [x] Phone number validator rejects inputs under 10 digits.
 - [x] Unapproved accounts are held at `ApprovalPendingScreen` with support contact options.
 - [x] Suspended / On-hold accounts render `AccountOnHoldScreen` with explanation.

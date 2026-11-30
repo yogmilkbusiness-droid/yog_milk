@@ -8,16 +8,16 @@ This document details every mandatory functional, operational, business, and leg
 ## 2. Requirement Specifications
 
 ### 2.1 Authentication & Retailer Onboarding (Section 3.1)
-- **Google Sign-In**: Authenticate retailers via Google OAuth integrated with Supabase Auth.
-- **Phone Login**: Support alternative phone number login with OTP verification.
-- **Retailer Registration**: Collect shop/business name, owner name, contact number, optional email, business address, landmark, area pincode, and delivery drop point.
+- **Phone Number + OTP Authentication**: Authenticate retailers via Indian mobile number (+91) and 6-digit OTP (Phase 4 `MockAuthRepository`; planned Supabase Phone Auth + MSG91 Send SMS Hook).
+- **Retailer Registration**: Collect shop/business name, owner name, verified contact number, optional email, business type, business address, landmark, area pincode, and delivery drop point.
 - **Account Statuses**:
   - `Pending Approval`: New retailer account awaiting admin review.
   - `Active`: Verified and approved by admin; authorized to place orders.
-  - `Inactive`: Temporarily disabled.
+  - `Rejected`: Registration declined by operations.
+  - `Deactivated`: Temporarily disabled.
   - `Suspended` / `On Hold`: Blocked due to operational or financial issues.
 - **Strict Business Rules**:
-  - Google authentication alone does not grant ordering rights.
+  - Phone OTP authentication alone does not grant ordering rights.
   - New registrations MUST default to `Pending Approval`.
   - Only `Active` retailers can submit orders.
   - Explanatory UI must be displayed for unapproved, inactive, or suspended accounts.
@@ -91,7 +91,7 @@ This document details every mandatory functional, operational, business, and leg
 - **Unpaid Order Restriction (Rule 4.4)**: A retailer with an existing unpaid COD balance or overdue bill is blocked from placing subsequent orders until settled.
 
 ### 2.8 Delivery Management (Section 3.8)
-- **Initial Release Scope**: Admin-managed delivery updates, latest status, delivery code/reference (`DEL-YYYY-XXXXX`), driver name & phone contact, vehicle registration number, and customer delivery notes.
+- **Initial Release Scope**: Admin-managed delivery updates, latest status, delivery code/reference (`DEL-YYYY-XXXXX`), **driver name & driver phone number only** (no route or extra van fleet details shown to retailer), and customer delivery notes. Admin assigns driver name, driver phone number, and common van info without route overhead.
 - **Explicit Exclusions**: NO live GPS tracking and NO driver mobile app in this phase.
 
 ### 2.9 Invoice & Billing (Section 3.9)

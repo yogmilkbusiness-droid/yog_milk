@@ -48,6 +48,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           context.go('/home');
         } else if (auth.isWaitingApproval) {
           context.go('/approval-pending');
+        } else if (auth.isOnHold) {
+          context.go('/account-status');
+        } else if (auth.needsRegistration) {
+          context.go('/complete-profile');
         } else {
           context.go('/onboarding');
         }

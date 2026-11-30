@@ -77,7 +77,7 @@ The YOG MILK database architecture is organized into seven decoupled logical mod
 - **`payment_webhook_events`**: Idempotency ledger for incoming Razorpay webhooks. Contains `event_id`, `event_type`, `payload_hash`, `processed_at`, `status`.
 
 ### 3.6 Module 6: Deliveries & Logistics
-- **`deliveries`**: Physical logistics record tied to an order. Contains `id`, `delivery_code` (VARCHAR, unique human-readable code e.g. `DEL-2026-08492`), `order_id`, `assigned_route_id`, `driver_name`, `driver_phone`, `vehicle_number`, `current_status` (`NOT_ASSIGNED`, `ASSIGNED`, `PICKED_UP`, `OUT_FOR_DELIVERY`, `DELIVERED`, `DELIVERY_FAILED`), `dispatched_at`, `delivered_at`, `failure_reason`, `created_at`.
+- **`deliveries`**: Physical logistics record tied to an order. Contains `id`, `delivery_code` (VARCHAR, unique human-readable code e.g. `DEL-2026-08492`), `order_id`, `driver_name`, `driver_phone`, `common_van_info`, `current_status` (`NOT_ASSIGNED`, `ASSIGNED`, `PICKED_UP`, `OUT_FOR_DELIVERY`, `DELIVERED`, `DELIVERY_FAILED`), `dispatched_at`, `delivered_at`, `failure_reason`, `created_at`. (No route tables or van-fleet overhead; retailers view `driver_name` and `driver_phone` only.)
 - **`delivery_status_history`**: Audit log of delivery movement. Contains `id`, `delivery_id`, `from_status`, `to_status`, `actor_id`, `latitude`, `longitude`, `notes`, `created_at`.
 
 ### 3.7 Module 7: Non-GST Commercial Invoices

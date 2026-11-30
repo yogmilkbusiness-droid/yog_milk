@@ -5,76 +5,8 @@ import {
   PaymentStatus,
   OrderStatusHistoryItem,
 } from "../contracts/order";
-import { DeliveryRoute, DeliveryConsignment } from "../contracts/delivery";
+import { DeliveryConsignment } from "../contracts/delivery";
 import { syncRetailerOrderUpdate } from "./admin-retailers";
-
-export const INITIAL_MOCK_ROUTES: DeliveryRoute[] = [
-  {
-    id: "ROUTE-04-NASHIK-EAST",
-    routeName: "Route 4: Nashik East & Indira Nagar",
-    driverName: "Suresh Kulkarni",
-    driverPhone: "+91 98223 77102",
-    vehicleNumber: "MH 15 EG 4402",
-    totalDrops: 38,
-    completedDrops: 24,
-    totalCrates: 42,
-    dispatchTime: "05:15 AM",
-    vanTemperature: "3.4°C",
-    status: "DISPATCHED",
-  },
-  {
-    id: "ROUTE-02-GANGAPUR",
-    routeName: "Route 2: Gangapur Road & College Road",
-    driverName: "Manoj Deshmukh",
-    driverPhone: "+91 98224 81092",
-    vehicleNumber: "MH 15 CV 8109",
-    totalDrops: 42,
-    completedDrops: 30,
-    totalCrates: 48,
-    dispatchTime: "05:25 AM",
-    vanTemperature: "3.7°C",
-    status: "DISPATCHED",
-  },
-  {
-    id: "ROUTE-01-PANCHAVATI",
-    routeName: "Route 1: Panchavati Hub & Dindori Road",
-    driverName: "Raju Bhalerao",
-    driverPhone: "+91 94222 10921",
-    vehicleNumber: "MH 15 BD 2011",
-    totalDrops: 38,
-    completedDrops: 28,
-    totalCrates: 36,
-    dispatchTime: "05:00 AM",
-    vanTemperature: "3.6°C",
-    status: "DISPATCHED",
-  },
-  {
-    id: "ROUTE-03-KOTHRUD",
-    routeName: "Route 3: Kothrud & Deccan Gymkhana (Pune)",
-    driverName: "Santosh Ghadge",
-    driverPhone: "+91 98221 23456",
-    vehicleNumber: "MH 12 QX 4821",
-    totalDrops: 26,
-    completedDrops: 18,
-    totalCrates: 32,
-    dispatchTime: "04:45 AM",
-    vanTemperature: "3.8°C",
-    status: "DISPATCHED",
-  },
-  {
-    id: "ROUTE-05-HADAPSAR",
-    routeName: "Route 5: Hadapsar Gadital & Magarpatta (Pune)",
-    driverName: "Kishore Pawar",
-    driverPhone: "+91 98220 12345",
-    vehicleNumber: "MH 12 TY 9912",
-    totalDrops: 22,
-    completedDrops: 15,
-    totalCrates: 28,
-    dispatchTime: "05:10 AM",
-    vanTemperature: "3.9°C",
-    status: "DISPATCHED",
-  },
-];
 
 export const INITIAL_MOCK_ORDERS: Order[] = [
   // 0. Primary Benchmark Order YM-2026-8841 (Om Sai Dairy & Sweets - Rule 4.4 Block Scenario)
@@ -999,13 +931,9 @@ export function getMockOrderById(id: string): Order | null {
   return orders.find((o) => o.id === id || o.orderCode === id) || null;
 }
 
-export function getMockDeliveryRoutes(): DeliveryRoute[] {
-  return INITIAL_MOCK_ROUTES;
-}
-
-export function getMockConsignments(routeId?: string): DeliveryConsignment[] {
+export function getMockConsignments(): DeliveryConsignment[] {
   const orders = getMockOrders();
-  const consignments: DeliveryConsignment[] = orders
+  return orders
     .filter((o) => o.orderStatus !== "CANCELLED")
     .map((o) => {
       const itemsSummary = o.items.map((i) => `${i.productName} x${i.quantity}`).join(", ");
@@ -1018,11 +946,9 @@ export function getMockConsignments(routeId?: string): DeliveryConsignment[] {
         retailerPhone: o.retailerPhone,
         deliveryAddress: o.deliveryAddress,
         area: o.retailerArea,
-        routeId: o.deliveryRouteId || "ROUTE-UNASSIGNED",
-        routeName: o.deliveryRouteName || "Unassigned Route",
         driverName: o.deliveryDriverName || "Not Assigned",
         driverPhone: o.deliveryDriverPhone || "",
-        vehicleNumber: o.deliveryVehicleNumber || "Pending Van",
+        commonVanInfo: o.deliveryVehicleNumber || "Yog Milk Delivery Van",
         cratesCount: o.crateCount || o.items.reduce((acc, it) => acc + (it.crateCount || 1), 0),
         itemsSummary,
         orderTotal: o.totalPayable,
@@ -1030,17 +956,11 @@ export function getMockConsignments(routeId?: string): DeliveryConsignment[] {
         deliveryStatus: o.deliveryStatus,
         scheduledSlot: o.scheduledSlot || "Dawn 05:30 – 07:00 AM",
         deliveredAt: o.deliveredAt,
-        coldBoxTemp: o.coldBoxTemp || "3.8°C",
         failureReason: o.deliveryFailureReason,
         followUpAction: o.deliveryFollowUpAction,
         dispatchNotes: o.deliveryNotes,
       };
     });
-
-  if (routeId && routeId !== "all") {
-    return consignments.filter((c) => c.routeId === routeId);
-  }
-  return consignments;
 }
 
 export function updateMockOrderStatus(
@@ -1165,11 +1085,11 @@ export function updateMockDeliveryStatus(
   return updated;
 }
 
-export function assignMockOrderRoute(
+export function assignMockOrderDriver(
   orderId: string,
-  routeId: string,
   driverName: string,
-  vehicleNumber: string,
+  driverPhone: string,
+  commonVanInfo: string,
   adminName: string
 ): Order | null {
   const orders = getMockOrders();
@@ -1177,8 +1097,7 @@ export function assignMockOrderRoute(
   if (index === -1) return null;
 
   const prev = orders[index];
-  const routes = getMockDeliveryRoutes();
-  const route = routes.find((r) => r.id === routeId);
+  const vanInfo = commonVanInfo.trim() || "Yog Milk Delivery Van";
 
   const historyEvent: OrderStatusHistoryItem = {
     id: `hist-assign-${Date.now()}`,
@@ -1188,17 +1107,15 @@ export function assignMockOrderRoute(
     timestamp: "Just now",
     adminId: "admin-session",
     adminName: adminName || "Vikram Mehta (Operations Lead)",
-    notes: `Assigned to ${route?.routeName || routeId} · Van ${vehicleNumber} (${driverName})`,
+    notes: `Assigned driver ${driverName} (${driverPhone}) · ${vanInfo}`,
   };
 
   const updated: Order = {
     ...prev,
     deliveryStatus: "ASSIGNED",
-    deliveryRouteId: routeId,
-    deliveryRouteName: route?.routeName || routeId,
-    deliveryDriverName: driverName,
-    deliveryVehicleNumber: vehicleNumber,
-    deliveryDriverPhone: route?.driverPhone || "",
+    deliveryDriverName: driverName.trim(),
+    deliveryDriverPhone: driverPhone.trim(),
+    deliveryVehicleNumber: vanInfo,
     statusHistory: [historyEvent, ...(prev.statusHistory || [])],
   };
 

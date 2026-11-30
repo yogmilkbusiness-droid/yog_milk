@@ -78,10 +78,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Splash Screen | `yog_milk_splash` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Vedic brand animation & session bootstrap |
 | Welcome Carousel | `yog_milk_welcome_carousel` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | 3-slide value proposition & language switcher |
-| Sign-In (Phone / Mock OTP) | `yog_milk_sign_in` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Phone OTP input & 1-tap Mock Google Sign-In sheet |
-| Complete Business Profile | `yog_milk_complete_profile` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Shop name, owner, route, FSSAI registration |
-| Approval Pending State | `yog_milk_approval_pending` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Status tracker, application ref, view-only catalog |
-| Account On Hold State | `yog_milk_account_on_hold` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Calm Ayurvedic emblem, customer ID chip, route notice, WhatsApp/call support |
+| Sign-In (Phone + OTP Login) | `yog_milk_sign_in` | 🟢 **COMPLETED** (2026-11-30) | 🟢 **VERIFIED** | Phone Number Login (+91 default, validation) + 6-digit OTP Verification + MockAuthRepository (Google Sign-In removed) |
+| Complete Business Profile | `yog_milk_complete_profile` | 🟢 **COMPLETED** (2026-11-30) | 🟢 **VERIFIED** | 4-step registration (Owner w/ locked verified phone, Business, Address, Review & Submit) |
+| Approval Pending State | `yog_milk_approval_pending` | 🟢 **COMPLETED** (2026-11-30) | 🟢 **VERIFIED** | `PENDING_APPROVAL` status tracker, sign-out & dev scenario switcher |
+| Account Status & On Hold States | `yog_milk_account_on_hold` | 🟢 **COMPLETED** (2026-11-30) | 🟢 **VERIFIED** | Supports `SUSPENDED`, `REJECTED`, `DEACTIVATED`, and route hold with support & sign-out |
 | Home (Ordering Window Open) | `yog_milk_home_ordering_open` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **CORRECTED** | Upgraded greeting, Sattvic banner & Order Usual to Stitch |
 | Home (Ordering Window Closed) | `yog_milk_home_ordering_closed` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Next opening countdown & checkout locked |
 | Home (Pending Payment Blocked) | `yog_milk_home_payment_pending` | 🟢 **COMPLETED** (2026-10-31) | 🟢 **VERIFIED** | Outstanding debt alert with view order sheet |
