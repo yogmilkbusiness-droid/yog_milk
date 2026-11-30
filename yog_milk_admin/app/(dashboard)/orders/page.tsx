@@ -31,6 +31,7 @@ import {
 } from "@/lib/mock/admin-orders-repo";
 import { OrderDetailStatusDialog } from "@/components/features/orders/OrderDetailStatusDialog";
 import { DeliveryAssignModal } from "@/components/features/deliveries/DeliveryAssignModal";
+import { downloadCsvFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function OrdersPage() {
@@ -56,8 +57,20 @@ export default function OrdersPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setOrders(getMockOrders());
-    setIsClientLoaded(true);
+    const sync = () => {
+      const loaded = getMockOrders();
+      setOrders(loaded);
+      setIsClientLoaded(true);
+      if (typeof window !== "undefined") {
+        const paramId = new URLSearchParams(window.location.search).get("id");
+        if (paramId) {
+          const found = loaded.find((o) => o.id === paramId || o.orderCode === paramId);
+          if (found) setSelectedOrder(found);
+        }
+      }
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const refreshOrders = () => {
@@ -164,7 +177,9 @@ export default function OrdersPage() {
     );
     if (updated) {
       refreshOrders();
-      showToast(`Order ${updated.orderCode} transitioned to ${newStatus}`);
+      showToast(`Order ${updated.orderCode} updated to ${newStatus.replace(/_/g, " ")}`);
+    } else {
+      showToast("This order status change is not allowed.");
     }
   };
 
@@ -181,7 +196,9 @@ export default function OrdersPage() {
     );
     if (updated) {
       refreshOrders();
-      showToast(`Delivery for ${updated.orderCode} updated to ${newDeliveryStatus}`);
+      showToast(`Delivery for ${updated.orderCode} updated to ${newDeliveryStatus.replace(/_/g, " ")}`);
+    } else {
+      showToast("This delivery status change is not allowed.");
     }
   };
 
@@ -205,7 +222,38 @@ export default function OrdersPage() {
   };
 
   const exportCsv = () => {
-    showToast("Exported orders report: yog_milk_orders_manifest.csv");
+    downloadCsvFile(
+      `yog_milk_orders_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "Order Code",
+        "Date",
+        "Shop Name",
+        "Shop Phone",
+        "Area",
+        "Order Status",
+        "Payment Status",
+        "Payment Method",
+        "Delivery Status",
+        "Driver Name",
+        "Driver Phone",
+        "Total Amount (Non-GST)",
+      ],
+      filteredOrders.map((o) => [
+        o.orderCode,
+        o.orderDate,
+        o.retailerBusinessName,
+        o.retailerPhone,
+        o.retailerArea,
+        o.orderStatus,
+        o.paymentStatus,
+        o.paymentMethod,
+        o.deliveryStatus,
+        o.deliveryDriverName || "",
+        o.deliveryDriverPhone || "",
+        o.totalPayable.toFixed(2),
+      ])
+    );
+    showToast(`Downloaded CSV with ${filteredOrders.length} orders.`);
   };
 
   const clearAllFilters = () => {

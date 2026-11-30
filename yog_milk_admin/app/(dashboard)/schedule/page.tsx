@@ -33,7 +33,7 @@ import {
   removeMockScheduledException,
   calculateGateStatus,
 } from "@/lib/mock/admin-schedule-repo";
-import { appendMockAuditLog } from "@/lib/mock/admin-audit-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 export default function OrderingSchedulePage() {
@@ -53,8 +53,12 @@ export default function OrderingSchedulePage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setConfig(getMockScheduleConfig());
-    setIsClientLoaded(true);
+    const sync = () => {
+      setConfig(getMockScheduleConfig());
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const showToast = (msg: string) => {
@@ -92,21 +96,12 @@ export default function OrderingSchedulePage() {
     const updatedWeekly = config.weeklyDays.map((d) =>
       d.day === dayName ? { ...d, enabled: !d.enabled } : d
     );
-    const updated = updateMockScheduleConfig({ weeklyDays: updatedWeekly });
-    setConfig(updated);
-
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "SCHEDULE_UPDATED",
-      actionLabel: `Toggled ${dayName} Operating State`,
-      affectedRecord: { type: "SCHEDULE", id: "SCHED-WEEKLY", name: dayName },
-      previousValue: `Enabled: ${config.weeklyDays.find((d) => d.day === dayName)?.enabled}`,
-      newValue: `Enabled: ${!config.weeklyDays.find((d) => d.day === dayName)?.enabled}`,
-      timestamp: new Date().toISOString(),
-      reason: "Adjusted recurring weekly ordering schedule.",
+    const updated = updateMockScheduleConfig({
+      weeklyDays: updatedWeekly,
+      applicableDays: updatedWeekly.filter((d) => d.enabled).map((d) => d.day),
     });
-
-    showToast(`Updated operating status for ${dayName}`);
+    setConfig(updated);
+    showToast(`Updated ordering hours for ${dayName}`);
   };
 
   // Handle Time Change for a Day
@@ -126,41 +121,18 @@ export default function OrderingSchedulePage() {
     const updated = addMockScheduledException(newExcDate, newExcName, newExcReason);
     setConfig(updated);
 
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "SCHEDULE_UPDATED",
-      actionLabel: "Added Scheduled Exception Closure",
-      affectedRecord: { type: "SCHEDULE", id: `EXC-${newExcDate}`, name: newExcName },
-      previousValue: null,
-      newValue: `Date: ${newExcDate} · Reason: ${newExcReason}`,
-      timestamp: new Date().toISOString(),
-      reason: `Scheduled hub closure for: ${newExcName}`,
-    });
-
     setIsExceptionModalOpen(false);
     setNewExcDate("");
     setNewExcName("");
     setNewExcReason("");
-    showToast("Scheduled exception closure added successfully");
+    showToast("Closed date added to schedule.");
   };
 
   // Remove Exception Closure
   const handleRemoveException = (id: string, name: string) => {
     const updated = removeMockScheduledException(id);
     setConfig(updated);
-
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "SCHEDULE_UPDATED",
-      actionLabel: "Removed Exception Closure",
-      affectedRecord: { type: "SCHEDULE", id, name },
-      previousValue: `Exception: ${name}`,
-      newValue: "Removed / Reopened for ordering",
-      timestamp: new Date().toISOString(),
-      reason: "Holiday closure cancelled or rescheduled.",
-    });
-
-    showToast(`Removed scheduled exception: ${name}`);
+    showToast(`Removed closed date: ${name}`);
   };
 
   if (!isClientLoaded) {
@@ -224,15 +196,15 @@ export default function OrderingSchedulePage() {
 
             <h2 className="text-2xl font-serif font-bold tracking-tight text-slate-900">
               {gateStatus.isOpen
-                ? `Commercial Bulk Ordering Active — Closes ${gateStatus.nextClosingFormatted}`
-                : `Ordering Window Closed — Next Opening: ${gateStatus.nextOpeningFormatted}`}
+                ? `Ordering Open — Closes ${gateStatus.nextClosingFormatted}`
+                : `Ordering Closed — Next Open: ${gateStatus.nextOpeningFormatted}`}
             </h2>
 
             <p className="text-xs max-w-2xl text-slate-700 leading-relaxed">
               {gateStatus.isOpen
-                ? "Retailers can browse current dairy stock, configure bulk pouch orders, and submit carts for next dawn dispatch."
+                ? "Shops can view milk & dairy stock and send orders for tomorrow morning delivery."
                 : gateStatus.activeClosureReason ||
-                  "All checkout and cart submission paths in the retailer application are automatically blocked until the schedule reopens."}
+                  "Ordering is paused right now. Shops will see a message until the next opening time."}
             </p>
           </div>
 
@@ -303,27 +275,27 @@ export default function OrderingSchedulePage() {
           </div>
         </div>
 
-        {/* Strict Rule 4.1 Governance Badge */}
+        {/* Strict Rule 4.1 Notice */}
         <div className="mt-4 pt-3.5 border-t border-black/10 flex items-center gap-2 text-xs text-slate-600">
           <ShieldCheck className="w-4 h-4 text-[#051256] shrink-0" />
           <span>
-            <strong>Master Switch Prohibited (Rule 4.1):</strong> There is no manual ON/OFF master toggle. The gate is calculated purely from configured schedule windows and exception dates.
+            <strong>Automatic Schedule Only (No Manual Switch):</strong> Ordering opens and closes automatically using daily opening hours and closed holiday dates below.
           </span>
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. WEEKLY ORDERING SCHEDULE & DISPATCH PAIRING TABLE                       */}
+      {/* 2. WEEKLY ORDERING SCHEDULE                                               */}
       {/* ========================================================================= */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[#051256]" />
-              Weekly Ordering Schedule & Next-Dawn Dispatch Pairing
+              Weekly Ordering Hours &amp; Morning Delivery Days
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Configure daily ordering windows and linked dawn delivery van dispatch runs.
+              Set daily opening and closing times for shop orders.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">

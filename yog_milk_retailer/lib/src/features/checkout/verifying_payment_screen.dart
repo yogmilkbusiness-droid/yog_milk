@@ -7,7 +7,12 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/contracts/notification_repository.dart';
+import '../../core/mock_engine/contracts/order_repository.dart';
+import '../../core/mock_engine/contracts/payment_repository.dart';
+import '../../core/mock_engine/notification_controller.dart';
 import '../../core/mock_engine/order_controller.dart';
+import '../../core/mock_engine/payment_controller.dart';
 
 /// Verifying Payment Screen matching Stitch reference:
 /// `yog_milk_verifying_payment`
@@ -29,6 +34,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
   Timer? _verificationTimer;
+  bool _hasCompleted = false;
 
   @override
   void initState() {
@@ -54,10 +60,8 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
   }
 
   void _completeVerification({required bool isSuccess}) {
-    if (!isSuccess) {
-      context.pushReplacement('/checkout/failed');
-      return;
-    }
+    if (_hasCompleted) return;
+    _hasCompleted = true;
 
     final cartItems = (widget.checkoutData?['cartItems'] as List<CartItemEntity>?) ??
         ref.read(cartProvider).items;
@@ -65,9 +69,35 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
         'Shop No. 4, Anand Nagar, Kothrud, Pune';
     final specialInstructions =
         widget.checkoutData?['specialInstructions'] as String?;
+    final totalAmount = (widget.checkoutData?['totalAmount'] as double?) ??
+        ref.read(cartProvider).totalPayable;
 
-    final ordersNotifier = ref.read(ordersProvider.notifier);
-    final newOrder = ordersNotifier.createOrder(
+    if (!isSuccess) {
+      final failRef = 'RZP_FAIL_${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}';
+      ref.read(paymentsProvider.notifier).recordTransaction(
+            orderId: 'ord-attempt',
+            orderCode: 'DRAFT-CHECKOUT',
+            invoiceNumber: 'NOT-ISSUED',
+            amount: totalAmount,
+            methodType: PaymentMethodType.razorpayUpi,
+            status: PaymentLifecycleStatus.failed,
+            referenceNumber: failRef,
+            failureReason: 'Simulated bank gateway timeout. No money was deducted.',
+            settlementNote: 'Online payment attempt did not complete.',
+          );
+      ref.read(notificationsProvider.notifier).addNotification(
+            title: 'Payment Could Not Complete',
+            body: 'Your online payment attempt of ₹${totalAmount.toStringAsFixed(2)} failed. Your cart is saved so you can retry or pay by cash.',
+            category: NotificationCategory.billing,
+            actionRoute: '/cart',
+            actionLabel: 'Back to Cart',
+          );
+      context.pushReplacement('/checkout/failed');
+      return;
+    }
+
+    final newOrder = completeMockOrderCheckout(
+      ref,
       cartItems: cartItems,
       paymentMethod: 'RAZORPAY_ONLINE',
       deliveryAddress: deliveryAddress,
@@ -75,8 +105,10 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
       isOnlinePaid: true,
     );
 
-    // Clear shopping cart
-    ref.read(cartProvider.notifier).clearCart();
+    if (newOrder == null) {
+      context.go('/cart');
+      return;
+    }
 
     // Navigate to Order Success Screen
     context.go('/orders/${newOrder.id}/success');

@@ -12,16 +12,25 @@ import {
   ChevronRight,
   ShieldAlert,
 } from "lucide-react";
-import { MOCK_ADMIN_NOTIFICATIONS, AdminNotification } from "@/lib/mock/admin-notifications";
+import { AdminNotification, getLiveAdminNotifications } from "@/lib/mock/admin-notifications";
+import {
+  markAllMockNotificationsAsRead,
+  markMockNotificationAsRead,
+} from "@/lib/mock/admin-notifications-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 export function NotificationPanel() {
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<AdminNotification[]>(
-    MOCK_ADMIN_NOTIFICATIONS
-  );
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [activeTab, setActiveTab] = useState<"alerts" | "system">("alerts");
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = () => setNotifications(getLiveAdminNotifications());
+    sync();
+    return subscribeMockStoreUpdate(sync);
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -36,13 +45,11 @@ export function NotificationPanel() {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    markAllMockNotificationsAsRead();
   };
 
   const markOneAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
+    markMockNotificationAsRead(id);
   };
 
   return (
@@ -80,7 +87,7 @@ export function NotificationPanel() {
                 )}
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                Dispatch triage, payment holds &amp; cutoff warnings
+                New orders, cash due &amp; delivery updates
               </p>
             </div>
             {unreadCount > 0 && (
@@ -107,7 +114,7 @@ export function NotificationPanel() {
                   : "border-transparent text-muted-foreground hover:text-dairy-dark"
               )}
             >
-              Dispatch &amp; Triage ({notifications.length})
+              Dispatch &amp; Orders ({notifications.length})
             </button>
             <button
               type="button"
@@ -119,7 +126,7 @@ export function NotificationPanel() {
                   : "border-transparent text-muted-foreground hover:text-dairy-dark"
               )}
             >
-              Cold Chain &amp; Facility
+              Daily Checks
             </button>
           </div>
 
@@ -206,10 +213,10 @@ export function NotificationPanel() {
                   <CheckCheck className="h-5 w-5" />
                 </div>
                 <p className="font-semibold text-dairy-dark">
-                  Chiller Temp Normal
+                  Cold Storage Normal
                 </p>
                 <p className="text-[11px]">
-                  All 4 cold-room tanks (Nashik, Hadapsar, Kothrud, Satara) are steady at 3.8°C – 4.2°C.
+                  Milk cooling tanks are steady at 3.8°C – 4.2°C.
                 </p>
               </div>
             )}

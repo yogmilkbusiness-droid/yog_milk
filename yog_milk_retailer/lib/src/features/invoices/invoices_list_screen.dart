@@ -480,7 +480,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              '${invoice.invoiceDate.day.toString().padLeft(2, '0')}/${invoice.invoiceDate.month.toString().padLeft(2, '0')}/${invoice.invoiceDate.year} · Dawn Batch',
+                              '${invoice.invoiceDate.day.toString().padLeft(2, '0')}/${invoice.invoiceDate.month.toString().padLeft(2, '0')}/${invoice.invoiceDate.year} · Morning Batch',
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
@@ -494,7 +494,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${invoice.items.length} SKUs included',
+                      '${invoice.items.length} items included',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,

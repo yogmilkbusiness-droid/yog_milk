@@ -319,26 +319,26 @@ class InvoiceDetailScreen extends ConsumerWidget {
                         ),
                         child: Column(
                           children: [
-                            _buildCalcRow('Items Subtotal', '₹${invoice.subtotal.toStringAsFixed(2)}'),
+                            _buildCalcRow('Items Total', '₹${invoice.subtotal.toStringAsFixed(2)}'),
                             const SizedBox(height: 4),
                             _buildCalcRow(
-                              'Dawn Delivery Fee',
+                              'Delivery Charge',
                               invoice.deliveryFee == 0
-                                  ? '₹0.00 (FREE · Sattvic Member)'
+                                  ? '₹0.00 (FREE)'
                                   : '₹${invoice.deliveryFee.toStringAsFixed(2)}',
                               valueColor: invoice.deliveryFee == 0 ? AppColors.statusSuccess : null,
                             ),
                             if (invoice.discountAmount > 0) ...[
                               const SizedBox(height: 4),
                               _buildCalcRow(
-                                'Promotional Discount',
+                                'Discount',
                                 '-₹${invoice.discountAmount.toStringAsFixed(2)}',
                                 valueColor: AppColors.statusSuccess,
                               ),
                             ],
                             const Divider(height: AppSpacing.md),
                             _buildCalcRow(
-                              'Total Commercial Payable',
+                              'Total Amount',
                               '₹${invoice.totalAmount.toStringAsFixed(2)}',
                               isBold: true,
                               valueColor: AppColors.primary,

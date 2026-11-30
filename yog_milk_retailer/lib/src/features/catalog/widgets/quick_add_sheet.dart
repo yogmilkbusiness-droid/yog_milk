@@ -8,7 +8,7 @@ import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/yog_button.dart';
 import '../../../core/mock_engine/auth_controller.dart';
 import '../../../core/mock_engine/cart_controller.dart';
-import '../../../core/mock_engine/seed/mock_products.dart';
+import '../../../core/mock_engine/catalog_controller.dart';
 
 /// Quick Add Usual Items Sheet matching Stitch reference:
 /// `yog_milk_quick_add_usual_items`
@@ -29,17 +29,20 @@ class QuickAddSheet extends ConsumerWidget {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final authState = ref.watch(authControllerProvider);
+    final products = ref.watch(catalogProvider).products;
     final retailer = authState.profile;
 
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
     final address = retailer?.deliveryAddress ?? 'Shop No. 4, Kothrud, Pune';
 
-    // Top 4 frequently ordered items
+    // Top 4 frequently ordered available items
+    final available = products.where((p) => p.isAvailable).toList();
+    final source = available.isNotEmpty ? available : products;
     final usualProducts = [
-      (mockProducts[0], 14, 'A2 PURE'), // Gir Cow
-      (mockProducts[1], 11, 'FULL CREAM'), // Buffalo Gold
-      (mockProducts[3], 9, 'CHILLED TAAK'), // Masala Taak
-      (mockProducts[2], 7, 'FRESH MALAI'), // Paneer
+      if (source.isNotEmpty) (source[0], 14, 'A2 PURE'),
+      if (source.length > 1) (source[1], 11, 'FULL CREAM'),
+      if (source.length > 3) (source[3], 9, 'CHILLED TAAK'),
+      if (source.length > 2) (source[2], 7, 'FRESH MALAI'),
     ];
 
     return Container(
@@ -205,7 +208,7 @@ class QuickAddSheet extends ConsumerWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'VEDIC PURITY ASSURANCE',
+                                'FARM QUALITY CHECKED',
                                 style: AppTypography.labelSmall.copyWith(
                                   color: AppColors.secondary,
                                   fontWeight: FontWeight.w700,
@@ -224,7 +227,7 @@ class QuickAddSheet extends ConsumerWidget {
                               borderRadius: AppRadius.radiusPill,
                             ),
                             child: Text(
-                              'Active Hub',
+                              'Morning Batch',
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
@@ -414,7 +417,25 @@ class QuickAddSheet extends ConsumerWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            if (qtyInCart == 0)
+                            if (!product.isAvailable)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceContainerHigh,
+                                  borderRadius: AppRadius.radiusMd,
+                                ),
+                                child: Text(
+                                  'Out of Stock',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.textMuted,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              )
+                            else if (qtyInCart == 0)
                               SizedBox(
                                 height: 36,
                                 child: YogButton(

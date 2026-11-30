@@ -32,7 +32,6 @@ import {
   addMockAdminUser,
   updateMockAdminUser,
 } from "@/lib/mock/admin-settings-repo";
-import { appendMockAuditLog } from "@/lib/mock/admin-audit-repo";
 import { cn } from "@/lib/utils";
 
 export default function SettingsPage() {
@@ -70,19 +69,7 @@ export default function SettingsPage() {
     e.preventDefault();
     const updated = updateMockBusinessSettings(settings);
     setSettings(updated);
-
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "SETTINGS_UPDATED",
-      actionLabel: "Updated Dairy Business Governance Details",
-      affectedRecord: { type: "SETTINGS", id: "CONF-CORE", name: "Enterprise Business Config" },
-      previousValue: "Prior business parameters",
-      newValue: `Firm: ${settings.firmName} · FSSAI: ${settings.fssaiLicenseNumber}`,
-      timestamp: new Date().toISOString(),
-      reason: "Administrative update of statutory business contact and origin information.",
-    });
-
-    showToast("Governance settings saved successfully");
+    showToast("Shop & bill settings saved.");
   };
 
   // Add New Admin Staff
@@ -99,9 +86,9 @@ export default function SettingsPage() {
 
     const roleLabels: Record<AdminRole, string> = {
       SUPER_ADMIN: "Master Admin · Ops Lead",
-      DISPATCH_COORDINATOR: "Fleet & Route Dispatcher",
-      ACCOUNTS_EXECUTIVE: "Accounts & Vault Reconciler",
-      WAREHOUSE_SUPERVISOR: "Cold-Room & Intake Supervisor",
+      DISPATCH_COORDINATOR: "Delivery & Dispatch Lead",
+      ACCOUNTS_EXECUTIVE: "Accounts Executive",
+      WAREHOUSE_SUPERVISOR: "Cold-Room Supervisor",
     };
 
     const newUser = addMockAdminUser({
@@ -124,22 +111,11 @@ export default function SettingsPage() {
       },
     });
 
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "SETTINGS_UPDATED",
-      actionLabel: "Invited New Administrative User",
-      affectedRecord: { type: "SETTINGS", id: newUser.id, name: newUser.name },
-      previousValue: null,
-      newValue: `Role: ${newUser.roleLabel} · Email: ${newUser.email}`,
-      timestamp: new Date().toISOString(),
-      reason: "Staff onboarding for operations console access.",
-    });
-
     setAdminUsers(getMockAdminUsers());
     setIsInviteModalOpen(false);
     setNewUserName("");
     setNewUserEmail("");
-    showToast(`Staff invitation sent to ${newUser.email}`);
+    showToast(`Added staff member: ${newUser.email}`);
   };
 
   // Toggle user active status
@@ -147,19 +123,7 @@ export default function SettingsPage() {
     const newStatus = user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
     updateMockAdminUser(user.id, { status: newStatus });
     setAdminUsers(getMockAdminUsers());
-
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "SETTINGS_UPDATED",
-      actionLabel: `Toggled User Access (${newStatus})`,
-      affectedRecord: { type: "SETTINGS", id: user.id, name: user.name },
-      previousValue: `Status: ${user.status}`,
-      newValue: `Status: ${newStatus}`,
-      timestamp: new Date().toISOString(),
-      reason: "RBAC security access modification.",
-    });
-
-    showToast(`User status updated to ${newStatus}`);
+    showToast(`Staff access updated to ${newStatus}`);
   };
 
   if (!isClientLoaded) {
@@ -526,18 +490,18 @@ export default function SettingsPage() {
           <div className="border-b border-slate-100 pb-4">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#051256]" />
-              Operational Logistics & Non-GST Billing Directives
+              Delivery Hours &amp; Non-GST Billing Rules
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Standard operating parameters governing fleet dispatches and commercial invoice format.
+              Default morning delivery slot and Non-GST farm bill settings.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <span className="font-bold text-slate-800 block">Default Dawn Delivery Window</span>
+              <span className="font-bold text-slate-800 block">Morning Delivery Hours</span>
               <p className="text-slate-600 leading-relaxed">
-                Refrigerated van routes depart Central Chilling Hub between {settings.defaultDeliverySlot} daily.
+                Morning milk deliveries happen daily between {settings.defaultDeliverySlot}.
               </p>
               <span className="text-[11px] font-semibold text-emerald-700 block">
                 Standard Slot: {settings.defaultDeliverySlot}
@@ -545,12 +509,12 @@ export default function SettingsPage() {
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <span className="font-bold text-slate-800 block">Cutoff Buffer Window</span>
+              <span className="font-bold text-slate-800 block">Cutoff Buffer</span>
               <p className="text-slate-600 leading-relaxed">
-                Orders received within {settings.dawnCutoffBufferMinutes} minutes prior to gate closing are automatically grouped into evening batch staging.
+                Orders sent in the last {settings.dawnCutoffBufferMinutes} minutes before closing are packed for morning delivery.
               </p>
               <span className="text-[11px] font-semibold text-[#051256] block">
-                Cutoff Buffer: {settings.dawnCutoffBufferMinutes} minutes
+                Buffer Time: {settings.dawnCutoffBufferMinutes} minutes
               </span>
             </div>
 
@@ -558,10 +522,10 @@ export default function SettingsPage() {
             <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 md:col-span-2">
               <span className="font-bold text-emerald-900 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                Statutory Non-GST Commercial Operations Directives (Master Plan Rule 4.5)
+                Non-GST Farm Billing Notice
               </span>
               <p className="text-emerald-800 text-xs leading-relaxed">
-                YOG MILK is not GST registered and sells pure agricultural dairy products (fresh raw milk, paneer, curd, butter, and artisanal ghee) that do not attract GST under current operations. The system strictly disables fake GSTIN inputs, tax splits (CGST/SGST/IGST), and HSN rate calculations. Bills are titled <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with FSSAI #{settings.fssaiLicenseNumber}.
+                YOG MILK is not GST registered and sells pure farm dairy products (fresh milk, paneer, curd, butter, and pure desi ghee) exempt from GST. No GSTIN, tax splits, or HSN codes are shown. Bills are titled <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with FSSAI #{settings.fssaiLicenseNumber}.
               </p>
             </div>
           </div>

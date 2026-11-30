@@ -1,4 +1,7 @@
 import { Product, ProductCategory } from "../contracts/product";
+import { dispatchMockStoreUpdate } from "./store-sync";
+import { logAdminAuditAction } from "./admin-audit-repo";
+import { addMockNotification } from "./admin-notifications-repo";
 
 export const MOCK_PRESET_IMAGES = [
   {
@@ -305,6 +308,7 @@ export function saveMockProducts(products: Product[]) {
       // ignore
     }
   }
+  dispatchMockStoreUpdate("catalog");
 }
 
 export function getMockCategories(): ProductCategory[] {
@@ -327,6 +331,7 @@ export function saveMockCategories(categories: ProductCategory[]) {
       // ignore
     }
   }
+  dispatchMockStoreUpdate("catalog");
 }
 
 // Product CRUD
@@ -334,9 +339,19 @@ export function createMockProduct(
   data: Omit<Product, "id" | "sku">
 ): Product {
   const products = getMockProducts();
-  const nextNumber = products.length + 1;
-  const newSku = `YM-PRD-${String(nextNumber).padStart(3, "0")}`;
-  const newId = `prod-${String(nextNumber).padStart(2, "0")}`;
+  const maxIdNum = products.reduce((max, p) => {
+    const m = p.id.match(/prod-(\d+)/);
+    const n = m ? parseInt(m[1], 10) : 0;
+    return n > max ? n : max;
+  }, 0);
+  const maxSkuNum = products.reduce((max, p) => {
+    const m = p.sku.match(/YM-PRD-(\d+)/);
+    const n = m ? parseInt(m[1], 10) : 0;
+    return n > max ? n : max;
+  }, 0);
+  const nextNum = Math.max(maxIdNum, maxSkuNum, products.length) + 1;
+  const newSku = `YM-PRD-${String(nextNum).padStart(3, "0")}`;
+  const newId = `prod-${String(nextNum).padStart(2, "0")}`;
 
   const created: Product = {
     ...data,
@@ -348,13 +363,30 @@ export function createMockProduct(
   const updatedProducts = [created, ...products];
   saveMockProducts(updatedProducts);
 
-  // Update category item count
-  const categories = getMockCategories();
-  const catIndex = categories.findIndex((c) => c.id === data.categoryId);
-  if (catIndex !== -1) {
-    categories[catIndex].itemCount += 1;
-    saveMockCategories(categories);
-  }
+  // Sync category item counts from live products
+  const categories = getMockCategories().map((c) => ({
+    ...c,
+    itemCount: updatedProducts.filter((p) => p.categoryId === c.id).length,
+  }));
+  saveMockCategories(categories);
+
+  logAdminAuditAction({
+    actorKey: "root",
+    action: "PRICE_UPDATED",
+    actionLabel: "Added New Product",
+    affectedRecord: { type: "PRODUCT", id: created.id, name: created.name },
+    previousValue: null,
+    newValue: `₹${created.price.toFixed(2)} / ${created.unit}`,
+    reason: `Added to ${created.categoryName} catalog.`,
+  });
+  addMockNotification({
+    type: "PRODUCT_AVAILABLE",
+    title: `New Item Added · ${created.name}`,
+    message: `${created.name} (${created.packSize}) added at ₹${created.price.toFixed(2)}.`,
+    priority: "NORMAL",
+    category: "SYSTEM",
+    referenceId: created.id,
+  });
 
   return created;
 }
@@ -367,14 +399,38 @@ export function updateMockProduct(
   const index = products.findIndex((p) => p.id === id);
   if (index === -1) return null;
 
+  const prev = products[index];
+  const categories = getMockCategories();
+  const nextCatId = updates.categoryId || prev.categoryId;
+  const nextCatObj = categories.find((c) => c.id === nextCatId);
+
   const updated: Product = {
-    ...products[index],
+    ...prev,
     ...updates,
-    wholesalePrice: updates.price !== undefined ? updates.price : products[index].price,
+    categoryName: updates.categoryName || nextCatObj?.name || prev.categoryName,
+    wholesalePrice: updates.price !== undefined ? updates.price : prev.price,
   };
 
   products[index] = updated;
   saveMockProducts(products);
+
+  if (nextCatId !== prev.categoryId) {
+    const syncedCats = categories.map((c) => ({
+      ...c,
+      itemCount: products.filter((p) => p.categoryId === c.id).length,
+    }));
+    saveMockCategories(syncedCats);
+  }
+
+  logAdminAuditAction({
+    actorKey: "root",
+    action: "PRICE_UPDATED",
+    actionLabel: updates.price !== undefined && updates.price !== prev.price ? "Updated Product Price" : "Updated Product Details",
+    affectedRecord: { type: "PRODUCT", id: updated.id, name: updated.name },
+    previousValue: `₹${prev.price.toFixed(2)} · ${prev.categoryName}`,
+    newValue: `₹${updated.price.toFixed(2)} · ${updated.categoryName}`,
+  });
+
   return updated;
 }
 
@@ -383,8 +439,27 @@ export function toggleMockProductAvailability(id: string): Product | null {
   const index = products.findIndex((p) => p.id === id);
   if (index === -1) return null;
 
-  products[index].isAvailable = !products[index].isAvailable;
+  const prevAvail = products[index].isAvailable;
+  products[index] = { ...products[index], isAvailable: !prevAvail };
   saveMockProducts(products);
+
+  logAdminAuditAction({
+    actorKey: "warehouse",
+    action: "PRODUCT_STOCK_TOGGLED",
+    actionLabel: products[index].isAvailable ? "Marked Product In Stock" : "Marked Product Out of Stock",
+    affectedRecord: { type: "PRODUCT", id: products[index].id, name: products[index].name },
+    previousValue: prevAvail ? "IN STOCK" : "OUT OF STOCK",
+    newValue: products[index].isAvailable ? "IN STOCK" : "OUT OF STOCK",
+  });
+  addMockNotification({
+    type: "PRODUCT_AVAILABLE",
+    title: `${products[index].name} is now ${products[index].isAvailable ? "In Stock" : "Out of Stock"}`,
+    message: `Stock availability changed for ${products[index].name}.`,
+    priority: products[index].isAvailable ? "NORMAL" : "HIGH",
+    category: "SYSTEM",
+    referenceId: products[index].id,
+  });
+
   return products[index];
 }
 
@@ -393,8 +468,19 @@ export function toggleMockProductActive(id: string): Product | null {
   const index = products.findIndex((p) => p.id === id);
   if (index === -1) return null;
 
-  products[index].isActive = !products[index].isActive;
+  const prevActive = products[index].isActive;
+  products[index] = { ...products[index], isActive: !prevActive };
   saveMockProducts(products);
+
+  logAdminAuditAction({
+    actorKey: "root",
+    action: "PRODUCT_STOCK_TOGGLED",
+    actionLabel: products[index].isActive ? "Enabled Product Listing" : "Paused Product Listing",
+    affectedRecord: { type: "PRODUCT", id: products[index].id, name: products[index].name },
+    previousValue: prevActive ? "ACTIVE" : "INACTIVE",
+    newValue: products[index].isActive ? "ACTIVE" : "INACTIVE",
+  });
+
   return products[index];
 }
 
@@ -406,13 +492,20 @@ export function deleteMockProduct(id: string): boolean {
   const filtered = products.filter((p) => p.id !== id);
   saveMockProducts(filtered);
 
-  // Decrement category count
-  const categories = getMockCategories();
-  const catIndex = categories.findIndex((c) => c.id === target.categoryId);
-  if (catIndex !== -1 && categories[catIndex].itemCount > 0) {
-    categories[catIndex].itemCount -= 1;
-    saveMockCategories(categories);
-  }
+  const categories = getMockCategories().map((c) => ({
+    ...c,
+    itemCount: filtered.filter((p) => p.categoryId === c.id).length,
+  }));
+  saveMockCategories(categories);
+
+  logAdminAuditAction({
+    actorKey: "root",
+    action: "PRODUCT_STOCK_TOGGLED",
+    actionLabel: "Deleted Product",
+    affectedRecord: { type: "PRODUCT", id: target.id, name: target.name },
+    previousValue: `${target.name} (${target.sku})`,
+    newValue: "Deleted",
+  });
 
   return true;
 }
@@ -422,7 +515,23 @@ export function createMockCategory(
   data: Omit<ProductCategory, "id" | "itemCount">
 ): ProductCategory {
   const categories = getMockCategories();
-  const newId = `cat-${String(categories.length + 1).padStart(2, "0")}`;
+  const normName = data.name.trim().toLowerCase();
+  const normSlug = data.slug.trim().toLowerCase();
+  if (
+    categories.some(
+      (c) =>
+        c.name.trim().toLowerCase() === normName ||
+        c.slug.trim().toLowerCase() === normSlug
+    )
+  ) {
+    throw new Error(`Category "${data.name}" already exists.`);
+  }
+  const maxCatNum = categories.reduce((max, c) => {
+    const m = c.id.match(/cat-(\d+)/);
+    const n = m ? parseInt(m[1], 10) : 0;
+    return n > max ? n : max;
+  }, 0);
+  const newId = `cat-${String(maxCatNum + 1).padStart(2, "0")}`;
   const created: ProductCategory = {
     ...data,
     id: newId,
@@ -443,10 +552,21 @@ export function updateMockCategory(
 
   categories[index] = { ...categories[index], ...updates };
   saveMockCategories(categories);
+
+  if (updates.name) {
+    const products = getMockProducts().map((p) =>
+      p.categoryId === id ? { ...p, categoryName: updates.name! } : p
+    );
+    saveMockProducts(products);
+  }
   return categories[index];
 }
 
 export function deleteMockCategory(id: string): boolean {
+  const products = getMockProducts();
+  if (products.some((p) => p.categoryId === id)) {
+    return false;
+  }
   const categories = getMockCategories();
   const filtered = categories.filter((c) => c.id !== id);
   saveMockCategories(filtered);

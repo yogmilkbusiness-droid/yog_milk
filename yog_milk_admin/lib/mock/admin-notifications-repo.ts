@@ -1,26 +1,35 @@
 import {
   AdminNotification,
+  AdminNotificationType,
   BroadcastAnnouncementInput,
+  NotificationPriority,
 } from "@/lib/contracts/notification";
+import {
+  dispatchMockStoreUpdate,
+  readStorageJson,
+  writeStorageJson,
+} from "./store-sync";
+
+const NOTIFICATIONS_STORAGE_KEY = "yog_milk_admin_notifications_v2";
 
 let notificationsStore: AdminNotification[] = [
   {
     id: "NOTIF-001",
     type: "ORDER_NEW",
-    title: "New Bulk Dawn Order Received",
-    message: "Om Sai Dairy & Sweets (Kothrud) placed Order #ORD-2026-1042 for 150L Buffalo Milk & 20kg Malai Paneer (₹14,800.00).",
+    title: "New Morning Order Received",
+    message: "Om Sai Dairy & Sweets (Kothrud) placed Order #YM-2026-8841 for ₹3,218.00.",
     timestamp: "2026-10-31T09:15:00Z",
     isRead: false,
     priority: "HIGH",
     category: "ORDERS",
-    referenceId: "ORD-2026-1042",
-    metadata: { orderCode: "ORD-2026-1042", retailer: "Om Sai Dairy & Sweets", amount: 14800 },
+    referenceId: "YM-2026-8841",
+    metadata: { orderCode: "YM-2026-8841", retailer: "Om Sai Dairy & Sweets", amount: 3218 },
   },
   {
     id: "NOTIF-002",
     type: "PAYMENT_PENDING_COD",
-    title: "Driver Cash Collection Pending at Central Hub",
-    message: "Van #04 driver submitted manifest for Shree Krishna Milk Centre. ₹3,600.00 cash awaiting administrative vault count.",
+    title: "Cash Payment Waiting for Confirmation",
+    message: "Driver Santosh Jadhav collected cash for Shree Krishna Milk Centre. ₹3,600.00 needs to be marked paid.",
     timestamp: "2026-10-31T08:45:00Z",
     isRead: false,
     priority: "URGENT",
@@ -118,17 +127,55 @@ let notificationsStore: AdminNotification[] = [
 ];
 
 export function getMockNotifications(): AdminNotification[] {
+  const stored = readStorageJson<AdminNotification[]>(NOTIFICATIONS_STORAGE_KEY);
+  if (stored && Array.isArray(stored) && stored.length > 0) {
+    notificationsStore = stored;
+  }
   return [...notificationsStore];
 }
 
+export function addMockNotification(input: {
+  type: AdminNotificationType;
+  title: string;
+  message: string;
+  priority?: NotificationPriority;
+  category: "ORDERS" | "DELIVERIES" | "PAYMENTS" | "SYSTEM" | "BROADCASTS";
+  targetAudience?: string;
+  referenceId?: string;
+  metadata?: Record<string, string | number | boolean>;
+}): AdminNotification {
+  const current = getMockNotifications();
+  const created: AdminNotification = {
+    id: `NOTIF-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`,
+    type: input.type,
+    title: input.title,
+    message: input.message,
+    timestamp: new Date().toISOString(),
+    isRead: false,
+    priority: input.priority || "NORMAL",
+    category: input.category,
+    targetAudience: input.targetAudience,
+    referenceId: input.referenceId,
+    metadata: input.metadata,
+  };
+  notificationsStore = [created, ...current];
+  writeStorageJson(NOTIFICATIONS_STORAGE_KEY, notificationsStore);
+  dispatchMockStoreUpdate("notifications");
+  return created;
+}
+
 export function markMockNotificationAsRead(id: string): void {
-  notificationsStore = notificationsStore.map((n) =>
+  notificationsStore = getMockNotifications().map((n) =>
     n.id === id ? { ...n, isRead: true } : n
   );
+  writeStorageJson(NOTIFICATIONS_STORAGE_KEY, notificationsStore);
+  dispatchMockStoreUpdate("notifications");
 }
 
 export function markAllMockNotificationsAsRead(): void {
-  notificationsStore = notificationsStore.map((n) => ({ ...n, isRead: true }));
+  notificationsStore = getMockNotifications().map((n) => ({ ...n, isRead: true }));
+  writeStorageJson(NOTIFICATIONS_STORAGE_KEY, notificationsStore);
+  dispatchMockStoreUpdate("notifications");
 }
 
 export function sendMockBroadcastAnnouncement(
@@ -147,13 +194,15 @@ export function sendMockBroadcastAnnouncement(
       input.targetAudience === "ALL_RETAILERS"
         ? "All Active Retailers (Pune & Suburbs)"
         : input.targetAudience === "ROUTE_PUNE_EAST"
-        ? "Route #1 - Pune East & Hadapsar"
+        ? "Pune East & Hadapsar"
         : input.targetAudience === "ROUTE_PUNE_WEST"
-        ? "Route #2 - Kothrud & Karve Nagar"
-        : "Retailers with Pending Payment Block (Rule 4.4)",
+        ? "Kothrud & Karve Nagar"
+        : "Retailers with Payment Due First",
   };
 
-  notificationsStore = [newBroadcast, ...notificationsStore];
+  notificationsStore = [newBroadcast, ...getMockNotifications()];
+  writeStorageJson(NOTIFICATIONS_STORAGE_KEY, notificationsStore);
+  dispatchMockStoreUpdate("notifications");
   return newBroadcast;
 }
 

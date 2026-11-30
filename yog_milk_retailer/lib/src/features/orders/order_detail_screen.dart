@@ -70,16 +70,9 @@ class OrderDetailScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.download_rounded, color: AppColors.primary),
-            tooltip: 'Download Non-GST Commercial Bill',
+            tooltip: 'View Non-GST Bill',
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Downloading Commercial Non-GST Invoice (${order.invoiceNumber ?? 'INV-2026-1049'})...',
-                  ),
-                  duration: const Duration(seconds: 2),
-                ),
-              );
+              context.push('/invoices/${order.orderCode}/preview');
             },
           ),
         ],
@@ -112,10 +105,14 @@ class OrderDetailScreen extends ConsumerWidget {
                         isDestructive: true,
                       ).then((confirmed) {
                         if (confirmed == true && context.mounted) {
-                          ordersNotifier.cancelOrder(order.id);
+                          final cancelled = ordersNotifier.cancelOrder(order.id);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Order ${order.orderCode} has been cancelled.'),
+                              content: Text(
+                                cancelled != null
+                                    ? 'Order ${order.orderCode} has been cancelled.'
+                                    : 'This order can no longer be cancelled.',
+                              ),
                               backgroundColor: AppColors.statusError,
                             ),
                           );
@@ -805,7 +802,7 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Items Subtotal', style: AppTypography.bodySmall),
+              Text('Items Total', style: AppTypography.bodySmall),
               Text(
                 '₹${order.subtotal.toStringAsFixed(2)}',
                 style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
@@ -816,7 +813,7 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Dawn Delivery Charge', style: AppTypography.bodySmall),
+              Text('Delivery Charge', style: AppTypography.bodySmall),
               Text(
                 order.deliveryCharge == 0
                     ? 'FREE'
@@ -834,7 +831,7 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Packaging & Cold Chain', style: AppTypography.bodySmall),
+              Text('Chilled Packing', style: AppTypography.bodySmall),
               Text('₹0.00', style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700)),
             ],
           ),

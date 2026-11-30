@@ -9,15 +9,15 @@ import '../../core/design_system/widgets/yog_widgets.dart';
 import '../../core/localization/locale_controller.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
+import '../../core/mock_engine/contracts/catalog_repository.dart';
 import '../../core/mock_engine/contracts/invoice_repository.dart';
 import '../../core/mock_engine/contracts/notification_repository.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/invoice_controller.dart';
 import '../../core/mock_engine/notification_controller.dart';
-import '../../core/mock_engine/seed/mock_categories.dart';
-import '../../core/mock_engine/seed/mock_orders.dart';
-import '../../core/mock_engine/seed/mock_products.dart';
+import '../../core/mock_engine/order_controller.dart';
 import '../catalog/widgets/quick_add_sheet.dart';
 import '../catalog/widgets/reorder_review_sheet.dart';
 
@@ -43,6 +43,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final authState = ref.watch(authControllerProvider);
     final scheduleState = ref.watch(scheduleProvider);
     final cartState = ref.watch(cartProvider);
+    final catalogState = ref.watch(catalogProvider);
+    final orders = ref.watch(ordersProvider);
     final invoices = ref.watch(invoicesProvider);
     final notifications = ref.watch(notificationsProvider);
     final unreadNotifs = notifications.where((n) => !n.isRead).length;
@@ -51,7 +53,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
     final ownerName = retailer?.ownerName ?? 'Ramesh Patil';
     final area = retailer?.area ?? 'Kothrud, Pune';
-    final hasPendingBlock = retailer?.hasPendingPaymentBlock ?? true;
+
+    final blockingOrder = orders.cast<OrderEntity?>().firstWhere(
+          (o) =>
+              o?.paymentStatus == PaymentLifecycleStatus.pending &&
+              o?.orderStatus != OrderLifecycleStatus.cancelled,
+          orElse: () => null,
+        );
+    final hasOrderPendingDebt = blockingOrder != null;
+    final hasPendingBlock =
+        (retailer?.hasPendingPaymentBlock ?? hasOrderPendingDebt) ||
+            hasOrderPendingDebt;
+
+    final activeOrders = orders.where((o) => o.isOrderActive).toList();
+    final usualOrder = orders.cast<OrderEntity?>().firstWhere(
+          (o) => o?.orderStatus == OrderLifecycleStatus.delivered,
+          orElse: () => orders.isNotEmpty && orders.first.orderStatus != OrderLifecycleStatus.cancelled
+              ? orders.first
+              : null,
+        );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -101,37 +121,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
 
-            // 3. Rule 4.4: Pending Payment Debt Restriction Notice (When Active)
+            // 3. Pending Payment Restriction Notice (When Active)
             if (hasPendingBlock) ...[
               PendingPaymentAlertCard(
-                orderCode: mockActiveOrder.orderCode,
-                pendingAmount: mockActiveOrder.totalPayable,
+                orderCode: blockingOrder?.orderCode ?? 'YM-2026-8841',
+                pendingAmount: blockingOrder?.totalPayable ?? 2450.00,
                 paymentMethod: 'Cash on Delivery (COD)',
                 onViewOrder: () {
-                  context.push('/orders/${mockActiveOrder.id}');
+                  if (blockingOrder != null) {
+                    context.push('/orders/${blockingOrder.id}');
+                  } else {
+                    context.push('/payments');
+                  }
                 },
               ),
               const SizedBox(height: AppSpacing.md),
             ],
 
-            // 4. Product Announcements & Daily Plant Notice
+            // 4. Product Announcements & Daily Notice
             _buildAnnouncementBanner(),
             const SizedBox(height: AppSpacing.lg),
 
             // 5. Reorder Last Order ("Order Usual")
-            _buildOrderUsualCard(scheduleState.isWindowOpen, hasPendingBlock),
+            _buildOrderUsualCard(
+              usualOrder,
+              scheduleState.isWindowOpen,
+              hasPendingBlock,
+            ),
             const SizedBox(height: AppSpacing.lg),
 
             // 6. Product Categories
-            _buildCategoriesSection(),
+            _buildCategoriesSection(catalogState.categories),
             const SizedBox(height: AppSpacing.lg),
 
             // 7. Quick Add / Frequently Purchased Products
-            _buildQuickAddSection(),
+            _buildQuickAddSection(catalogState.products),
             const SizedBox(height: AppSpacing.lg),
 
             // 8. Current Orders Status
-            _buildCurrentOrdersSection(),
+            _buildCurrentOrdersSection(activeOrders),
             const SizedBox(height: AppSpacing.lg),
 
             // 9. Recent Commercial Invoices (Non-GST Rule 4.5)
@@ -143,7 +171,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: AppSpacing.lg),
 
             // 11. Interactive Prototype Simulation Controls
-            _buildPrototypeSimulationDesk(scheduleState, hasPendingBlock),
+            _buildPrototypeSimulationDesk(
+              scheduleState,
+              hasPendingBlock,
+              blockingOrder,
+            ),
             const SizedBox(height: AppSpacing.xxl),
           ],
         ),
@@ -321,7 +353,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'MORNING RITUAL',
+                        'MORNING MILK',
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.secondary,
@@ -452,7 +484,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
-                    'SATTVIC HARVEST',
+                    'FRESH FARM BATCH',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 9,
@@ -463,7 +495,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'A2 Vedic Desi Cow Milk & Pure Bilona Ghee',
+                  'Fresh A2 Cow Milk & Pure Desi Ghee',
                   style: AppTypography.titleSmall.copyWith(
                     fontFamily: AppTypography.fontHeading,
                     fontWeight: FontWeight.w700,
@@ -474,7 +506,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Fresh morning batch dispatching now directly from organic Maharashtra pastures in sanitized crates. Order before 17:00 IST.',
+                  'Fresh morning milk packed chilled in clean crates directly from Maharashtra farms. Order before 5:00 PM.',
                   style: AppTypography.bodySmall.copyWith(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 11.5,
@@ -489,7 +521,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildOrderUsualCard(bool isWindowOpen, bool hasPendingBlock) {
+  Widget _buildOrderUsualCard(
+    OrderEntity? usualOrder,
+    bool isWindowOpen,
+    bool hasPendingBlock,
+  ) {
+    if (usualOrder == null) {
+      return Container(
+        padding: const EdgeInsets.all(AppSpacing.base),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.history_rounded, color: AppColors.primary, size: 20),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  'Order Usual (Repeat Last Order)',
+                  style: AppTypography.titleSmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'No past orders yet. Start by adding fresh milk and dairy items from the shop.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.storefront_rounded, size: 18),
+                label: const Text('Browse Products'),
+                onPressed: () => context.push('/catalog'),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final formattedOrderDate =
+        '${usualOrder.orderDate.day.toString().padLeft(2, '0')}/${usualOrder.orderDate.month.toString().padLeft(2, '0')}/${usualOrder.orderDate.year}';
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -521,7 +604,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
-                        'Order Usual (Reorder Last Basket)',
+                        'Order Usual (Repeat Last Basket)',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleSmall.copyWith(
@@ -541,7 +624,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'YM-2026-8841',
+                  usualOrder.orderCode,
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w700,
@@ -553,102 +636,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
           const Divider(height: AppSpacing.lg),
-          // Product 1
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Gir Cow A2 Milk 1L',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+          ...usualOrder.items.take(3).map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryContainer,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                item.productName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodyMedium.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '36 pkts (3 crates)',
-                  style: AppTypography.labelSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '${item.quantity} qty (${item.crateCount} crates)',
+                          style: AppTypography.labelSmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          // Product 2
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primaryContainer,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Spiced Masala Taak 200ml',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '48 pkts (2 crates)',
-                  style: AppTypography.labelSmall.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             decoration: BoxDecoration(
@@ -667,7 +706,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      'Delivered 29 Oct 2026',
+                      usualOrder.orderStatus == OrderLifecycleStatus.delivered
+                          ? 'Delivered $formattedOrderDate'
+                          : 'Placed $formattedOrderDate',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textSecondary,
                         fontSize: 11,
@@ -676,7 +717,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ],
                 ),
                 Text(
-                  '₹3,218.00',
+                  '₹${usualOrder.totalPayable.toStringAsFixed(2)}',
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.primary,
@@ -695,8 +736,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 isWindowOpen && !hasPendingBlock
                     ? '+ 1-Tap Reorder Basket'
                     : !isWindowOpen
-                        ? 'Ordering Window Closed'
-                        : 'Pending Debt Blocked',
+                        ? 'Ordering Closed'
+                        : 'Pay Old Bill First',
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
               ),
               style: ElevatedButton.styleFrom(
@@ -716,7 +757,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ? () {
                       ReorderReviewSheet.show(
                         context,
-                        pastOrder: mockPastUsualOrder,
+                        pastOrder: usualOrder,
                       );
                     }
                   : null,
@@ -725,7 +766,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              '*Current daily wholesale pricing confirmed at instant placement',
+              '*Today\'s shop prices apply when ordering again',
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 fontSize: 10.5,
@@ -738,7 +779,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildCategoriesSection() {
+  Widget _buildCategoriesSection(List<CategoryEntity> categories) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -777,10 +818,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           height: 42,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: mockCategories.length,
+            itemCount: categories.length,
             separatorBuilder: (_, i) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
-              final cat = mockCategories[index];
+              final cat = categories[index];
               final isSelected = cat.slug == _selectedCategorySlug;
               return YogCategoryChip(
                 title: cat.name,
@@ -798,9 +839,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildQuickAddSection() {
+  Widget _buildQuickAddSection(List<ProductEntity> products) {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
+    final availableList = products.where((p) => p.isAvailable).take(3).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,7 +852,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Quick Add / Frequently Purchased',
+                'Quick Add · Popular Items',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -825,7 +867,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  'Quick Add Sheet →',
+                  'More Items →',
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -839,10 +881,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: 3,
+          itemCount: availableList.length,
           separatorBuilder: (_, i) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (context, index) {
-            final prod = mockProducts[index];
+            final prod = availableList[index];
             final currentQty = cartState.getQuantity(prod.id);
             return YogProductCard(
               title: prod.name,
@@ -868,7 +910,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildCurrentOrdersSection() {
+  Widget _buildCurrentOrdersSection(List<OrderEntity> activeOrders) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -877,7 +919,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Active Order Status',
+                'Current Orders',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -903,19 +945,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        YogOrderCard(
-          orderCode: mockActiveOrder.orderCode,
-          formattedDate: 'Today, 08:30 AM',
-          orderStatus: 'PROCESSING',
-          paymentStatus: 'PENDING',
-          itemsSummary:
-              'Gir Cow Milk 1L (24 pkts / 2 crates), Fresh Paneer 1kg (2 units)',
-          totalAmount: mockActiveOrder.totalPayable,
-          paymentMethod: 'Cash on Delivery (COD)',
-          onViewDetails: () {
-            context.push('/orders/${mockActiveOrder.id}');
-          },
-        ),
+        if (activeOrders.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.base),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Text(
+              'No active orders right now. Orders you place will show here.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+            ),
+          )
+        else
+          ...activeOrders.take(2).map((order) {
+            final summary = order.items
+                .map((it) => '${it.productName} (${it.quantity})')
+                .join(', ');
+            final dt = order.orderDate;
+            final formattedDate =
+                '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} · ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: YogOrderCard(
+                orderCode: order.orderCode,
+                formattedDate: formattedDate,
+                orderStatus: order.orderStatusLabel.toUpperCase(),
+                paymentStatus: order.paymentStatusLabel.toUpperCase(),
+                itemsSummary: summary,
+                totalAmount: order.totalPayable,
+                paymentMethod: order.paymentMethod == 'COD'
+                    ? 'Cash on Delivery (COD)'
+                    : 'Paid Online',
+                onViewDetails: () {
+                  context.push('/orders/${order.id}');
+                },
+              ),
+            );
+          }),
       ],
     );
   }
@@ -931,7 +1000,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Recent Commercial Invoices (Non-GST)',
+                'Recent Bills (Non-GST)',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -960,10 +1029,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         YogInvoiceCard(
           invoiceNumber: firstInv.invoiceNumber,
           orderCode: firstInv.orderCode,
-          invoiceDate: '${firstInv.invoiceDate.day} Oct 2026',
+          invoiceDate:
+              '${firstInv.invoiceDate.day.toString().padLeft(2, '0')}/${firstInv.invoiceDate.month.toString().padLeft(2, '0')}/${firstInv.invoiceDate.year}',
           totalAmount: firstInv.totalAmount,
           paymentStatus: firstInv.paymentStatus == PaymentLifecycleStatus.paid
-              ? 'Paid & Settled'
+              ? 'Paid'
               : 'COD Pending',
           onDownloadPdf: () {
             context.push('/invoices/${firstInv.invoiceNumber}/preview');
@@ -983,7 +1053,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Recent Operational Notices',
+                'Recent Alerts & Updates',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -1037,6 +1107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildPrototypeSimulationDesk(
     ScheduleState scheduleState,
     bool hasPendingBlock,
+    OrderEntity? blockingOrder,
   ) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -1055,7 +1126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Prototype Test Bench',
+                    'Demo Testing Controls',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.titleSmall.copyWith(
@@ -1071,7 +1142,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     borderRadius: AppRadius.radiusPill,
                   ),
                   child: Text(
-                    'STAGE 1 DEMO',
+                    'TEST MODE',
                     style: AppTypography.labelSmall.copyWith(
                       color: Colors.white,
                       fontSize: 9,
@@ -1084,13 +1155,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Ordering Window Gate (Rule 4.1)',
+                'Ordering Hours Open / Closed',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
                 scheduleState.isWindowOpen
-                    ? 'Currently OPEN (07:00 - 17:00 IST)'
-                    : 'Currently CLOSED (Order submit blocked)',
+                    ? 'Open now (07:00 AM - 05:00 PM)'
+                    : 'Closed now (New orders paused)',
                 style: const TextStyle(fontSize: 10),
               ),
               value: scheduleState.isWindowOpen,
@@ -1101,13 +1172,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Pending Payment Block (Rule 4.4)',
+                'Unpaid Bill Block',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
                 hasPendingBlock
-                    ? 'ACTIVE: Order #YM-2026-8841 due ₹2,450.00 blocks new orders'
-                    : 'CLEARED: Zero outstanding debt',
+                    ? 'Active: Unpaid bill ${blockingOrder?.orderCode ?? 'YM-2026-8841'} (₹${(blockingOrder?.totalPayable ?? 2450.00).toStringAsFixed(2)})'
+                    : 'Clear: No pending bills',
                 style: const TextStyle(fontSize: 10),
               ),
               value: hasPendingBlock,

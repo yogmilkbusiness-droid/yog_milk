@@ -115,7 +115,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                               ),
                             ),
                             Text(
-                              'Batches dispatched fresh daily at dawn',
+                              'Fresh milk sent every morning',
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.textSecondary,

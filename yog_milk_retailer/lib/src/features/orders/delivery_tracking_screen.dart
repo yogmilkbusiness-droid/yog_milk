@@ -158,7 +158,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'DAWN DROP STATUS',
+                      'DELIVERY STATUS',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.error,
                         fontWeight: FontWeight.w800,
@@ -205,7 +205,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Store shutter closed during morning dawn delivery attempt. Our dispatch coordinator will reach out to reschedule the morning drop.',
+                  'Shop shutter was closed during morning delivery. Our team will call to deliver it again.',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     height: 1.35,
@@ -457,32 +457,32 @@ class DeliveryTrackingScreen extends ConsumerWidget {
       (
         DeliveryLifecycleStatus.notAssigned,
         'Not assigned',
-        'Order received and queued for driver assignment',
-        'Dawn Batch Synchronized',
+        'Order received and waiting for driver',
+        'Morning Batch Ready',
       ),
       (
         DeliveryLifecycleStatus.assigned,
         'Assigned',
-        'Delivery driver assigned for morning drop',
+        'Delivery driver assigned for morning delivery',
         'Driver: $driverName • $driverPhone',
       ),
       (
         DeliveryLifecycleStatus.pickedUp,
         'Picked up',
-        'Package picked up from central dairy depot',
-        'Packed for morning doorstep drop',
+        'Order picked up from dairy hub',
+        'Packed for morning shop delivery',
       ),
       (
         DeliveryLifecycleStatus.outForDelivery,
         'Out for delivery',
-        'Chilled transit to your storefront drop point',
-        '“Package safely packed in temperature-controlled crate.”',
+        'On the way to your shop',
+        '“Packed safely in chilled crates.”',
       ),
       (
         DeliveryLifecycleStatus.delivered,
         'Delivered',
-        'Estimated dawn delivery upon drop confirmation',
-        'Doorstep inspection & return crate handover',
+        'Delivered in morning slot',
+        'Delivered to shop & empty crates collected',
       ),
     ];
 

@@ -1,60 +1,79 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Truck,
-  IndianRupee,
   Users,
   Milk,
-  Clock,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
   FileText,
   RotateCw,
-  ArrowUpRight,
   TrendingUp,
-  Package,
-  Layers,
-  Sparkles,
 } from "lucide-react";
-import { PageHeading } from "@/components/layout/PageHeading";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DashboardCharts } from "@/components/features/dashboard/DashboardCharts";
 import { OperationalAlertsWidget } from "@/components/features/dashboard/OperationalAlertsWidget";
 import { RecentOrdersWidget } from "@/components/features/dashboard/RecentOrdersWidget";
 import { RecentActivitiesWidget } from "@/components/features/dashboard/RecentActivitiesWidget";
 import { QuickActionsWidget } from "@/components/features/dashboard/QuickActionsWidget";
-import { MOCK_DASHBOARD_METRICS } from "@/lib/mock/admin-metrics";
+import {
+  DashboardMetricsData,
+  getLiveDashboardMetrics,
+  MOCK_DASHBOARD_METRICS,
+} from "@/lib/mock/admin-metrics";
+import { generateOperationsCsv, getOperationsAnalytics } from "@/lib/mock/admin-reports-repo";
+import { downloadTextFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function DashboardOverviewPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedDate, setSelectedDate] = useState("Today · 29 Oct 2026");
+  const [metrics, setMetrics] = useState<DashboardMetricsData>(MOCK_DASHBOARD_METRICS);
+  const [lastSyncedLabel, setLastSyncedLabel] = useState("Live");
+
+  useEffect(() => {
+    const sync = () => setMetrics(getLiveDashboardMetrics(selectedDate));
+    sync();
+    return subscribeMockStoreUpdate(sync);
+  }, [selectedDate]);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 600);
+    setMetrics(getLiveDashboardMetrics(selectedDate));
+    setLastSyncedLabel("Just now");
+    setTimeout(() => setIsRefreshing(false), 450);
   };
 
-  const metrics = MOCK_DASHBOARD_METRICS;
+  const handleExportSummary = () => {
+    const range = selectedDate.toLowerCase().includes("today")
+      ? "TODAY"
+      : selectedDate.toLowerCase().includes("7 days")
+      ? "LAST_7_DAYS"
+      : "ALL_TIME";
+    const summary = getOperationsAnalytics(range);
+    const csv = generateOperationsCsv(summary);
+    downloadTextFile(
+      `yog-milk-dashboard-${range.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`,
+      csv,
+      "text/csv;charset=utf-8"
+    );
+  };
 
   return (
     <div className="space-y-6">
-      {/* Page Header matching Stitch Reference */}
+      {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-1">
-            <span>Operations Console</span>
+            <span>Admin Home</span>
             <span>/</span>
-            <span className="text-secondary font-bold">Western India Dispatch Cycle</span>
+            <span className="text-secondary font-bold">Daily Operations</span>
           </div>
           <div className="flex items-center gap-3">
             <h1 className="font-serif text-2xl lg:text-3xl text-primary font-bold tracking-tight">
-              Operations Dashboard
+              Daily Dashboard
             </h1>
             <span className="px-2.5 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold">
               Morning Batch #29A
@@ -76,7 +95,7 @@ export default function DashboardOverviewPage() {
             <RotateCw
               className={cn("h-3.5 w-3.5 text-secondary", isRefreshing && "animate-spin")}
             />
-            <span>Synced 2m ago</span>
+            <span>{lastSyncedLabel}</span>
           </button>
 
           {/* Date Selector */}
@@ -87,18 +106,19 @@ export default function DashboardOverviewPage() {
           >
             <option>Today · 29 Oct 2026</option>
             <option>Yesterday · 28 Oct 2026</option>
-            <option>Last 7 Days (Dawn Runs)</option>
-            <option>Custom Vedic Calendar Range</option>
+            <option>Last 7 Days</option>
+            <option>All Orders</option>
           </select>
 
-          {/* Export Non-GST Direct Farmer Report Button (Rule 4.5) */}
-          <Link
-            href="/invoices"
+          {/* Export Non-GST Report Button (Rule 4.5) */}
+          <button
+            type="button"
+            onClick={handleExportSummary}
             className="flex items-center gap-2 px-3.5 py-2 bg-primary hover:bg-primary-container text-white rounded-xl transition-all text-xs font-bold shadow-sm active:scale-95"
           >
             <FileText className="h-3.5 w-3.5 text-secondary-container" />
             <span>Export Non-GST Report</span>
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -147,10 +167,10 @@ export default function DashboardOverviewPage() {
               +{metrics.ordersTodayDeltaPercent}%
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground mt-1">vs dawn run yesterday</span>
+          <span className="text-[10px] text-muted-foreground mt-1">vs yesterday</span>
         </div>
 
-        {/* Metric 2: Awaiting Action */}
+        {/* Metric 2: Needs Action */}
         <div className="bg-white p-4 rounded-2xl border-2 border-amber-300 shadow-xs flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-white to-amber-50/30">
           <div className="absolute -right-2 -top-2 w-6 h-6 bg-amber-100 rounded-full flex items-center justify-center">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
@@ -161,33 +181,33 @@ export default function DashboardOverviewPage() {
               {metrics.awaitingActionCount}
             </span>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold font-mono">
-              URGENT
+              NEW
             </span>
           </div>
-          <span className="text-[10px] text-amber-900/80 mt-1 font-medium">Requires verification</span>
+          <span className="text-[10px] text-amber-900/80 mt-1 font-medium">Needs confirmation</span>
         </div>
 
-        {/* Metric 3: Processing Orders (Preparing in Kitchen) */}
+        {/* Metric 3: Packing Orders */}
         <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Processing Orders</span>
+          <span className="text-xs font-semibold text-muted-foreground">Packing Orders</span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold font-mono text-secondary">
               {metrics.processingCount}
             </span>
             <Milk className="h-4 w-4 text-secondary opacity-80" />
           </div>
-          <span className="text-[10px] text-muted-foreground mt-1">Packaging &amp; chilling</span>
+          <span className="text-[10px] text-muted-foreground mt-1">Packing &amp; cooling</span>
         </div>
 
-        {/* Metric 4: Deliveries Due */}
+        {/* Metric 4: Deliveries Pending */}
         <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Deliveries Due</span>
+          <span className="text-xs font-semibold text-muted-foreground">Deliveries Pending</span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold font-mono text-primary">
               {metrics.deliveriesDueCount}
             </span>
             <span className="text-[10px] font-bold text-primary font-mono bg-primary/10 px-1.5 py-0.5 rounded">
-              {metrics.deliveriesDueRoutes} Routes
+              {metrics.deliveriesDueRoutes} Areas
             </span>
           </div>
           <span className="text-[10px] text-muted-foreground mt-1">Slot: 05:30 – 07:00 AM</span>
@@ -195,7 +215,7 @@ export default function DashboardOverviewPage() {
 
         {/* Metric 5: Delivered Orders */}
         <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Delivered Orders</span>
+          <span className="text-xs font-semibold text-muted-foreground">Delivered</span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold font-mono text-emerald-700">
               {metrics.deliveredCount}
@@ -207,7 +227,7 @@ export default function DashboardOverviewPage() {
 
         {/* Metric 6: Active Retailers */}
         <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Active Retailers</span>
+          <span className="text-xs font-semibold text-muted-foreground">Active Shops</span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold font-mono text-primary">
               {metrics.activeRetailersCount}
@@ -215,24 +235,23 @@ export default function DashboardOverviewPage() {
             <Users className="h-4 w-4 text-primary opacity-70" />
           </div>
           <span className="text-[10px] text-emerald-700 font-bold mt-1">
-            +{metrics.activeRetailersNewCount} new booths
+            {metrics.activeRetailersNewCount} pending approval
           </span>
         </div>
       </div>
 
       {/* ===================================================================== */}
-      {/* MANDATORY KPI GRID: GROUP 2 - FINANCIAL SEPARATION TRIAD             */}
-      {/* Crucial: Distinguish Order Value, Payments Collected & Pending COD     */}
+      {/* FINANCIAL SEPARATION: ORDERS vs COLLECTED vs PENDING COD             */}
       {/* ===================================================================== */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Metric 7: Total Order Value Today (Navy High-Contrast Card) */}
         <div className="bg-primary text-white p-5 rounded-2xl shadow-md relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-primary-on-container font-bold">
-              Total Order Value Today
+              Total Order Amount
             </span>
             <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-white">
-              Dawn + Dusk Runs
+              Morning Delivery
             </span>
           </div>
 
@@ -246,8 +265,8 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-primary-on-container">
-            <span>Avg. Basket: {formatCurrency(metrics.avgBasketValue)}</span>
-            <span className="text-secondary-container font-bold">Strict 0-Credit Policy</span>
+            <span>Avg. Order: {formatCurrency(metrics.avgBasketValue)}</span>
+            <span className="text-secondary-container font-bold">No Credit Policy</span>
           </div>
         </div>
 
@@ -255,11 +274,11 @@ export default function DashboardOverviewPage() {
         <div className="bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs flex flex-col justify-between bg-gradient-to-br from-white to-emerald-50/40">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-emerald-900 font-bold">
-              Payments Collected
+              Payments Received
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold flex items-center gap-1 font-mono">
               <CheckCircle2 className="h-3 w-3" />
-              {metrics.paymentsCollectedPercent}% Settled
+              {metrics.paymentsCollectedPercent}% Paid
             </span>
           </div>
 
@@ -269,13 +288,13 @@ export default function DashboardOverviewPage() {
             </div>
             <div className="mt-2 space-y-1 text-xs">
               <div className="flex justify-between text-muted-foreground">
-                <span>Razorpay Instant Online:</span>
+                <span>Online / UPI Paid:</span>
                 <span className="font-bold font-mono text-dairy-dark">
                   {formatCurrency(metrics.onlineCollected)}
                 </span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Verified Cash on Delivery (COD):</span>
+                <span>Cash on Delivery Paid:</span>
                 <span className="font-bold font-mono text-dairy-dark">
                   {formatCurrency(metrics.codCollected)}
                 </span>
@@ -284,8 +303,8 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="pt-2.5 border-t border-dairy-subtle flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Bank payout scheduled 11:30 AM</span>
-            <span className="text-emerald-700 font-bold">Reconciled</span>
+            <span>Daily bank settlement at 11:30 AM</span>
+            <span className="text-emerald-700 font-bold">Verified</span>
           </div>
         </div>
 
@@ -293,11 +312,11 @@ export default function DashboardOverviewPage() {
         <div className="bg-white p-5 rounded-2xl border-2 border-amber-300 shadow-xs flex flex-col justify-between bg-gradient-to-br from-white to-amber-50/50">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-amber-900 font-bold">
-              Pending Payments
+              Payments Due
             </span>
             <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold flex items-center gap-1 font-mono">
               <AlertCircle className="h-3 w-3 text-amber-700" />
-              Rule 4.4 Active
+              Payment Due Rule
             </span>
           </div>
 
@@ -308,22 +327,22 @@ export default function DashboardOverviewPage() {
             <div className="mt-2 space-y-1 text-xs text-amber-900 font-medium">
               <p className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
-                {metrics.codPendingOrdersCount} orders pending Cash on Delivery collection
+                {metrics.codPendingOrdersCount} orders waiting for cash collection
               </p>
               <p className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
-                {metrics.onlineVerifyingOrdersCount} orders under online verification
+                {metrics.onlineVerifyingOrdersCount} orders checking online payment
               </p>
             </div>
           </div>
 
           <div className="pt-2.5 border-t border-amber-200 flex items-center justify-between text-[11px]">
-            <span className="text-amber-800 font-bold">Next-Order Checkout Block</span>
+            <span className="text-amber-800 font-bold">New Orders Paused Until Paid</span>
             <Link
               href="/payments"
               className="text-secondary font-bold hover:underline flex items-center gap-0.5"
             >
-              Record Collection →
+              Record Cash Paid →
             </Link>
           </div>
         </div>

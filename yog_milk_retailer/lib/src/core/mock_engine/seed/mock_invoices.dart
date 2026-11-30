@@ -13,7 +13,7 @@ final mockInitialInvoicesList = <CommercialInvoiceEntity>[
     retailerBusinessName: 'Om Sai Dairy & Sweets',
     retailerOwnerName: 'Ramesh Patil',
     retailerAddress: 'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038',
-    retailerPhone: '+91 98201 54321',
+    retailerPhone: '+91 98220 12345',
     items: const [
       InvoiceLineItemEntity(
         productId: 'prod-001',
@@ -51,7 +51,7 @@ final mockInitialInvoicesList = <CommercialInvoiceEntity>[
     retailerBusinessName: 'Om Sai Dairy & Sweets',
     retailerOwnerName: 'Ramesh Patil',
     retailerAddress: 'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038',
-    retailerPhone: '+91 98201 54321',
+    retailerPhone: '+91 98220 12345',
     items: const [
       InvoiceLineItemEntity(
         productId: 'prod-001',
@@ -89,7 +89,7 @@ final mockInitialInvoicesList = <CommercialInvoiceEntity>[
     retailerBusinessName: 'Om Sai Dairy & Sweets',
     retailerOwnerName: 'Ramesh Patil',
     retailerAddress: 'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038',
-    retailerPhone: '+91 98201 54321',
+    retailerPhone: '+91 98220 12345',
     items: const [
       InvoiceLineItemEntity(
         productId: 'prod-002',
@@ -127,7 +127,7 @@ final mockInitialInvoicesList = <CommercialInvoiceEntity>[
     retailerBusinessName: 'Om Sai Dairy & Sweets',
     retailerOwnerName: 'Ramesh Patil',
     retailerAddress: 'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038',
-    retailerPhone: '+91 98201 54321',
+    retailerPhone: '+91 98220 12345',
     items: const [
       InvoiceLineItemEntity(
         productId: 'prod-001',

@@ -15,9 +15,9 @@ final mockInitialPaymentsList = <PaymentTransactionEntity>[
     status: PaymentLifecycleStatus.pending,
     referenceNumber: 'COD-PENDING-8841',
     timestamp: DateTime.now().subtract(const Duration(hours: 3)),
-    collectorStaffName: 'Santosh Jadhav (MH 12 QX 4812)',
+    collectorStaffName: 'Santosh Jadhav (Driver)',
     settlementNote:
-        'Pending physical cash collection at doorstep drop. Triggers Rule 4.4 ordering restriction until settled.',
+        'Cash payment pending at delivery. New orders are paused until this bill is paid.',
   ),
   PaymentTransactionEntity(
     id: 'pay-002',
@@ -64,14 +64,14 @@ final mockInitialPaymentsList = <PaymentTransactionEntity>[
     orderId: 'ord-8650',
     orderCode: 'YM-2026-8650',
     invoiceNumber: 'INV-2026-0988',
-    amount: 1980.00,
-    amountReceived: 1980.00,
+    amount: 2042.00,
+    amountReceived: 2042.00,
     methodType: PaymentMethodType.cod,
     status: PaymentLifecycleStatus.paid,
     referenceNumber: 'COD-DEPOT-REC-4019',
     timestamp: DateTime.now().subtract(const Duration(days: 6)),
     collectorStaffName: 'Santosh Jadhav (Driver)',
-    settlementNote: 'Admin manual payment recording confirmed · Cash voucher #4019 verified at depot desk.',
+    settlementNote: 'Cash collection marked paid by admin · Receipt #4019.',
   ),
 ];
 

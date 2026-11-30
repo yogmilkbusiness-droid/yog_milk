@@ -44,7 +44,13 @@ import {
   mutateRetailerStatus,
   mutateRetailerInfo,
 } from "@/lib/mock/admin-retailers";
-import { MOCK_ADMIN_RECENT_ORDERS } from "@/lib/mock/admin-orders";
+import { getMockOrders, getMockConsignments } from "@/lib/mock/admin-orders-repo";
+import { getMockPayments, getMockInvoices } from "@/lib/mock/admin-billing-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { Order } from "@/lib/contracts/order";
+import { PaymentRecord } from "@/lib/contracts/payment";
+import { CommercialInvoice } from "@/lib/contracts/invoice";
+import { DeliveryConsignment } from "@/lib/contracts/delivery";
 import { RetailerApprovalModal } from "@/components/features/retailers/RetailerApprovalModal";
 import {
   RetailerConfirmActionModal,
@@ -70,6 +76,10 @@ export default function Retailer360Page() {
   const retailerId = (params?.id as string) || "ret-03";
 
   const [retailer, setRetailer] = useState<Retailer | null>(null);
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [allPayments, setAllPayments] = useState<PaymentRecord[]>([]);
+  const [allInvoices, setAllInvoices] = useState<CommercialInvoice[]>([]);
+  const [allConsignments, setAllConsignments] = useState<DeliveryConsignment[]>([]);
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
 
   // Modals
@@ -77,31 +87,39 @@ export default function Retailer360Page() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [actionTarget, setActionTarget] = useState<SensitiveActionType | null>(null);
 
-  // Load retailer
+  // Load retailer and linked live records
   useEffect(() => {
-    const found = getMockRetailerById(retailerId);
-    if (found) {
-      setRetailer(found);
-    } else {
-      // Fallback to first available retailer if id doesn't match
-      const all = getMockRetailers();
-      if (all.length > 0) setRetailer(all[0]);
-    }
+    const syncData = () => {
+      const found = getMockRetailerById(retailerId);
+      if (found) {
+        setRetailer(found);
+      } else {
+        const all = getMockRetailers();
+        if (all.length > 0) setRetailer(all[0]);
+      }
+      setAllOrders(getMockOrders());
+      setAllPayments(getMockPayments());
+      setAllInvoices(getMockInvoices());
+      setAllConsignments(getMockConsignments());
+    };
+    syncData();
+    return subscribeMockStoreUpdate(syncData);
   }, [retailerId]);
 
   if (!retailer) {
     return (
       <div className="p-12 text-center text-muted-foreground">
         <Users className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2 animate-spin" />
-        <p className="font-semibold text-dairy-dark">Loading Retailer 360° Profile...</p>
+        <p className="font-semibold text-dairy-dark">Loading Shop Profile...</p>
       </div>
     );
   }
 
-  // Related orders for this retailer
-  const retailerOrders = MOCK_ADMIN_RECENT_ORDERS.filter(
-    (o) => o.retailerId === retailer.id || retailer.id === "ret-03"
-  );
+  // Strictly scoped live records for this retailer
+  const retailerOrders = allOrders.filter((o) => o.retailerId === retailer.id);
+  const retailerPayments = allPayments.filter((p) => p.retailerId === retailer.id);
+  const retailerInvoices = allInvoices.filter((inv) => inv.retailerId === retailer.id);
+  const retailerDeliveries = allConsignments.filter((c) => c.retailerId === retailer.id);
 
   // Status Handlers
   const handleApprove = (routeId: string, routeName: string, slot: string) => {
@@ -110,7 +128,7 @@ export default function Retailer360Page() {
       "APPROVED",
       user.name,
       user.roleLabel,
-      `Account approved with route allocation: ${routeName}`
+      `Shop approved for morning delivery (${slot})`
     );
     if (updated) setRetailer({ ...updated });
   };
@@ -118,7 +136,8 @@ export default function Retailer360Page() {
   const handleSensitiveAction = (reason: string) => {
     if (!actionTarget) return;
     let newStatus: RetailerApprovalStatus = "APPROVED";
-    if (actionTarget === "SUSPEND") newStatus = "SUSPENDED";
+    if (actionTarget === "SUSPEND" || actionTarget === "DEACTIVATE") newStatus = "SUSPENDED";
+    else if (actionTarget === "REJECT") newStatus = "REJECTED";
     else if (actionTarget === "ACTIVATE") newStatus = "APPROVED";
     else if (actionTarget === "OVERRIDE_BLOCK") newStatus = "APPROVED";
 
@@ -152,7 +171,16 @@ export default function Retailer360Page() {
   const isBlocked = retailer.status === "BLOCKED";
   const isPending = retailer.status === "WAITING_APPROVAL";
   const isSuspended = retailer.status === "SUSPENDED";
+  const isRejected = retailer.status === "REJECTED";
   const isApproved = retailer.status === "APPROVED";
+
+  const liveSettlementPercent =
+    retailer.totalBilledValue > 0
+      ? Math.min(
+          100,
+          Math.round((retailer.totalPaymentsReceived / retailer.totalBilledValue) * 1000) / 10
+        )
+      : 100;
 
   return (
     <div className="space-y-6">
@@ -225,12 +253,17 @@ export default function Retailer360Page() {
                 ) : isSuspended ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dairy-surface-low text-muted-foreground border border-dairy-subtle text-xs font-bold">
                     <PauseCircle className="h-3.5 w-3.5" />
-                    On Hold (Suspended)
+                    On Hold
+                  </span>
+                ) : isRejected ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">
+                    <AlertCircle className="h-3.5 w-3.5 text-rose-600" />
+                    Application Rejected
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    Active Retailer
+                    Active Shop
                   </span>
                 )}
               </div>
@@ -261,14 +294,24 @@ export default function Retailer360Page() {
 
             {/* Contextual Status Action */}
             {isPending && (
-              <button
-                type="button"
-                onClick={() => setIsApprovalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors"
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Approve Account</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsApprovalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Approve Shop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActionTarget("REJECT")}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors"
+                >
+                  <AlertCircle className="h-4 w-4" />
+                  <span>Reject</span>
+                </button>
+              </>
             )}
 
             {isApproved && (
@@ -278,18 +321,18 @@ export default function Retailer360Page() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors"
               >
                 <PauseCircle className="h-4 w-4" />
-                <span>Suspend...</span>
+                <span>Put on Hold</span>
               </button>
             )}
 
-            {isSuspended && (
+            {(isSuspended || isRejected) && (
               <button
                 type="button"
                 onClick={() => setActionTarget("ACTIVATE")}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors"
               >
                 <PlayCircle className="h-4 w-4" />
-                <span>Reactivate Account</span>
+                <span>Activate Shop</span>
               </button>
             )}
 
@@ -343,11 +386,11 @@ export default function Retailer360Page() {
                   Rule 4.4 Payment Pending Block Active
                 </p>
                 <p className="mt-0.5 text-amber-800">
-                  Retailer has an unresolved COD pending balance of{" "}
+                  Shop has an unpaid cash bill of{" "}
                   <span className="font-mono font-bold text-amber-950">
                     {formatCurrency(retailer.outstandingBalance)}
                   </span>
-                  . Under YOG MILK zero-credit governance, further order submissions are auto-blocked until this balance is recorded as paid.
+                  . New orders are paused until this amount is paid (No Credit Policy).
                 </p>
               </div>
             </div>
@@ -618,25 +661,25 @@ export default function Retailer360Page() {
 
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase text-muted-foreground">
-                  Delivery Logistics Drop Point
+                  Shop Delivery Address
                 </span>
                 <p className="font-medium text-dairy-dark">
                   {retailer.deliveryAddress}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Assigned Route: {retailer.assignedRouteName}
+                  Delivery Note: {retailer.assignedRouteName}
                 </p>
               </div>
 
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase text-muted-foreground">
-                  Credit Governance Rule
+                  Payment Policy (No Credit)
                 </span>
                 <p className="font-bold text-primary">
-                  Strict Zero Credit Policy Enforced
+                  Pay Online or Cash on Delivery
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  No credit balance, wallet, or limits. One pending payment restriction.
+                  No store credit or wallet. One unpaid bill must be cleared before ordering again.
                 </p>
               </div>
             </div>
@@ -674,30 +717,32 @@ export default function Retailer360Page() {
             </div>
           </div>
 
-          {/* Quick Route Info (4 cols) */}
+          {/* Quick Delivery Slot Card (4 cols) */}
           <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs space-y-3">
             <h3 className="font-serif text-base font-bold text-primary pb-2 border-b border-dairy-subtle">
-              Logistics Dispatch Slot
+              Morning Delivery Time
             </h3>
             <div className="space-y-2 text-xs">
               <div className="p-3 rounded-xl bg-dairy-surface-low border border-dairy-subtle">
                 <span className="text-[10px] text-muted-foreground uppercase font-bold block">
-                  Dawn Dispatch Window
+                  Morning Window
                 </span>
                 <span className="font-bold text-primary text-sm mt-0.5 block">
                   {retailer.deliverySlot}
                 </span>
                 <span className="text-[11px] text-muted-foreground block mt-1">
-                  Trunk capacity nominal
+                  Fresh morning shop delivery
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-dairy-surface-low border border-dairy-subtle">
                 <span className="text-[10px] text-muted-foreground uppercase font-bold block">
-                  Assigned Route Van
+                  Driver &amp; Van Info
                 </span>
                 <span className="font-semibold text-dairy-dark mt-0.5 block">
-                  {retailer.assignedRouteName}
+                  {retailerDeliveries[0]
+                    ? `${retailerDeliveries[0].driverName}${retailerDeliveries[0].driverPhone ? ` · ${retailerDeliveries[0].driverPhone}` : ""} (${retailerDeliveries[0].commonVanInfo})`
+                    : retailer.assignedRouteName}
                 </span>
               </div>
             </div>
@@ -781,16 +826,16 @@ export default function Retailer360Page() {
         </div>
       )}
 
-      {/* TAB 3: PAYMENTS */}
+      {/* TAB 3: PAYMENTS (LIVE REPO) */}
       {activeTab === "payments" && (
         <div className="bg-white rounded-2xl border border-dairy-subtle shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-dairy-subtle">
             <div>
               <h3 className="font-serif text-base font-bold text-primary">
-                Payment Transactions &amp; Receipts
+                Payment History &amp; Receipts
               </h3>
               <p className="text-xs text-muted-foreground">
-                Reconciliation of Online UPI payments and Physical Cash collections
+                Live online UPI payments and cash collections for {retailer.businessName}
               </p>
             </div>
             <Link
@@ -798,70 +843,94 @@ export default function Retailer360Page() {
               className="px-3 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-1 shadow-2xs"
             >
               <PlusCircle className="h-3.5 w-3.5" />
-              <span>Record Cash Collection</span>
+              <span>Record Cash Payment</span>
             </Link>
           </div>
 
           <div className="space-y-3">
-            <div className="p-4 rounded-xl border border-dairy-subtle bg-dairy-surface-low/50 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                  ₹
-                </div>
-                <div>
-                  <p className="font-bold text-dairy-dark">
-                    Cash Handover Receipt #CR-8819
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Settled for order YM-2026-000118 by Snehal Kulkarni (Accounts)
-                  </p>
-                </div>
+            {retailerPayments.length === 0 ? (
+              <div className="p-6 text-center text-xs text-muted-foreground bg-dairy-surface-low rounded-xl border border-dairy-subtle">
+                No payment records found for this shop yet.
               </div>
-              <div className="text-right font-mono font-bold text-emerald-800">
-                ₹2,290.00
-                <span className="block text-[10px] text-muted-foreground font-normal">
-                  Verified Deposit
-                </span>
-              </div>
-            </div>
-
-            {retailer.outstandingBalance > 0 && (
-              <div className="p-4 rounded-xl border border-amber-300 bg-amber-50/60 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-amber-200 text-amber-900 flex items-center justify-center font-bold">
-                    !
+            ) : (
+              retailerPayments.map((pay) => {
+                const isPaid = pay.paymentStatus === "PAID";
+                const isPendingPay =
+                  pay.paymentStatus === "PENDING" || pay.paymentStatus === "PARTIALLY_PAID";
+                return (
+                  <div
+                    key={pay.id}
+                    className={cn(
+                      "p-4 rounded-xl border flex items-center justify-between text-xs",
+                      isPendingPay
+                        ? "border-amber-300 bg-amber-50/60"
+                        : "border-dairy-subtle bg-dairy-surface-low/50"
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={cn(
+                          "w-8 h-8 rounded-lg flex items-center justify-center font-bold",
+                          isPaid
+                            ? "bg-emerald-100 text-emerald-800"
+                            : isPendingPay
+                            ? "bg-amber-200 text-amber-900"
+                            : "bg-rose-100 text-rose-800"
+                        )}
+                      >
+                        {isPendingPay ? "!" : "₹"}
+                      </div>
+                      <div>
+                        <p className="font-bold text-dairy-dark">
+                          {pay.receiptNumber
+                            ? `Cash Receipt #${pay.receiptNumber}`
+                            : pay.transactionReference
+                            ? `Ref #${pay.transactionReference}`
+                            : `Payment ${pay.id}`}{" "}
+                          · Order {pay.orderCode}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {pay.recordedAt} • {pay.paymentMethod}
+                          {pay.recordedByAdminName ? ` • By ${pay.recordedByAdminName}` : ""}
+                        </p>
+                        {pay.notes && (
+                          <p className="text-[11px] text-muted-foreground mt-0.5">{pay.notes}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div
+                      className={cn(
+                        "text-right font-mono font-bold",
+                        isPaid
+                          ? "text-emerald-800"
+                          : isPendingPay
+                          ? "text-amber-800"
+                          : "text-rose-700"
+                      )}
+                    >
+                      {formatCurrency(pay.amount)}
+                      <span className="block text-[10px] font-semibold uppercase">
+                        {pay.paymentStatus}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-bold text-amber-900">
-                      Pending COD Collection: Order {retailer.lastOrderCode}
-                    </p>
-                    <p className="text-[11px] text-amber-800">
-                      Awaiting physical deposit from morning delivery run (Route 4)
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right font-mono font-bold text-amber-800">
-                  {formatCurrency(retailer.outstandingBalance)}
-                  <span className="block text-[10px] text-amber-700 font-semibold uppercase">
-                    Unpaid
-                  </span>
-                </div>
-              </div>
+                );
+              })
             )}
           </div>
         </div>
       )}
 
-      {/* TAB 4: INVOICES (RULE 4.5) */}
+      {/* TAB 4: INVOICES (RULE 4.5 NON-GST LIVE REPO) */}
       {activeTab === "invoices" && (
         <div className="bg-white rounded-2xl border border-dairy-subtle shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-dairy-subtle">
             <div>
               <h3 className="font-serif text-base font-bold text-primary">
-                Commercial Non-GST Invoices
+                Non-GST Farm Bills
               </h3>
               <p className="text-xs text-muted-foreground">
-                Direct agricultural delivery memos issued to {retailer.businessName}
+                Commercial bills issued to {retailer.businessName} (Exempt from GST)
               </p>
             </div>
             <Link
@@ -869,101 +938,128 @@ export default function Retailer360Page() {
               className="text-xs font-bold text-primary hover:text-secondary flex items-center gap-1"
             >
               <Download className="h-4 w-4" />
-              <span>Download Batch Farm Bills</span>
+              <span>Open Bills Page</span>
             </Link>
           </div>
 
           <div className="space-y-3">
-            <div className="p-4 rounded-xl border border-dairy-subtle bg-white flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-mono font-bold text-primary">INV-2026-0487</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Issued: Today, 05:50 AM • Ref Order: YM-2026-000140
-                  </p>
-                </div>
+            {retailerInvoices.length === 0 ? (
+              <div className="p-6 text-center text-xs text-muted-foreground bg-dairy-surface-low rounded-xl border border-dairy-subtle">
+                No commercial bills generated for this shop yet.
               </div>
-              <div className="flex items-center gap-4">
-                <div className="text-right font-mono font-bold text-dairy-dark">
-                  ₹3,200.00
-                  <span className="block text-[10px] text-rose-600 font-semibold">
-                    Payment Pending
-                  </span>
-                </div>
-                <Link
-                  href="/invoices"
-                  className="px-2.5 py-1 rounded-lg border border-dairy-subtle hover:bg-dairy-surface-low text-xs font-bold text-primary"
-                >
-                  Preview Farm Bill
-                </Link>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl border border-dairy-subtle bg-white flex items-center justify-between text-xs">
-              <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-mono font-bold text-primary">INV-2026-0485</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Issued: Yesterday, 05:15 AM • Ref Order: YM-2026-000138
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-right font-mono font-bold text-emerald-800">
-                  ₹2,550.00
-                  <span className="block text-[10px] text-emerald-700 font-semibold">
-                    Paid in Full
-                  </span>
-                </div>
-                <Link
-                  href="/invoices"
-                  className="px-2.5 py-1 rounded-lg border border-dairy-subtle hover:bg-dairy-surface-low text-xs font-bold text-primary"
-                >
-                  Preview Farm Bill
-                </Link>
-              </div>
-            </div>
+            ) : (
+              retailerInvoices.map((inv) => {
+                const isPaidInv = inv.paymentStatus === "PAID";
+                return (
+                  <div
+                    key={inv.invoiceNumber}
+                    className="p-4 rounded-xl border border-dairy-subtle bg-white flex items-center justify-between text-xs"
+                  >
+                    <div className="flex items-center gap-3">
+                      <FileText className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="font-mono font-bold text-primary">{inv.invoiceNumber}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Issued: {inv.invoiceDate} • Order: {inv.orderCode}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div
+                        className={cn(
+                          "text-right font-mono font-bold",
+                          isPaidInv ? "text-emerald-800" : "text-dairy-dark"
+                        )}
+                      >
+                        {formatCurrency(inv.totalPayable)}
+                        <span
+                          className={cn(
+                            "block text-[10px] font-semibold",
+                            isPaidInv ? "text-emerald-700" : "text-rose-600"
+                          )}
+                        >
+                          {inv.paymentStatus === "PAID"
+                            ? "Paid"
+                            : inv.paymentStatus === "VOIDED"
+                            ? "Cancelled / Void"
+                            : "Payment Pending"}
+                        </span>
+                      </div>
+                      <Link
+                        href="/invoices"
+                        className="px-2.5 py-1 rounded-lg border border-dairy-subtle hover:bg-dairy-surface-low text-xs font-bold text-primary"
+                      >
+                        View Bill
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       )}
 
-      {/* TAB 5: DELIVERIES */}
+      {/* TAB 5: DELIVERIES (ADR-013 SIMPLIFIED DRIVER INFO LIVE REPO) */}
       {activeTab === "deliveries" && (
         <div className="bg-white rounded-2xl border border-dairy-subtle shadow-xs p-5 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-dairy-subtle">
             <div>
               <h3 className="font-serif text-base font-bold text-primary">
-                Dawn Doorstep Deliveries
+                Morning Deliveries &amp; Driver Info
               </h3>
               <p className="text-xs text-muted-foreground">
-                Route telemetry and doorstep drop confirmation log
+                Driver name, phone number, common van info, and delivery progress
               </p>
             </div>
             <Link
               href="/deliveries"
               className="text-xs font-bold text-primary hover:text-secondary flex items-center gap-1"
             >
-              <span>View Route Dispatch Desk →</span>
+              <span>Manage Deliveries →</span>
             </Link>
           </div>
 
-          <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle flex items-center justify-between text-xs">
-            <div className="flex items-center gap-3">
-              <Truck className="h-5 w-5 text-secondary" />
-              <div>
-                <p className="font-bold text-dairy-dark">
-                  Dawn Drop: {retailer.deliverySlot}
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Assigned Van: {retailer.assignedRouteName}
-                </p>
+          <div className="space-y-3">
+            {retailerDeliveries.length === 0 ? (
+              <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle flex items-center justify-between text-xs">
+                <div className="flex items-center gap-3">
+                  <Truck className="h-5 w-5 text-secondary" />
+                  <div>
+                    <p className="font-bold text-dairy-dark">
+                      Morning Slot: {retailer.deliverySlot}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      No active deliveries queued right now.
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-            <span className="font-mono font-bold text-emerald-700 text-xs">
-              100% Crate Return
-            </span>
+            ) : (
+              retailerDeliveries.map((del) => (
+                <div
+                  key={del.id}
+                  className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                >
+                  <div className="flex items-center gap-3">
+                    <Truck className="h-5 w-5 text-secondary shrink-0" />
+                    <div>
+                      <p className="font-bold text-dairy-dark">
+                        Order {del.orderCode} • {del.cratesCount} crates
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Driver: {del.driverName}
+                        {del.driverPhone ? ` (${del.driverPhone})` : ""} •{" "}
+                        {del.commonVanInfo}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant={del.deliveryStatus === "DELIVERED" ? "delivered" : "confirmed"}>
+                    {del.deliveryStatus.replace(/_/g, " ")}
+                  </Badge>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
@@ -972,24 +1068,24 @@ export default function Retailer360Page() {
       {activeTab === "analytics" && (
         <div className="bg-white rounded-2xl border border-dairy-subtle shadow-xs p-5 space-y-4">
           <h3 className="font-serif text-base font-bold text-primary pb-3 border-b border-dairy-subtle">
-            Purchasing Volume &amp; Fulfillment Velocity
+            Shop Order Summary
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle">
               <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Avg Daily Intake
+                Avg Daily Milk
               </span>
               <span className="text-2xl font-bold font-mono text-primary mt-1 block">
                 {retailer.dailyMilkDemandLiters} Liters
               </span>
               <span className="text-[11px] text-muted-foreground mt-0.5 block">
-                A2 Gir Cow + Buffalo Milk
+                Gir Cow + Buffalo Milk
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle">
               <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Average Basket
+                Average Order Value
               </span>
               <span className="text-2xl font-bold font-mono text-primary mt-1 block">
                 {formatCurrency(
@@ -999,19 +1095,19 @@ export default function Retailer360Page() {
                 )}
               </span>
               <span className="text-[11px] text-muted-foreground mt-0.5 block">
-                Wholesale commercial rate
+                Wholesale rate (Non-GST)
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle">
               <span className="text-[10px] uppercase font-bold text-muted-foreground block">
-                Settlement Health
+                Paid Ratio
               </span>
               <span className="text-2xl font-bold font-mono text-emerald-700 mt-1 block">
-                92.5%
+                {liveSettlementPercent}%
               </span>
               <span className="text-[11px] text-muted-foreground mt-0.5 block">
-                Strict 0-credit adherence
+                No credit allowed
               </span>
             </div>
           </div>

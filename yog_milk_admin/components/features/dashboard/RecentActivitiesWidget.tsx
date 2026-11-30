@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -10,10 +11,18 @@ import {
   ShoppingCart,
   CheckCircle2,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { MOCK_ADMIN_ACTIVITIES } from "@/lib/mock/admin-activities";
+import { AdminActivity, getLiveAdminActivities } from "@/lib/mock/admin-activities";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 
 export function RecentActivitiesWidget() {
+  const [activities, setActivities] = useState<AdminActivity[]>([]);
+
+  useEffect(() => {
+    const sync = () => setActivities(getLiveAdminActivities());
+    sync();
+    return subscribeMockStoreUpdate(sync);
+  }, []);
+
   return (
     <div className="bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
       <div>
@@ -21,16 +30,16 @@ export function RecentActivitiesWidget() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-primary" />
             <h3 className="font-serif text-base font-bold text-primary">
-              Recent Activity &amp; Audit Trail
+              Recent Activity
             </h3>
           </div>
           <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-            Live Stream
+            Live
           </span>
         </div>
 
         <div className="space-y-3.5 mt-3">
-          {MOCK_ADMIN_ACTIVITIES.slice(0, 5).map((act) => {
+          {activities.slice(0, 5).map((act) => {
             let IconComponent = Clock;
             if (act.category === "PAYMENT") IconComponent = IndianRupee;
             else if (act.category === "LOGISTICS") IconComponent = Truck;
@@ -71,7 +80,7 @@ export function RecentActivitiesWidget() {
           href="/audit"
           className="text-xs font-bold text-primary hover:text-secondary flex items-center justify-center gap-1"
         >
-          <span>View Append-Only Audit Trail</span>
+          <span>View All Activity History</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>

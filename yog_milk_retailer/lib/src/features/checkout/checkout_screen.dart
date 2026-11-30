@@ -10,6 +10,7 @@ import '../../core/design_system/widgets/pending_payment_alert_card.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
@@ -27,6 +28,8 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   String _selectedPaymentMethod = 'ONLINE'; // 'ONLINE' | 'COD'
   bool _isSummaryExpanded = true;
+  bool _isSubmitting = false;
+  String? _customDeliveryAddress;
   final TextEditingController _instructionsController = TextEditingController(
     text: 'Insulated drop crate outside store shutter.',
   );
@@ -42,14 +45,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final cartState = ref.watch(cartProvider);
     final scheduleState = ref.watch(scheduleProvider);
     final authState = ref.watch(authControllerProvider);
+    final orders = ref.watch(ordersProvider);
     final ordersNotifier = ref.read(ordersProvider.notifier);
 
     final retailer = authState.profile;
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
     final ownerName = retailer?.ownerName ?? 'Ramesh Patil';
-    final phone = retailer?.phone ?? '+91 98201 54321';
-    final address = retailer?.deliveryAddress ??
+    final phone = retailer?.phone ?? '+91 98220 12345';
+    final address = _customDeliveryAddress ??
+        retailer?.deliveryAddress ??
         'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038';
+    final pendingOrder = orders.cast<OrderEntity?>().firstWhere(
+          (o) =>
+              o?.paymentStatus == PaymentLifecycleStatus.pending &&
+              o?.orderStatus != OrderLifecycleStatus.cancelled,
+          orElse: () => null,
+        );
     final hasPendingBlock =
         (retailer?.hasPendingPaymentBlock ?? false) || ordersNotifier.hasPendingPaymentDebt;
 
@@ -157,14 +168,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             const SizedBox(height: AppSpacing.sm),
           ],
 
-          // 2. Pending Payment Debt Restriction (Rule 4.4)
+          // 2. Pending Payment Block (Rule 4.4)
           if (hasPendingBlock) ...[
             PendingPaymentAlertCard(
-              orderCode: mockActiveOrder.orderCode,
-              pendingAmount: mockActiveOrder.totalPayable,
+              orderCode: pendingOrder?.orderCode ?? mockActiveOrder.orderCode,
+              pendingAmount: pendingOrder?.totalPayable ?? mockActiveOrder.totalPayable,
               paymentMethod: 'Cash on Delivery (COD)',
               onViewOrder: () {
-                context.push('/orders/${mockActiveOrder.id}');
+                context.push('/orders/${pendingOrder?.id ?? mockActiveOrder.id}');
               },
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -280,7 +291,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Tomorrow Dawn · 5:30 AM – 7:00 AM',
+                        'Tomorrow Morning · 5:30 AM – 7:00 AM',
                         style: AppTypography.titleMedium.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w800,
@@ -325,7 +336,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'DAWN DELIVERY DROP POINT',
+                    'DELIVERY ADDRESS',
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w700,
@@ -826,7 +837,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Items Subtotal',
+                        'Items Total',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -844,7 +855,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Dawn Express Crate Delivery',
+                        'Morning Delivery',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -988,7 +999,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          'Doorstep Dawn Chilled',
+                          'Chilled Doorstep Delivery',
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textSecondary,
@@ -1006,7 +1017,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               label: !isWindowOpen
                   ? 'Ordering Closed'
                   : hasPendingBlock
-                      ? 'Pending Payment Debt Blocked'
+                      ? 'Pending Payment Blocked'
                       : cart.isEmpty
                           ? 'Basket is Empty'
                           : _selectedPaymentMethod == 'ONLINE'
@@ -1014,51 +1025,63 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               : 'Place COD Order · ₹${cart.totalPayable.toStringAsFixed(2)}',
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               height: 50,
-              onPressed: !isWindowOpen
-                  ? () {
-                      MidCheckoutClosedDialog.show(
-                        context,
-                        savedItemsCount: cart.totalUnits,
-                        nextOpeningDisplay: nextOpenDisplay,
-                      );
-                    }
-                  : !isOrderingAllowed
-                      ? null
-                      : () {
-                      if (_selectedPaymentMethod == 'ONLINE') {
-                        // Navigate to Verifying Payment screen for simulated 3s gateway verification
-                        context.push(
-                          '/checkout/verifying',
-                          extra: {
-                            'cartItems': cart.items,
-                            'deliveryAddress': address,
-                            'specialInstructions':
-                                _instructionsController.text.trim(),
-                            'totalAmount': cart.totalPayable,
-                          },
-                        );
-                      } else {
-                        // Cash on Delivery direct creation
-                        final newOrder = ordersNotifier.createOrder(
-                          cartItems: cart.items,
-                          paymentMethod: 'COD',
-                          deliveryAddress: address,
-                          specialInstructions:
-                              _instructionsController.text.trim(),
-                          isOnlinePaid: false,
-                        );
+              isLoading: _isSubmitting,
+              onPressed: _isSubmitting
+                  ? null
+                  : !isWindowOpen
+                      ? () {
+                          MidCheckoutClosedDialog.show(
+                            context,
+                            savedItemsCount: cart.totalUnits,
+                            nextOpeningDisplay: nextOpenDisplay,
+                          );
+                        }
+                      : !isOrderingAllowed
+                          ? null
+                          : () {
+                              if (_selectedPaymentMethod == 'ONLINE') {
+                                // Navigate to Verifying Payment screen for simulated gateway verification
+                                context.push(
+                                  '/checkout/verifying',
+                                  extra: {
+                                    'cartItems': cart.items,
+                                    'deliveryAddress': address,
+                                    'specialInstructions':
+                                        _instructionsController.text.trim(),
+                                    'totalAmount': cart.totalPayable,
+                                  },
+                                );
+                              } else {
+                                setState(() => _isSubmitting = true);
+                                final newOrder = completeMockOrderCheckout(
+                                  ref,
+                                  cartItems: cart.items,
+                                  paymentMethod: 'COD',
+                                  deliveryAddress: address,
+                                  specialInstructions:
+                                      _instructionsController.text.trim(),
+                                  isOnlinePaid: false,
+                                );
+                                if (newOrder == null) {
+                                  setState(() => _isSubmitting = false);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Some items in your basket are currently unavailable. Please review your cart.',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
 
-                        // Clear cart
-                        ref.read(cartProvider.notifier).clearCart();
-
-                        // Navigate to Order Success Screen
-                        context.go('/orders/${newOrder.id}/success');
-                      }
-                    },
+                                // Navigate to Order Success Screen
+                                context.go('/orders/${newOrder.id}/success');
+                              }
+                            },
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'By placing order you agree to Yog Milk B2B Dawn Delivery Operations Policy',
+              'By placing this order you agree to Yog Milk Morning Delivery terms',
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 fontSize: 10,
@@ -1124,6 +1147,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             YogButton(
               label: 'Update Address',
               onPressed: () {
+                final updated = textController.text.trim();
+                if (updated.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter a valid delivery address.'),
+                    ),
+                  );
+                  return;
+                }
+                setState(() => _customDeliveryAddress = updated);
                 Navigator.of(sheetCtx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(

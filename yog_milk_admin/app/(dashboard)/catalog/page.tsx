@@ -41,6 +41,7 @@ import {
 import { ProductDrawerModal } from "@/components/features/catalog/ProductDrawerModal";
 import { CategoryModal } from "@/components/features/catalog/CategoryModal";
 import { ProductDetailModal } from "@/components/features/catalog/ProductDetailModal";
+import { downloadCsvFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function CatalogPage() {
@@ -67,11 +68,15 @@ export default function CatalogPage() {
   // Success / notification message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Load data from mock store on mount
+  // Load data from mock store and subscribe to updates
   useEffect(() => {
-    setProducts(getMockProducts());
-    setCategories(getMockCategories());
-    setIsClientLoaded(true);
+    const sync = () => {
+      setProducts(getMockProducts());
+      setCategories(getMockCategories());
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const showToast = (msg: string) => {
@@ -268,15 +273,19 @@ export default function CatalogPage() {
   // Category handlers
   const handleCreateCategory = (name: string, description: string) => {
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const created = createMockCategory({
-      name,
-      slug,
-      description,
-      displayOrder: categories.length + 1,
-      isVisible: true,
-    });
-    refreshData();
-    showToast(`Category "${created.name}" created successfully.`);
+    try {
+      const created = createMockCategory({
+        name,
+        slug,
+        description,
+        displayOrder: categories.length + 1,
+        isVisible: true,
+      });
+      refreshData();
+      showToast(`Category "${created.name}" created.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Could not add category.");
+    }
   };
 
   const handleUpdateCategory = (id: string, updates: Partial<ProductCategory>) => {
@@ -290,8 +299,8 @@ export default function CatalogPage() {
     if (!category) return;
     const catProducts = products.filter((p) => p.categoryId === id);
     if (catProducts.length > 0) {
-      alert(
-        `Cannot delete "${category.name}" because it still contains ${catProducts.length} active products. Please reassign or delete those products first.`
+      showToast(
+        `Cannot delete "${category.name}" because ${catProducts.length} items are still in it.`
       );
       return;
     }
@@ -304,7 +313,36 @@ export default function CatalogPage() {
   };
 
   const exportMockCsv = () => {
-    showToast("Exported catalog report: yog_milk_dairy_catalog.csv");
+    downloadCsvFile(
+      `yog_milk_products_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "ID",
+        "SKU",
+        "Product Name",
+        "Category",
+        "Pack Size",
+        "Price (INR)",
+        "Units per Crate",
+        "Fat %",
+        "SNF %",
+        "In Stock",
+        "Active",
+      ],
+      products.map((p) => [
+        p.id,
+        p.sku,
+        p.name,
+        p.categoryName,
+        p.packSize,
+        p.price.toFixed(2),
+        p.unitsPerCrate,
+        p.fatPercentage ?? "",
+        p.snfPercentage ?? "",
+        p.isAvailable ? "YES" : "NO",
+        p.isActive ? "YES" : "NO",
+      ])
+    );
+    showToast(`Downloaded CSV with ${products.length} products.`);
   };
 
   return (

@@ -173,7 +173,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             const Expanded(
               child: Text.rich(
                 TextSpan(
-                  text: 'Dawn distribution batches dispatch at ',
+                  text: 'Morning milk deliveries leave the dairy at ',
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 12,

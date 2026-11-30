@@ -1,4 +1,7 @@
 import { Retailer, RetailerApprovalStatus } from "../contracts/retailer";
+import { dispatchMockStoreUpdate } from "./store-sync";
+import { logAdminAuditAction } from "./admin-audit-repo";
+import { addMockNotification } from "./admin-notifications-repo";
 
 export const INITIAL_MOCK_RETAILERS: Retailer[] = [
   {
@@ -617,6 +620,7 @@ export function saveMockRetailers(retailers: Retailer[]) {
       // ignore
     }
   }
+  dispatchMockStoreUpdate("retailers");
 }
 
 export function getMockRetailerById(id: string): Retailer | null {
@@ -630,6 +634,108 @@ export function getMockRetailerById(id: string): Retailer | null {
         (id === "ret-001" && r.id === "ret-02")
     ) || null
   );
+}
+
+export function createMockRetailer(input: {
+  businessName: string;
+  ownerName: string;
+  phone: string;
+  email?: string;
+  city: string;
+  area: string;
+  deliveryAddress: string;
+  fssaiNumber?: string;
+  dailyMilkDemandLiters?: number;
+  status?: RetailerApprovalStatus;
+  adminName?: string;
+}): Retailer {
+  const all = getMockRetailers();
+  const maxNum = all.reduce((max, r) => {
+    const m = r.id.match(/ret-(\d+)/);
+    const n = m ? parseInt(m[1], 10) : 0;
+    return n > max ? n : max;
+  }, 10);
+  const nextId = `ret-${String(maxNum + 1).padStart(2, "0")}`;
+  const accCode = `YM-CUST-${8900 + maxNum + 1}`;
+  const initialStatus = input.status || "WAITING_APPROVAL";
+  const adminName = input.adminName || "Vikram Mehta";
+
+  const created: Retailer = {
+    id: nextId,
+    accountCode: accCode,
+    businessName: input.businessName.trim(),
+    ownerName: input.ownerName.trim(),
+    phone: input.phone.trim(),
+    email: input.email?.trim() || undefined,
+    city: input.city.trim(),
+    area: input.area.trim(),
+    deliveryAddress: input.deliveryAddress.trim(),
+    status: initialStatus,
+    statusNote:
+      initialStatus === "APPROVED"
+        ? "Added and verified by Admin."
+        : "New retailer application added by Admin.",
+    hasPendingPaymentBlock: false,
+    outstandingBalance: 0,
+    totalOrdersCount: 0,
+    totalBilledValue: 0,
+    totalPaymentsReceived: 0,
+    deliveredOrdersCount: 0,
+    registeredAt: "Today",
+    verifiedAt: initialStatus === "APPROVED" ? "Today" : undefined,
+    verifiedBy: initialStatus === "APPROVED" ? `${adminName} (Operations Lead)` : undefined,
+    assignedRouteId: "DELIVERY-COMMON",
+    assignedRouteName: "Standard Morning Van Delivery",
+    deliverySlot: "Morning Slot (05:30 – 07:00 AM)",
+    dailyMilkDemandLiters: input.dailyMilkDemandLiters || 40,
+    fssaiNumber: input.fssaiNumber?.trim() || "21526026000999",
+    gstExemptNotice: "Exempt from GST · Pure Farm Dairy Supply",
+    frequentProducts: [],
+    documents: [
+      {
+        id: `doc-${Date.now()}`,
+        title: "Shop & FSSAI Details",
+        documentType: "FSSAI_LICENSE",
+        fileNumber: input.fssaiNumber?.trim() || "21526026000999",
+        status: initialStatus === "APPROVED" ? "VERIFIED" : "PENDING_REVIEW",
+        verifiedAt: initialStatus === "APPROVED" ? "Today" : undefined,
+      },
+    ],
+    timeline: [
+      {
+        id: `tl-${Date.now()}`,
+        timestamp: "Just now",
+        title: "Retailer Account Created",
+        description: `Created by ${adminName} (${initialStatus})`,
+        actor: adminName,
+        actorRole: "Operations Lead",
+        category: "ONBOARDING",
+      },
+    ],
+  };
+
+  const nextList = [created, ...all];
+  saveMockRetailers(nextList);
+
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: "RETAILER_APPROVED",
+    actionLabel: "Added New Retailer",
+    affectedRecord: { type: "RETAILER", id: created.id, name: created.businessName },
+    previousValue: null,
+    newValue: `${created.businessName} (${created.status})`,
+  });
+  addMockNotification({
+    type: "RETAILER_APPROVAL",
+    title: `New Retailer Added · ${created.businessName}`,
+    message: `${created.ownerName} (${created.area}) added with status ${created.status}.`,
+    priority: "NORMAL",
+    category: "SYSTEM",
+    referenceId: created.id,
+  });
+
+  return created;
 }
 
 export function mutateRetailerStatus(
@@ -650,13 +756,16 @@ export function mutateRetailerStatus(
     statusNote: reason || target.statusNote,
     verifiedAt: newStatus === "APPROVED" ? "Today" : target.verifiedAt,
     verifiedBy: newStatus === "APPROVED" ? `${adminName} (${adminRole})` : target.verifiedBy,
-    hasPendingPaymentBlock: newStatus === "BLOCKED" ? true : target.hasPendingPaymentBlock,
+    hasPendingPaymentBlock:
+      newStatus === "BLOCKED"
+        ? true
+        : target.outstandingBalance > 0,
     timeline: [
       {
         id: `tl-${Date.now()}`,
         timestamp: "Just now",
         title: `Account Status Changed to ${newStatus}`,
-        description: reason || `Status updated by ${adminName} (${adminRole})`,
+        description: reason || `Updated by ${adminName} (${adminRole})`,
         actor: adminName,
         actorRole: adminRole,
         category: "SECURITY",
@@ -667,6 +776,33 @@ export function mutateRetailerStatus(
 
   all[index] = updated;
   saveMockRetailers(all);
+
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: newStatus === "APPROVED" ? "RETAILER_APPROVED" : "RETAILER_SUSPENDED",
+    actionLabel:
+      newStatus === "APPROVED"
+        ? "Approved Retailer Account"
+        : newStatus === "REJECTED"
+        ? "Rejected Retailer Application"
+        : newStatus === "SUSPENDED"
+        ? "Paused Retailer Account"
+        : "Blocked Retailer Account",
+    affectedRecord: { type: "RETAILER", id: target.id, name: target.businessName },
+    previousValue: target.status,
+    newValue: newStatus,
+    reason,
+  });
+  addMockNotification({
+    type: "RETAILER_APPROVAL",
+    title: `Retailer ${newStatus} · ${target.businessName}`,
+    message: reason || `${target.businessName} status updated to ${newStatus}.`,
+    priority: newStatus === "BLOCKED" || newStatus === "SUSPENDED" ? "HIGH" : "NORMAL",
+    category: "SYSTEM",
+    referenceId: target.id,
+  });
+
   return updated;
 }
 
@@ -688,8 +824,8 @@ export function mutateRetailerInfo(
       {
         id: `tl-${Date.now()}`,
         timestamp: "Just now",
-        title: "Permitted Account Information Edited",
-        description: `Profile fields updated by ${adminName} (${adminRole})`,
+        title: "Shop Details Updated",
+        description: `Shop profile edited by ${adminName} (${adminRole})`,
         actor: adminName,
         actorRole: adminRole,
         category: "ONBOARDING",
@@ -700,6 +836,17 @@ export function mutateRetailerInfo(
 
   all[index] = updated;
   saveMockRetailers(all);
+
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: "SETTINGS_UPDATED",
+    actionLabel: "Updated Retailer Details",
+    affectedRecord: { type: "RETAILER", id: target.id, name: updated.businessName },
+    previousValue: `${target.businessName} · ${target.phone}`,
+    newValue: `${updated.businessName} · ${updated.phone}`,
+  });
+
   return updated;
 }
 
@@ -730,12 +877,16 @@ export function syncRetailerOrderUpdate(
         : newOrderStatus === "CANCELLED"
         ? `Order Cancelled (${orderCode})`
         : newDeliveryStatus === "DELIVERY_FAILED"
-        ? `Dawn Delivery Exception (${orderCode})`
-        : `Order Status: ${newOrderStatus} (${orderCode})`,
+        ? `Delivery Issue (${orderCode})`
+        : newDeliveryStatus === "ASSIGNED"
+        ? `Driver Assigned (${orderCode})`
+        : `Order Updated: ${newOrderStatus} (${orderCode})`,
     description: note || `Updated by ${adminName}`,
     actor: adminName,
     actorRole: "Operations Lead",
-    category: (newDeliveryStatus === "DELIVERY_FAILED" ? "DELIVERY" : "ORDER") as any,
+    category: (newDeliveryStatus === "DELIVERY_FAILED" || newDeliveryStatus === "ASSIGNED"
+      ? "DELIVERY"
+      : "ORDER") as Retailer["timeline"][number]["category"],
   };
 
   const updated: Retailer = {

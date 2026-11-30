@@ -1,0 +1,67 @@
+{
+  "version": "2.0",
+  "benchmarkRetailer": {
+    "id": "ret-001",
+    "accountCode": "YM-ACC-0841",
+    "businessName": "Om Sai Dairy & Sweets",
+    "ownerName": "Ramesh Patil",
+    "phone": "+91 98220 12345",
+    "email": "ramesh.patil@omsaidairy.in",
+    "fssaiNumber": "21522026000412",
+    "area": "Kothrud, Pune",
+    "deliveryAddress": "Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune 411038",
+    "approvalStatus": "APPROVED",
+    "hasPendingPaymentBlock": true
+  },
+  "benchmarkOrders": [
+    {
+      "id": "ord-8841",
+      "orderCode": "YM-2026-8841",
+      "deliveryReference": "YMD-2026-8841",
+      "invoiceNumber": "INV-2026-1049",
+      "retailerId": "ret-001",
+      "orderStatus": "PROCESSING",
+      "paymentStatus": "PENDING",
+      "deliveryStatus": "ASSIGNED",
+      "paymentMethod": "COD",
+      "driverName": "Santosh Jadhav",
+      "driverPhone": "+91 98230 11223",
+      "subtotal": 2392.00,
+      "deliveryCharge": 58.00,
+      "totalPayable": 2450.00
+    },
+    {
+      "id": "ord-8812",
+      "orderCode": "YM-2026-8812",
+      "deliveryReference": "YMD-2026-8812",
+      "invoiceNumber": "INV-2026-1035",
+      "retailerId": "ret-001",
+      "orderStatus": "DELIVERED",
+      "paymentStatus": "PAID",
+      "deliveryStatus": "DELIVERED",
+      "paymentMethod": "RAZORPAY_ONLINE",
+      "subtotal": 3168.00,
+      "deliveryCharge": 0.00,
+      "totalPayable": 3168.00
+    }
+  ],
+  "catalogProducts": [
+    { "id": "prod-001", "name": "Gir Cow Full Cream Milk", "categoryId": "cat-cow", "packSize": "1L Pouch", "unitsPerCrate": 12, "wholesalePrice": 68.00 },
+    { "id": "prod-002", "name": "Buffalo Full Cream Gold Milk", "categoryId": "cat-buffalo", "packSize": "1L Pouch", "unitsPerCrate": 12, "wholesalePrice": 80.00 },
+    { "id": "prod-003", "name": "Fresh Malai Paneer", "categoryId": "cat-paneer", "packSize": "1kg Vacuum Pack", "unitsPerCrate": 5, "wholesalePrice": 380.00 },
+    { "id": "prod-004", "name": "Spiced Masala Taak (Buttermilk)", "categoryId": "cat-curd", "packSize": "200ml Pouch", "unitsPerCrate": 24, "wholesalePrice": 15.00 },
+    { "id": "prod-005", "name": "Traditional Desi Cow Ghee", "categoryId": "cat-ghee", "packSize": "500ml Glass Jar", "unitsPerCrate": 6, "wholesalePrice": 650.00 },
+    { "id": "prod-006", "name": "Cow Milk Dahi (Thick Curd)", "categoryId": "cat-curd", "packSize": "500g Tub", "unitsPerCrate": 12, "wholesalePrice": 42.00 }
+  ],
+  "scheduleDefaults": {
+    "opensAt": "07:00",
+    "closesAt": "17:00",
+    "timezone": "Asia/Kolkata"
+  },
+  "governanceRules": {
+    "creditEnabled": false,
+    "gstRegistered": false,
+    "deliveryMode": "DRIVER_AND_PHONE_ONLY"
+  }
+}
+

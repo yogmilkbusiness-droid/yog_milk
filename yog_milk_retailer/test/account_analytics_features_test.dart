@@ -258,7 +258,7 @@ void main() {
       // Profile details
       expect(find.text('Ramesh Patil'), findsOneWidget);
       expect(find.text('Om Sai Dairy & Sweets'), findsAtLeastNWidgets(1));
-      expect(find.text('YM-CUST-84920'), findsOneWidget);
+      expect(find.text('YM-ACC-0841'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
 
       // Orders & Payments section
@@ -379,7 +379,7 @@ void main() {
       expect(find.text('Delivery Attempt Unsuccessful'), findsOneWidget);
       expect(find.text('Drop Issue Noted'), findsOneWidget);
       expect(
-        find.textContaining('Store shutter closed during morning dawn delivery attempt.'),
+        find.textContaining('Shop shutter was closed during morning delivery.'),
         findsOneWidget,
       );
     });

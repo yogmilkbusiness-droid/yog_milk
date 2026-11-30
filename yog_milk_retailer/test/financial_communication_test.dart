@@ -288,11 +288,11 @@ void main() {
       expect(find.text('Gir Cow Full Cream Milk 1L'), findsOneWidget);
 
       // Financial breakdown & Rule 4.5 compliance
-      final subtotalFinder = find.text('Items Subtotal');
+      final subtotalFinder = find.text('Items Total');
       await tester.scrollUntilVisible(subtotalFinder, 100);
       expect(subtotalFinder, findsOneWidget);
-      expect(find.text('Dawn Delivery Fee'), findsOneWidget);
-      expect(find.text('Total Commercial Payable'), findsOneWidget);
+      expect(find.text('Delivery Charge'), findsOneWidget);
+      expect(find.text('Total Amount'), findsOneWidget);
       expect(find.text('Amount Received'), findsOneWidget);
       expect(find.text('Balance Due'), findsOneWidget);
       expect(find.text('Pure Agricultural Produce · Exempt from GST'), findsOneWidget);
@@ -349,7 +349,7 @@ void main() {
       // Header & Dawn Banner
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('Mark all read'), findsOneWidget);
-      expect(find.textContaining('Dawn distribution batches dispatch at'), findsOneWidget);
+      expect(find.textContaining('Morning milk deliveries leave the dairy at'), findsOneWidget);
 
       // Filter chips
       expect(find.text('All'), findsOneWidget);

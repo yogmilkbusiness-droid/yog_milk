@@ -27,6 +27,7 @@ import {
 import { PageHeading } from "@/components/layout/PageHeading";
 import { AuditLogEntry, AuditActionType } from "@/lib/contracts/audit";
 import { getMockAuditLogs } from "@/lib/mock/admin-audit-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 export default function AuditLogPage() {
@@ -44,8 +45,12 @@ export default function AuditLogPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setLogs(getMockAuditLogs());
-    setIsClientLoaded(true);
+    const sync = () => {
+      setLogs(getMockAuditLogs());
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const showToast = (msg: string) => {

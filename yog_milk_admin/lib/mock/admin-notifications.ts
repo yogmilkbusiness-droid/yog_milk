@@ -1,3 +1,5 @@
+import { getMockNotifications } from "./admin-notifications-repo";
+
 export interface AdminNotification {
   id: string;
   category: "RISK_ALERT" | "COD_PENDING" | "GATE_SCHEDULE" | "LOGISTICS" | "PAYMENT_ISSUE";
@@ -11,66 +13,64 @@ export interface AdminNotification {
   read: boolean;
 }
 
-export const MOCK_ADMIN_NOTIFICATIONS: AdminNotification[] = [
-  {
-    id: "notif-01",
-    category: "RISK_ALERT",
-    severity: "warning",
-    title: "Order Blocked (Rule 4.4)",
-    entity: "Sharma General Store (Rajesh Sharma)",
-    description: "Unpaid order YM-2026-000140 (₹3,200 COD pending). Next checkout auto-blocked per 0-credit policy.",
-    actionText: "Review Order →",
-    actionHref: "/orders",
-    timestamp: "12m ago",
-    read: false,
-  },
-  {
-    id: "notif-02",
-    category: "COD_PENDING",
-    severity: "warning",
-    title: "COD Reconcile Required",
-    entity: "Route 4 Nashik East",
-    description: "6 pending cash receipts awaiting morning run physical deposit verification (₹8,920).",
-    actionText: "Verify COD →",
-    actionHref: "/payments",
-    timestamp: "28m ago",
-    read: false,
-  },
-  {
-    id: "notif-03",
-    category: "PAYMENT_ISSUE",
-    severity: "urgent",
-    title: "Payment Error / Webhook Timeout",
-    entity: "Order YM-2026-000141",
-    description: "₹3,500 Razorpay webhook timeout. Customer account debited; order status not yet confirmed.",
-    actionText: "Inspect Webhook →",
-    actionHref: "/payments",
-    timestamp: "45m ago",
-    read: false,
-  },
-  {
-    id: "notif-04",
-    category: "LOGISTICS",
-    severity: "info",
-    title: "Delivery Route Re-assignment",
-    entity: "Cold-Van 2 Re-assignment",
-    description: "Crate batch #D-14 assigned to cold-van 2 to balance Gangapur Road delivery volume.",
-    actionText: "View Route →",
-    actionHref: "/deliveries",
-    timestamp: "1h ago",
-    read: true,
-  },
-  {
-    id: "notif-05",
-    category: "GATE_SCHEDULE",
-    severity: "neutral",
-    title: "Dawn Dispatch Cutoff",
-    entity: "Scheduled Gate Closure",
-    description: "Automatic ordering cutoff scheduled precisely at 5:00 PM today. Churning begins at 02:00 AM.",
-    actionText: "Adjust Schedule →",
-    actionHref: "/schedule",
-    timestamp: "2h ago",
-    read: true,
-  },
-];
+function formatRelTime(ts: string): string {
+  const dt = new Date(ts);
+  if (Number.isNaN(dt.getTime())) return ts;
+  const diffMins = Math.floor((Date.now() - dt.getTime()) / 60000);
+  if (diffMins >= 0 && diffMins < 1) return "Just now";
+  if (diffMins >= 1 && diffMins < 60) return `${diffMins}m ago`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours >= 1 && diffHours < 24) return `${diffHours}h ago`;
+  return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+}
 
+export function getLiveAdminNotifications(): AdminNotification[] {
+  const items = getMockNotifications();
+  return items.map((item) => {
+    let category: AdminNotification["category"] = "LOGISTICS";
+    let actionHref = "/orders";
+    let actionText = "Open Orders →";
+
+    if (item.category === "PAYMENTS" || item.type.startsWith("PAYMENT")) {
+      category = item.type === "PAYMENT_FAILED" ? "PAYMENT_ISSUE" : "COD_PENDING";
+      actionHref = "/payments";
+      actionText = "Check Payments →";
+    } else if (item.type === "SCHEDULE_CHANGE") {
+      category = "GATE_SCHEDULE";
+      actionHref = "/schedule";
+      actionText = "Ordering Hours →";
+    } else if (item.type === "RETAILER_APPROVAL") {
+      category = "RISK_ALERT";
+      actionHref = "/retailers";
+      actionText = "View Retailers →";
+    } else if (item.category === "DELIVERIES") {
+      category = "LOGISTICS";
+      actionHref = "/deliveries";
+      actionText = "View Deliveries →";
+    }
+
+    const severity: AdminNotification["severity"] =
+      item.priority === "URGENT"
+        ? "urgent"
+        : item.priority === "HIGH"
+        ? "warning"
+        : item.priority === "NORMAL"
+        ? "info"
+        : "neutral";
+
+    return {
+      id: item.id,
+      category,
+      severity,
+      title: item.title,
+      entity: item.referenceId || item.targetAudience || "Operations",
+      description: item.message,
+      actionText,
+      actionHref,
+      timestamp: formatRelTime(item.timestamp),
+      read: item.isRead,
+    };
+  });
+}
+
+export const MOCK_ADMIN_NOTIFICATIONS: AdminNotification[] = [];

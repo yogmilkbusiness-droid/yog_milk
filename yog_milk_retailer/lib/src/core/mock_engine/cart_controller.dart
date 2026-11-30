@@ -157,8 +157,9 @@ class CartNotifier extends StateNotifier<CartState> {
   }
 
   /// Sets absolute quantity for a product. Removes if quantity <= 0.
+  /// Prevents adding unavailable/inactive products to the basket.
   void setQuantity(ProductEntity product, int quantity) {
-    final cleanQty = quantity < 0 ? 0 : quantity;
+    final cleanQty = quantity < 0 ? 0 : (quantity > 10000 ? 10000 : quantity);
     final existingIndex =
         state.items.indexWhere((item) => item.productId == product.id);
 
@@ -172,10 +173,19 @@ class CartNotifier extends StateNotifier<CartState> {
       return;
     }
 
+    if (!product.isAvailable) {
+      return;
+    }
+
     if (existingIndex >= 0) {
       final updated = List<CartItemEntity>.from(state.items);
-      updated[existingIndex] =
-          updated[existingIndex].copyWith(quantity: cleanQty);
+      updated[existingIndex] = updated[existingIndex].copyWith(
+        quantity: cleanQty,
+        unitPrice: product.wholesalePrice,
+        productName: product.name,
+        packSize: product.packSize,
+        unitsPerCrate: product.unitsPerCrate,
+      );
       state = state.copyWith(items: updated);
     } else {
       final newItem = CartItemEntity(
@@ -191,6 +201,46 @@ class CartNotifier extends StateNotifier<CartState> {
       state = state.copyWith(items: [...state.items, newItem]);
     }
     _persist();
+  }
+
+  /// Removes unavailable products and refreshes prices from live catalog.
+  void syncWithCatalog(List<ProductEntity> products) {
+    if (state.isEmpty) return;
+    final updated = <CartItemEntity>[];
+    for (final item in state.items) {
+      final match = products.cast<ProductEntity?>().firstWhere(
+            (p) => p?.id == item.productId,
+            orElse: () => null,
+          );
+      if (match != null && match.isAvailable && item.quantity > 0) {
+        updated.add(
+          item.copyWith(
+            productName: match.name,
+            packSize: match.packSize,
+            unitsPerCrate: match.unitsPerCrate,
+            unitPrice: match.wholesalePrice,
+          ),
+        );
+      }
+    }
+    if (updated.length != state.items.length ||
+        !_sameItems(updated, state.items)) {
+      state = state.copyWith(items: updated);
+      _persist();
+    }
+  }
+
+  bool _sameItems(List<CartItemEntity> a, List<CartItemEntity> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].productId != b[i].productId ||
+          a[i].unitPrice != b[i].unitPrice ||
+          a[i].quantity != b[i].quantity ||
+          a[i].productName != b[i].productName) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// Adds a full crate (unitsPerCrate) to current quantity.

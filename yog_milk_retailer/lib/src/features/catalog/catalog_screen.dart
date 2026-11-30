@@ -10,9 +10,8 @@ import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/design_system/widgets/yog_product_card.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/catalog_repository.dart';
-import '../../core/mock_engine/seed/mock_categories.dart';
-import '../../core/mock_engine/seed/mock_products.dart';
 import 'widgets/quick_add_sheet.dart';
 
 /// Product Catalogue & Discovery Screen matching Stitch references:
@@ -34,6 +33,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategorySlug = 'all';
   String _selectedFatFilter = 'all'; // 'all' | 'low' | 'high'
+  String _sortBy = 'featured'; // 'featured' | 'price_low' | 'price_high' | 'name'
+  bool _availableOnly = false;
   String _searchQuery = '';
   final List<String> _recentSearches = [
     'Gir Cow Milk',
@@ -41,6 +42,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     'Malai Paneer',
     'Masala Taak',
   ];
+
+  bool get _hasActiveSheetFilters =>
+      _selectedFatFilter != 'all' || _availableOnly || _sortBy != 'featured';
 
   @override
   void initState() {
@@ -60,15 +64,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
+    final catalogState = ref.watch(catalogProvider);
     final authState = ref.watch(authControllerProvider);
     final retailer = authState.profile;
     final area = retailer?.area ?? 'Kothrud, Pune';
 
-    // Filter products by search query, category, and fat content
-    final filteredProducts = mockProducts.where((p) {
+    // Filter products by search query, category, fat content, and stock availability
+    final filteredProducts = catalogState.products.where((p) {
       // 1. Category filter
       if (_selectedCategorySlug != 'all') {
-        final category = mockCategories.cast<CategoryEntity?>().firstWhere(
+        final category = catalogState.categories.cast<CategoryEntity?>().firstWhere(
               (c) => c?.slug == _selectedCategorySlug,
               orElse: () => null,
             );
@@ -97,8 +102,29 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         return false;
       }
 
+      // 4. Stock availability filter
+      if (_availableOnly && !p.isAvailable) {
+        return false;
+      }
+
       return true;
     }).toList();
+
+    // Sort filtered items according to selected sort order
+    switch (_sortBy) {
+      case 'price_low':
+        filteredProducts.sort((a, b) => a.wholesalePrice.compareTo(b.wholesalePrice));
+        break;
+      case 'price_high':
+        filteredProducts.sort((a, b) => b.wholesalePrice.compareTo(a.wholesalePrice));
+        break;
+      case 'name':
+        filteredProducts.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        break;
+      case 'featured':
+      default:
+        break;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -150,7 +176,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  'Dawn Batch Dispatched · Chilled at 4°C',
+                                  'Morning Batch Ready · Kept Cold at 4°C',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.labelSmall.copyWith(
@@ -348,11 +374,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                               setState(() => _searchQuery = '');
                                             },
                                           )
-                                        : const Icon(
-                                            Icons.mic_none_rounded,
-                                            color: AppColors.textMuted,
-                                            size: 20,
-                                          ),
+                                        : null,
                                     border: InputBorder.none,
                                     contentPadding:
                                         const EdgeInsets.symmetric(vertical: 12),
@@ -365,7 +387,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               height: 46,
                               width: 46,
                               decoration: BoxDecoration(
-                                color: _selectedFatFilter != 'all'
+                                color: _hasActiveSheetFilters
                                     ? AppColors.primary
                                     : AppColors.surfaceContainerLow,
                                 borderRadius: AppRadius.radiusLg,
@@ -374,25 +396,15 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 ),
                               ),
                               child: IconButton(
+                                tooltip: 'Filter & Sort',
                                 icon: Icon(
                                   Icons.tune_rounded,
                                   size: 20,
-                                  color: _selectedFatFilter != 'all'
+                                  color: _hasActiveSheetFilters
                                       ? Colors.white
                                       : AppColors.primary,
                                 ),
-                                onPressed: () {
-                                  // Toggle fat filter
-                                  setState(() {
-                                    if (_selectedFatFilter == 'all') {
-                                      _selectedFatFilter = 'high';
-                                    } else if (_selectedFatFilter == 'high') {
-                                      _selectedFatFilter = 'low';
-                                    } else {
-                                      _selectedFatFilter = 'all';
-                                    }
-                                  });
-                                },
+                                onPressed: () => _showFilterAndSortSheet(context),
                               ),
                             ),
                           ],
@@ -456,8 +468,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       ),
                       child: Row(
                         children: [
-                          _buildCategoryPill('all', 'All (${mockProducts.length})'),
-                          ...mockCategories.map(
+                          _buildCategoryPill(
+                            'all',
+                            'All (${catalogState.products.length})',
+                          ),
+                          ...catalogState.categories.map(
                             (c) => _buildCategoryPill(c.slug, c.name),
                           ),
                         ],
@@ -499,7 +514,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    'Order by 5:00 PM for 5:30 AM Dawn Delivery',
+                                    'Order by 5:00 PM for 5:30 AM Morning Delivery',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelSmall.copyWith(
@@ -554,6 +569,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             _searchQuery = '';
                             _selectedCategorySlug = 'all';
                             _selectedFatFilter = 'all';
+                            _sortBy = 'featured';
+                            _availableOnly = false;
                           });
                         },
                       ),
@@ -685,7 +702,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       ],
                                     ),
                                     Text(
-                                      'Dawn Drop · Tomorrow 5:30 AM',
+                                      'Morning Delivery · Tomorrow 5:30 AM',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.labelSmall.copyWith(
@@ -766,6 +783,153 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void _showFilterAndSortSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            void updateFilters(VoidCallback fn) {
+              setModalState(fn);
+              setState(() {});
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.base,
+                  AppSpacing.base,
+                  AppSpacing.base,
+                  AppSpacing.lg,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Filter & Sort',
+                          style: AppTypography.titleLarge.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            updateFilters(() {
+                              _selectedFatFilter = 'all';
+                              _sortBy = 'featured';
+                              _availableOnly = false;
+                            });
+                          },
+                          child: const Text('Reset All'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Milk Fat Level',
+                      style: AppTypography.labelMedium.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('All'),
+                          selected: _selectedFatFilter == 'all',
+                          onSelected: (_) =>
+                              updateFilters(() => _selectedFatFilter = 'all'),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Rich Fat (>4%)'),
+                          selected: _selectedFatFilter == 'high',
+                          onSelected: (_) =>
+                              updateFilters(() => _selectedFatFilter = 'high'),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Light Fat (<=3%)'),
+                          selected: _selectedFatFilter == 'low',
+                          onSelected: (_) =>
+                              updateFilters(() => _selectedFatFilter = 'low'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'Sort By',
+                      style: AppTypography.labelMedium.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Recommended'),
+                          selected: _sortBy == 'featured',
+                          onSelected: (_) =>
+                              updateFilters(() => _sortBy = 'featured'),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Price: Low to High'),
+                          selected: _sortBy == 'price_low',
+                          onSelected: (_) =>
+                              updateFilters(() => _sortBy = 'price_low'),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Price: High to Low'),
+                          selected: _sortBy == 'price_high',
+                          onSelected: (_) =>
+                              updateFilters(() => _sortBy = 'price_high'),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Name A-Z'),
+                          selected: _sortBy == 'name',
+                          onSelected: (_) => updateFilters(() => _sortBy = 'name'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Show In-Stock Items Only',
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      value: _availableOnly,
+                      onChanged: (val) =>
+                          updateFilters(() => _availableOnly = val),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(sheetCtx).pop(),
+                        child: const Text('Apply'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

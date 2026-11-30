@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShoppingCart,
@@ -9,23 +9,31 @@ import {
   Filter,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { MOCK_ADMIN_RECENT_ORDERS } from "@/lib/mock/admin-orders";
-import { Order, OrderStatus } from "@/lib/contracts/order";
+import { getLiveRecentOrders } from "@/lib/mock/admin-orders";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { Order } from "@/lib/contracts/order";
 import { formatCurrency, cn } from "@/lib/utils";
 
 type FilterTab = "ALL" | "AWAITING" | "PROCESSING" | "OUT_FOR_DELIVERY" | "DELIVERED";
 
 export function RecentOrdersWidget() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("ALL");
+  const [orders, setOrders] = useState<Order[]>([]);
 
-  const filteredOrders = MOCK_ADMIN_RECENT_ORDERS.filter((order) => {
+  useEffect(() => {
+    const sync = () => setOrders(getLiveRecentOrders());
+    sync();
+    return subscribeMockStoreUpdate(sync);
+  }, []);
+
+  const filteredOrders = orders.filter((order) => {
     if (activeFilter === "ALL") return true;
     if (activeFilter === "AWAITING") return order.orderStatus === "PLACED";
     if (activeFilter === "PROCESSING") return order.orderStatus === "PROCESSING" || order.orderStatus === "READY_FOR_DELIVERY";
     if (activeFilter === "OUT_FOR_DELIVERY") return order.orderStatus === "OUT_FOR_DELIVERY";
     if (activeFilter === "DELIVERED") return order.orderStatus === "DELIVERED";
     return true;
-  });
+  }).slice(0, 8);
 
   return (
     <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs">
@@ -35,14 +43,14 @@ export function RecentOrdersWidget() {
           <div className="flex items-center gap-2">
             <ShoppingCart className="h-5 w-5 text-primary" />
             <h2 className="font-serif text-lg font-bold text-primary">
-              Live Order Queue
+              Recent Orders
             </h2>
             <span className="text-[10px] bg-secondary/10 text-secondary font-bold px-2 py-0.5 rounded-full">
-              Decoupled Triad
+              Live Status
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Real-time bulk orders with independent order, payment, and delivery lifecycles
+            Track order progress, cash/online payments, and delivery status separately
           </p>
         </div>
 
@@ -63,9 +71,9 @@ export function RecentOrdersWidget() {
         {(
           [
             { key: "ALL", label: "All Orders" },
-            { key: "AWAITING", label: "Awaiting Action" },
-            { key: "PROCESSING", label: "Processing" },
-            { key: "OUT_FOR_DELIVERY", label: "Out for Delivery" },
+            { key: "AWAITING", label: "Needs Action" },
+            { key: "PROCESSING", label: "Packing" },
+            { key: "OUT_FOR_DELIVERY", label: "On the Way" },
             { key: "DELIVERED", label: "Delivered" },
           ] as const
         ).map((tab) => (
@@ -95,7 +103,7 @@ export function RecentOrdersWidget() {
               <th className="py-2.5 px-3">Order Status</th>
               <th className="py-2.5 px-3">Payment Status</th>
               <th className="py-2.5 px-3">Delivery Status</th>
-              <th className="py-2.5 px-3 text-right">Value (Non-GST)</th>
+              <th className="py-2.5 px-3 text-right">Total (Non-GST)</th>
               <th className="py-2.5 px-3 text-center">Action</th>
             </tr>
           </thead>

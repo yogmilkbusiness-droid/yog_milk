@@ -95,21 +95,21 @@ void main() {
     expect(find.text('Pending Payment Restriction'), findsOneWidget);
 
     // 4. Order Usual
-    expect(find.text('Order Usual (Reorder Last Basket)'), findsOneWidget);
+    expect(find.text('Order Usual (Repeat Last Basket)'), findsOneWidget);
 
     // 5. Product Categories
     expect(find.text('Product Categories'), findsOneWidget);
 
     // 6. Quick Add
-    expect(find.text('Quick Add / Frequently Purchased'), findsOneWidget);
+    expect(find.text('Quick Add · Popular Items'), findsOneWidget);
 
     // 7. Active Order
-    expect(find.text('Active Order Status'), findsOneWidget);
+    expect(find.text('Current Orders'), findsOneWidget);
 
     // 8. Commercial Invoices (Rule 4.5)
-    expect(find.text('Recent Commercial Invoices (Non-GST)'), findsOneWidget);
+    expect(find.text('Recent Bills (Non-GST)'), findsOneWidget);
 
     // 9. Notifications Feed
-    expect(find.text('Recent Operational Notices'), findsOneWidget);
+    expect(find.text('Recent Alerts & Updates'), findsOneWidget);
   });
 }

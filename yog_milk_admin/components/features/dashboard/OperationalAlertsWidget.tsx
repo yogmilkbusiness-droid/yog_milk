@@ -1,15 +1,26 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowRight,
   ShieldAlert,
 } from "lucide-react";
-import { MOCK_ADMIN_NOTIFICATIONS } from "@/lib/mock/admin-notifications";
+import { AdminNotification, getLiveAdminNotifications } from "@/lib/mock/admin-notifications";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 export function OperationalAlertsWidget() {
+  const [alerts, setAlerts] = useState<AdminNotification[]>([]);
+
+  useEffect(() => {
+    const sync = () => setAlerts(getLiveAdminNotifications());
+    sync();
+    return subscribeMockStoreUpdate(sync);
+  }, []);
+
+  const unreadCount = alerts.filter((a) => !a.read).length;
+
   return (
     <div className="bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
       <div>
@@ -17,16 +28,16 @@ export function OperationalAlertsWidget() {
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-secondary" />
             <h3 className="font-serif text-base font-bold text-primary">
-              Operations &amp; Risk Alerts
+              Urgent Alerts
             </h3>
           </div>
           <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
-            5 Active
+            {unreadCount} Active
           </span>
         </div>
 
         <div className="divide-y divide-dairy-subtle/80 mt-1">
-          {MOCK_ADMIN_NOTIFICATIONS.map((alert) => {
+          {alerts.slice(0, 5).map((alert) => {
             let badgeStyle = "bg-dairy-surface-low text-muted-foreground border-dairy-subtle";
             if (alert.severity === "urgent") {
               badgeStyle = "bg-rose-50 text-rose-700 border-rose-200";
@@ -81,7 +92,7 @@ export function OperationalAlertsWidget() {
           href="/notifications"
           className="text-xs font-bold text-primary hover:text-secondary flex items-center justify-center gap-1"
         >
-          <span>View All System Triage Alerts</span>
+          <span>View All Alerts</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>

@@ -11,7 +11,12 @@ import {
 } from "lucide-react";
 import { Retailer, RetailerApprovalStatus } from "@/lib/contracts/retailer";
 
-export type SensitiveActionType = "SUSPEND" | "ACTIVATE" | "OVERRIDE_BLOCK";
+export type SensitiveActionType =
+  | "SUSPEND"
+  | "ACTIVATE"
+  | "OVERRIDE_BLOCK"
+  | "REJECT"
+  | "DEACTIVATE";
 
 interface RetailerConfirmActionModalProps {
   retailer: Retailer;
@@ -36,26 +41,33 @@ export function RetailerConfirmActionModal({
   const isSuspend = actionType === "SUSPEND";
   const isActivate = actionType === "ACTIVATE";
   const isOverride = actionType === "OVERRIDE_BLOCK";
+  const isReject = actionType === "REJECT";
+  const isDeactivate = actionType === "DEACTIVATE";
 
-  let title = "Confirm Sensitive Action";
+  let title = "Confirm Action";
   let description = "Are you sure you want to proceed?";
   let buttonLabel = "Confirm Action";
   let buttonColor = "bg-primary hover:bg-primary-container";
 
-  if (isSuspend) {
-    title = `Suspend Account: ${retailer.businessName}`;
-    description = "Suspending will halt all morning milk deliveries and freeze ordering access until reactivated.";
-    buttonLabel = "Confirm Suspension";
+  if (isSuspend || isDeactivate) {
+    title = `${isDeactivate ? "Deactivate" : "Put Shop on Hold"}: ${retailer.businessName}`;
+    description = "Putting this shop on hold pauses new orders and morning deliveries until activated again.";
+    buttonLabel = isDeactivate ? "Confirm Deactivation" : "Put Shop on Hold";
+    buttonColor = "bg-rose-600 hover:bg-rose-700";
+  } else if (isReject) {
+    title = `Reject Shop Application: ${retailer.businessName}`;
+    description = "Rejecting this application marks the account as rejected with a clear reason.";
+    buttonLabel = "Reject Application";
     buttonColor = "bg-rose-600 hover:bg-rose-700";
   } else if (isActivate) {
-    title = `Reactivate Account: ${retailer.businessName}`;
-    description = "Reactivating will restore full ordering window access and dawn dispatch.";
-    buttonLabel = "Confirm Reactivation";
+    title = `Activate Shop: ${retailer.businessName}`;
+    description = "Activating this shop lets them order during open hours for morning deliveries.";
+    buttonLabel = "Confirm Activation";
     buttonColor = "bg-emerald-600 hover:bg-emerald-700";
   } else if (isOverride) {
-    title = `Override Rule 4.4 Payment Block: ${retailer.businessName}`;
-    description = "Retailer has an unresolved COD pending balance. Overriding allows checkout for today only.";
-    buttonLabel = "Override Block for Today";
+    title = `Allow New Order Temporarily: ${retailer.businessName}`;
+    description = "This shop has an unpaid cash bill. Overriding allows checkout for today only.";
+    buttonLabel = "Allow for Today";
     buttonColor = "bg-amber-600 hover:bg-amber-700";
   }
 
@@ -108,10 +120,11 @@ export function RetailerConfirmActionModal({
             {description}
           </div>
 
-          {isSuspend && (
+          {(isSuspend || isDeactivate || isReject) && (
             <div>
               <label className="block text-xs font-bold text-dairy-dark mb-1">
-                Reason for Suspension <span className="text-rose-500">*</span>
+                {isReject ? "Reason for Rejection" : "Reason for Holding Account"}{" "}
+                <span className="text-rose-500">*</span>
               </label>
               <select
                 value={reason}
@@ -120,10 +133,34 @@ export function RetailerConfirmActionModal({
                 className="w-full text-xs rounded-xl px-3 py-2.5 bg-dairy-surface-low border border-dairy-subtle focus:bg-white focus:border-primary outline-none"
               >
                 <option value="">Select a reason...</option>
-                <option value="Seasonal pause requested by retailer">Seasonal pause requested by retailer</option>
-                <option value="Shop closed for renovation">Shop closed for renovation</option>
-                <option value="Temporary cold storage failure at outlet">Temporary cold storage failure at outlet</option>
-                <option value="Administrative verification review required">Administrative verification review required</option>
+                {isReject ? (
+                  <>
+                    <option value="Outside current Pune/Nashik delivery area">
+                      Outside current delivery area
+                    </option>
+                    <option value="Incomplete shop or FSSAI details">
+                      Incomplete shop or FSSAI details
+                    </option>
+                    <option value="Duplicate shop registration">
+                      Duplicate shop registration
+                    </option>
+                  </>
+                ) : (
+                  <>
+                    <option value="Seasonal pause requested by shop owner">
+                      Seasonal pause requested by shop owner
+                    </option>
+                    <option value="Shop closed for renovation">
+                      Shop closed for renovation
+                    </option>
+                    <option value="Cooling fridge issue at shop">
+                      Cooling fridge issue at shop
+                    </option>
+                    <option value="Admin verification check needed">
+                      Admin verification check needed
+                    </option>
+                  </>
+                )}
               </select>
             </div>
           )}

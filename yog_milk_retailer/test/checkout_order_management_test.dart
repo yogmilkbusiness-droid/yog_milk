@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yog_milk_retailer/src/core/localization/app_localizations.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/cart_controller.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/contracts/order_repository.dart';
+import 'package:yog_milk_retailer/src/core/mock_engine/invoice_controller.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/mock_schedule_repository.dart';
+import 'package:yog_milk_retailer/src/core/mock_engine/notification_controller.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/order_controller.dart';
+import 'package:yog_milk_retailer/src/core/mock_engine/payment_controller.dart';
 import 'package:yog_milk_retailer/src/features/checkout/checkout_screen.dart';
 import 'package:yog_milk_retailer/src/features/checkout/payment_failed_screen.dart';
 import 'package:yog_milk_retailer/src/features/checkout/verifying_payment_screen.dart';
@@ -125,13 +128,13 @@ void main() {
 
       expect(find.text('Checkout'), findsOneWidget);
       expect(find.text('ORDERING HOURS'), findsOneWidget);
-      expect(find.text('Tomorrow Dawn · 5:30 AM – 7:00 AM'), findsOneWidget);
-      expect(find.text('DAWN DELIVERY DROP POINT'), findsOneWidget);
+      expect(find.text('Tomorrow Morning · 5:30 AM – 7:00 AM'), findsOneWidget);
+      expect(find.text('DELIVERY ADDRESS'), findsOneWidget);
       expect(find.text('Select Payment Option'), findsOneWidget);
       expect(find.text('Pay Online (UPI, Cards, Netbanking)'), findsOneWidget);
       expect(find.text('Cash on Delivery (COD)'), findsOneWidget);
-      expect(find.text('Items Subtotal'), findsOneWidget);
-      expect(find.text('Dawn Express Crate Delivery'), findsOneWidget);
+      expect(find.text('Items Total'), findsOneWidget);
+      expect(find.text('Morning Delivery'), findsOneWidget);
     });
 
     testWidgets('Enforces Rule 4.1 Operational Gate when ordering schedule is closed', (tester) async {
@@ -162,7 +165,7 @@ void main() {
 
       // Seed ord-8841 is pending COD, so debt restriction notice is displayed
       expect(find.text('Pending Payment Restriction'), findsOneWidget);
-      expect(find.text('Pending Payment Debt Blocked'), findsOneWidget);
+      expect(find.text('Pending Payment Blocked'), findsOneWidget);
     });
   });
 
@@ -284,6 +287,66 @@ void main() {
       expect(find.text('Out for delivery'), findsOneWidget);
       expect(find.text('Delivered'), findsOneWidget);
       expect(find.text('Drop Destination'), findsOneWidget);
+    });
+  });
+
+  group('Connected Checkout & Cancel Sync Tests', () {
+    test('Cancelling pending COD order clears Rule 4.4 debt block without altering order paymentStatus', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final ordersNotifier = container.read(ordersProvider.notifier);
+      expect(ordersNotifier.hasPendingPaymentDebt, isTrue);
+
+      final cancelled = ordersNotifier.cancelOrder('ord-8841');
+      expect(cancelled, isNotNull);
+      expect(cancelled!.orderStatus, OrderLifecycleStatus.cancelled);
+      expect(ordersNotifier.hasPendingPaymentDebt, isFalse);
+
+      // Re-cancelling cancelled order returns null
+      expect(ordersNotifier.cancelOrder('ord-8841'), isNull);
+    });
+
+    testWidgets('completeMockOrderCheckout creates order, invoice, payment, notification and clears cart', (tester) async {
+      late WidgetRef capturedRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) {
+                capturedRef = ref;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+
+      final initialNotifCount = capturedRef.read(notificationsProvider).length;
+      final cartItems = capturedRef.read(cartProvider).items;
+
+      final created = completeMockOrderCheckout(
+        capturedRef,
+        cartItems: cartItems,
+        paymentMethod: 'COD',
+        deliveryAddress: 'Shop 4, Kothrud, Pune',
+        isOnlinePaid: false,
+      );
+
+      expect(created, isNotNull);
+      expect(capturedRef.read(cartProvider).isEmpty, isTrue);
+      expect(
+        capturedRef.read(invoicesProvider).any((i) => i.orderCode == created!.orderCode),
+        isTrue,
+      );
+      expect(
+        capturedRef.read(paymentsProvider).any((p) => p.orderCode == created!.orderCode),
+        isTrue,
+      );
+      expect(
+        capturedRef.read(notificationsProvider).length,
+        initialNotifCount + 1,
+      );
     });
   });
 }

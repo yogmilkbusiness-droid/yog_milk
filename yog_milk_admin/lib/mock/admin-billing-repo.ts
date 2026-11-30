@@ -2,6 +2,9 @@ import { PaymentRecord, RecordCashPaymentParams } from "../contracts/payment";
 import { CommercialInvoice } from "../contracts/invoice";
 import { getMockOrders, saveMockOrders } from "./admin-orders-repo";
 import { getMockRetailers, saveMockRetailers } from "./admin-retailers";
+import { dispatchMockStoreUpdate } from "./store-sync";
+import { logAdminAuditAction } from "./admin-audit-repo";
+import { addMockNotification } from "./admin-notifications-repo";
 
 export const INITIAL_MOCK_PAYMENTS: PaymentRecord[] = [
   // 0. Primary Benchmark Payment: Om Sai Dairy & Sweets (Rule 4.4 Blocked Account)
@@ -92,10 +95,10 @@ export const INITIAL_MOCK_PAYMENTS: PaymentRecord[] = [
     orderId: "ord-2026-000141",
     orderCode: "YM-2026-000141",
     consignmentId: "YMD-2026-000141",
-    retailerId: "ret-02",
+    retailerId: "ret-001",
     retailerBusinessName: "Om Sai Dairy & Sweets",
-    retailerOwnerName: "Mahesh Patil",
-    retailerPhone: "+91 98221 23456",
+    retailerOwnerName: "Ramesh Patil",
+    retailerPhone: "+91 98220 12345",
     retailerArea: "Kothrud, Pune",
     amount: 3500,
     paymentMethod: "ONLINE",
@@ -196,10 +199,10 @@ export const INITIAL_MOCK_PAYMENTS: PaymentRecord[] = [
     orderId: "ord-2026-000135",
     orderCode: "YM-2026-000135",
     consignmentId: "YMD-2026-000135",
-    retailerId: "ret-02",
+    retailerId: "ret-001",
     retailerBusinessName: "Om Sai Dairy & Sweets",
-    retailerOwnerName: "Mahesh Patil",
-    retailerPhone: "+91 98221 23456",
+    retailerOwnerName: "Ramesh Patil",
+    retailerPhone: "+91 98220 12345",
     retailerArea: "Kothrud, Pune",
     amount: 1700,
     paymentMethod: "ONLINE",
@@ -499,12 +502,12 @@ export const INITIAL_MOCK_INVOICES: CommercialInvoice[] = [
     firmTagline: "From Nature to Nourish You",
     firmAddress: "Cold-Chain Hub, Trimbak Road, Nashik Rural, Maharashtra 422002",
     fssaiNumber: "11524022000189",
-    retailerId: "ret-02",
+    retailerId: "ret-001",
     retailerBusinessName: "Om Sai Dairy & Sweets",
-    retailerOwnerName: "Mahesh Patil",
-    retailerAddress: "Near Karve Statue, Kothrud, Pune - 411038",
+    retailerOwnerName: "Ramesh Patil",
+    retailerAddress: "Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038",
     retailerArea: "Kothrud, Pune",
-    retailerPhone: "+91 98221 23456",
+    retailerPhone: "+91 98220 12345",
     retailerFssai: "FSSAI 21522026000234",
     items: [
       {
@@ -557,6 +560,7 @@ export function saveMockPayments(payments: PaymentRecord[]): void {
       // ignore
     }
   }
+  dispatchMockStoreUpdate("billing");
 }
 
 export function getMockInvoices(): CommercialInvoice[] {
@@ -579,24 +583,42 @@ export function saveMockInvoices(invoices: CommercialInvoice[]): void {
       // ignore
     }
   }
+  dispatchMockStoreUpdate("billing");
 }
 
 export function recordManualCashPayment(params: RecordCashPaymentParams): PaymentRecord | null {
+  if (params.amountCollected <= 0) return null;
   const payments = getMockPayments();
-  const paymentIndex = payments.findIndex((p) => p.orderId === params.orderId);
+  const paymentIndex = payments.findIndex(
+    (p) =>
+      p.orderId === params.orderId ||
+      p.id === params.orderId ||
+      p.orderCode === params.orderId
+  );
   if (paymentIndex === -1) return null;
 
   const currentPayment = payments[paymentIndex];
+  if (currentPayment.paymentStatus === "PAID") {
+    return currentPayment;
+  }
+
+  const isPartial = params.amountCollected + 0.01 < currentPayment.amount;
+  const nextStatus = isPartial ? "PARTIALLY_PAID" : "PAID";
+  const receiptNo =
+    params.receiptNumber || `REC-${Date.now().toString().slice(-4)}`;
+
   const updatedPayment: PaymentRecord = {
     ...currentPayment,
-    paymentStatus: "PAID",
+    paymentStatus: nextStatus,
     paymentMethod: params.paymentMethod,
-    amount: params.amountCollected,
+    amount: currentPayment.amount,
     recordedByAdminId: params.adminId,
     recordedByAdminName: params.adminName,
-    receiptNumber: params.receiptNumber || `VAULT-REC-${Date.now().toString().slice(-4)}`,
-    notes: params.notes,
-    hasPendingPaymentBlock: false,
+    receiptNumber: receiptNo,
+    notes: isPartial
+      ? `Partial payment ₹${params.amountCollected.toFixed(2)} of ₹${currentPayment.amount.toFixed(2)} recorded. ${params.notes || ""}`.trim()
+      : params.notes || `Cash received by ${params.adminName}`,
+    hasPendingPaymentBlock: isPartial,
     recordedAt: "Just now",
   };
 
@@ -605,22 +627,24 @@ export function recordManualCashPayment(params: RecordCashPaymentParams): Paymen
 
   // 1. Sync Linked Order
   const orders = getMockOrders();
-  const orderIndex = orders.findIndex((o) => o.id === params.orderId);
+  const orderIndex = orders.findIndex(
+    (o) => o.id === currentPayment.orderId || o.orderCode === currentPayment.orderCode
+  );
   if (orderIndex !== -1) {
     orders[orderIndex] = {
       ...orders[orderIndex],
-      paymentStatus: "PAID",
+      paymentStatus: nextStatus,
       paymentMethod: params.paymentMethod === "COD" ? "COD" : "ONLINE",
       statusHistory: [
         {
           id: `hist-pay-${Date.now()}`,
-          fromStatus: "PENDING",
-          toStatus: "PAID",
+          fromStatus: currentPayment.paymentStatus,
+          toStatus: nextStatus,
           statusType: "PAYMENT",
           timestamp: "Just now",
           adminId: params.adminId,
           adminName: params.adminName,
-          notes: `Offline payment of ₹${params.amountCollected.toFixed(2)} recorded. Receipt: ${updatedPayment.receiptNumber}`,
+          notes: `Payment of ₹${params.amountCollected.toFixed(2)} recorded (${params.paymentMethod}). Receipt: ${receiptNo}`,
         },
         ...(orders[orderIndex].statusHistory || []),
       ],
@@ -630,38 +654,47 @@ export function recordManualCashPayment(params: RecordCashPaymentParams): Paymen
 
   // 2. Sync Linked Invoice
   const invoices = getMockInvoices();
-  const invoiceIndex = invoices.findIndex((inv) => inv.orderId === params.orderId);
+  const invoiceIndex = invoices.findIndex(
+    (inv) => inv.orderId === currentPayment.orderId || inv.orderCode === currentPayment.orderCode
+  );
   if (invoiceIndex !== -1) {
+    const inv = invoices[invoiceIndex];
+    const nextReceived = isPartial
+      ? Math.min(inv.totalPayable, (inv.amountReceived || 0) + params.amountCollected)
+      : inv.totalPayable;
+    const nextDue = Math.max(0, inv.totalPayable - nextReceived);
     invoices[invoiceIndex] = {
-      ...invoices[invoiceIndex],
-      paymentStatus: "PAID",
-      amountReceived: params.amountCollected,
-      balanceDue: 0,
-      paymentSettlementNote: `Physical cash collection verified by ${params.adminName}. Receipt: ${updatedPayment.receiptNumber}`,
+      ...inv,
+      paymentStatus: nextDue <= 0 ? "PAID" : "PENDING",
+      amountReceived: nextReceived,
+      balanceDue: nextDue,
+      paymentSettlementNote: `Payment of ₹${params.amountCollected.toFixed(2)} recorded by ${params.adminName}. Receipt: ${receiptNo}`,
     };
     saveMockInvoices(invoices);
   }
 
-  // 3. Reconcile Retailer (Outstanding balance & Rule 4.4 Block release)
+  // 3. Reconcile Retailer dynamically from remaining unpaid payments (Rule 4.4)
   const retailers = getMockRetailers();
   const retIndex = retailers.findIndex((r) => r.id === currentPayment.retailerId);
   if (retIndex !== -1) {
     const retailer = retailers[retIndex];
-    const newOutstanding = Math.max(0, retailer.outstandingBalance - params.amountCollected);
-
-    // Check if retailer has any other pending payments
-    const otherPending = payments.filter(
+    const remainingUnpaid = payments.filter(
       (p) =>
         p.retailerId === currentPayment.retailerId &&
-        p.orderId !== params.orderId &&
-        p.paymentStatus === "PENDING"
+        (p.paymentStatus === "PENDING" || p.paymentStatus === "PARTIALLY_PAID")
     );
+    const recalculatedOutstanding = remainingUnpaid.reduce((sum, p) => {
+      if (p.id === updatedPayment.id && isPartial) {
+        return sum + Math.max(0, currentPayment.amount - params.amountCollected);
+      }
+      return sum + p.amount;
+    }, 0);
 
-    const updatedRetailer = {
+    retailers[retIndex] = {
       ...retailer,
-      outstandingBalance: newOutstanding,
+      outstandingBalance: recalculatedOutstanding,
       totalPaymentsReceived: retailer.totalPaymentsReceived + params.amountCollected,
-      hasPendingPaymentBlock: otherPending.length > 0,
+      hasPendingPaymentBlock: remainingUnpaid.length > 0,
       lastPaymentDate: "Today",
       lastPaymentAmount: params.amountCollected,
       lastPaymentMethod: params.paymentMethod,
@@ -670,9 +703,9 @@ export function recordManualCashPayment(params: RecordCashPaymentParams): Paymen
           id: `tl-pay-${Date.now()}`,
           timestamp: "Just now",
           title: `Payment Received: ₹${params.amountCollected.toFixed(2)} (${params.paymentMethod})`,
-          description: `Voucher: ${updatedPayment.receiptNumber}. Verified by ${params.adminName}. ${
-            otherPending.length === 0 ? "Rule 4.4 ordering restriction released." : ""
-          }`,
+          description: `Receipt: ${receiptNo}. Recorded by ${params.adminName}. ${
+            remainingUnpaid.length === 0 ? "Retailer can place new orders again." : ""
+          }`.trim(),
           actor: params.adminName,
           actorRole: "Operations Lead",
           category: "PAYMENT" as const,
@@ -680,11 +713,89 @@ export function recordManualCashPayment(params: RecordCashPaymentParams): Paymen
         ...retailer.timeline,
       ],
     };
-
-    retailers[retIndex] = updatedRetailer;
     saveMockRetailers(retailers);
   }
 
+  logAdminAuditAction({
+    actorKey: "accounts",
+    actorName: params.adminName,
+    action: "PAYMENT_RECORDED",
+    actionLabel: isPartial ? "Recorded Partial Cash Payment" : "Marked Cash Payment as Paid",
+    affectedRecord: {
+      type: "PAYMENT",
+      id: updatedPayment.orderCode,
+      name: updatedPayment.retailerBusinessName,
+    },
+    previousValue: currentPayment.paymentStatus,
+    newValue: `${nextStatus} · ₹${params.amountCollected.toFixed(2)} (${receiptNo})`,
+    reason: params.notes,
+  });
+
+  addMockNotification({
+    type: "PAYMENT_RECEIVED",
+    title: `Payment Recorded · ${updatedPayment.orderCode}`,
+    message: `₹${params.amountCollected.toFixed(2)} (${params.paymentMethod}) received from ${updatedPayment.retailerBusinessName}.`,
+    priority: "NORMAL",
+    category: "PAYMENTS",
+    referenceId: updatedPayment.orderCode,
+  });
+
+  dispatchMockStoreUpdate("billing");
   return updatedPayment;
+}
+
+/**
+ * Releases a pending COD balance when its parent order is cancelled before delivery (Rule 4.4).
+ */
+export function voidPendingPaymentForCancelledOrder(
+  orderId: string,
+  adminName: string,
+  reason?: string
+): void {
+  const payments = getMockPayments();
+  const payIdx = payments.findIndex(
+    (p) => (p.orderId === orderId || p.orderCode === orderId) && p.paymentStatus === "PENDING"
+  );
+  if (payIdx !== -1) {
+    const targetPay = payments[payIdx];
+    payments[payIdx] = {
+      ...targetPay,
+      paymentStatus: "FAILED",
+      hasPendingPaymentBlock: false,
+      recordedByAdminName: adminName,
+      recordedAt: "Just now",
+      notes: reason || "Order cancelled before delivery; pending balance closed.",
+    };
+    saveMockPayments(payments);
+
+    const retailers = getMockRetailers();
+    const retIdx = retailers.findIndex((r) => r.id === targetPay.retailerId);
+    if (retIdx !== -1) {
+      const remainingUnpaid = payments.filter(
+        (p) =>
+          p.retailerId === targetPay.retailerId &&
+          (p.paymentStatus === "PENDING" || p.paymentStatus === "PARTIALLY_PAID")
+      );
+      const recalculatedBalance = remainingUnpaid.reduce((sum, p) => sum + p.amount, 0);
+      retailers[retIdx] = {
+        ...retailers[retIdx],
+        outstandingBalance: recalculatedBalance,
+        hasPendingPaymentBlock: remainingUnpaid.length > 0,
+      };
+      saveMockRetailers(retailers);
+    }
+  }
+
+  const invoices = getMockInvoices();
+  const invIdx = invoices.findIndex((inv) => inv.orderId === orderId || inv.orderCode === orderId);
+  if (invIdx !== -1 && invoices[invIdx].paymentStatus !== "PAID") {
+    invoices[invIdx] = {
+      ...invoices[invIdx],
+      paymentStatus: "VOIDED",
+      balanceDue: 0,
+      paymentSettlementNote: reason || `Cancelled by ${adminName}; bill voided.`,
+    };
+    saveMockInvoices(invoices);
+  }
 }
 

@@ -49,8 +49,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final ownerName = profile?.ownerName ?? 'Ramesh Patil';
     final businessName = profile?.businessName ?? 'Om Sai Dairy & Sweets';
     final phone = profile?.phone ?? '+91 98220 12345';
-    const email = 'ramesh.patil.dairy@gmail.com';
-    const customerId = 'YM-CUST-84920';
+    final email = profile?.email ?? 'ramesh.patil@omsaidairy.in';
+    final customerId = profile?.accountCode ?? 'YM-ACC-0841';
 
     // Financial summaries
     final settledAmount = payments
@@ -98,7 +98,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
             ),
             Text(
-              'VEDIC DAIRY WHOLESALE',
+              'FRESH DAIRY WHOLESALE',
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 fontSize: 8.5,

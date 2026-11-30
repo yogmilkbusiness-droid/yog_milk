@@ -1,14 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  MOCK_HOURLY_CURVE,
-  MOCK_STATUS_DISTRIBUTION,
+  getLiveHourlyIntakeCurve,
+  getLiveStatusDistribution,
+  HourlyIntakeData,
+  StatusDistributionSegment,
 } from "@/lib/mock/admin-chart-data";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 export function DashboardCharts() {
   const [hoveredHour, setHoveredHour] = useState<string | null>(null);
+  const [hourlyCurve, setHourlyCurve] = useState<HourlyIntakeData[]>([]);
+  const [statusDist, setStatusDist] = useState<StatusDistributionSegment[]>([]);
+
+  useEffect(() => {
+    const sync = () => {
+      setHourlyCurve(getLiveHourlyIntakeCurve());
+      setStatusDist(getLiveStatusDistribution());
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
+  }, []);
+
+  const maxHourly = hourlyCurve.reduce(
+    (m, i) => Math.max(m, i.dawnDispatch, i.afternoonIntake),
+    1
+  );
+  const totalOrders = statusDist.reduce((s, d) => s + d.count, 0);
+  const deliveredSeg = statusDist.find((s) => s.badgeVariant === "delivered");
+  const deliveredPct = deliveredSeg?.percentage ?? 0;
 
   return (
     <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs">
@@ -16,18 +38,18 @@ export function DashboardCharts() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-dairy-subtle">
         <div>
           <h2 className="font-serif text-lg font-bold text-primary">
-            Dawn Dispatch &amp; Hourly Intake Curve
+            Hourly Order Volume
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Hourly order volume showing peak 04:00 – 08:00 AM Vedic cold dispatch
+            Morning deliveries (4:00 – 8:00 AM) and afternoon shop orders
           </p>
         </div>
         <div className="flex items-center gap-4 text-xs">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="w-3 h-3 rounded-sm bg-primary" /> Dawn Dispatch
+            <span className="w-3 h-3 rounded-sm bg-primary" /> Morning Delivery
           </span>
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="w-3 h-3 rounded-sm bg-secondary" /> Afternoon Intake
+            <span className="w-3 h-3 rounded-sm bg-secondary" /> New Orders
           </span>
         </div>
       </div>
@@ -35,11 +57,10 @@ export function DashboardCharts() {
       {/* Stylized Bar Curve with Tabular Hours */}
       <div className="mt-6">
         <div className="h-48 sm:h-56 flex items-end gap-2 sm:gap-4 px-2 pb-2 border-b border-dairy-subtle">
-          {MOCK_HOURLY_CURVE.map((item) => {
+          {hourlyCurve.map((item) => {
             const isDawn = item.dawnDispatch > 0;
             const value = isDawn ? item.dawnDispatch : item.afternoonIntake;
-            // Max is 134 at 06:00
-            const heightPercent = Math.max(12, Math.round((value / 134) * 100));
+            const heightPercent = Math.max(12, Math.round((value / maxHourly) * 100));
             const isHovered = hoveredHour === item.time;
 
             return (
@@ -76,7 +97,7 @@ export function DashboardCharts() {
                       isHovered ? "opacity-100" : "opacity-0"
                     )}
                   >
-                    {value} orders {isDawn ? "(Dawn)" : "(Intake)"}
+                    {value} orders {isDawn ? "(Morning)" : "(Intake)"}
                   </div>
                 </div>
 
@@ -100,16 +121,16 @@ export function DashboardCharts() {
         <div className="mt-5 pt-4 border-t border-dairy-subtle">
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Batch Status Distribution (142 Total Orders)
+              Order Status Breakdown ({totalOrders} Active Orders)
             </span>
             <span className="text-xs font-mono text-primary font-bold">
-              Fulfillment: 73% Complete
+              Delivered: {deliveredPct}% Complete
             </span>
           </div>
 
           {/* Stacked Progress Strip */}
           <div className="h-3.5 w-full rounded-full bg-dairy-surface-low flex overflow-hidden border border-dairy-subtle">
-            {MOCK_STATUS_DISTRIBUTION.map((segment) => (
+            {statusDist.map((segment) => (
               <div
                 key={segment.name}
                 className="h-full transition-all"
@@ -124,7 +145,7 @@ export function DashboardCharts() {
 
           {/* Legends */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-xs">
-            {MOCK_STATUS_DISTRIBUTION.map((segment) => (
+            {statusDist.map((segment) => (
               <div key={segment.name} className="flex items-center gap-1.5">
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"

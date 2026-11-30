@@ -342,7 +342,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        pendingTotal > 0 ? 'Van collection pending' : 'Zero outstanding debt',
+                        pendingTotal > 0 ? 'Cash payment pending' : 'All paid up',
                         style: AppTypography.labelSmall.copyWith(
                           color: pendingTotal > 0 ? AppColors.secondary : AppColors.textSecondary,
                           fontSize: 10,
@@ -391,7 +391,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: const Text(
-                  'Rule 4.4 Gate',
+                  'Payment Due',
                   style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -399,7 +399,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '₹${pendingAmount.toStringAsFixed(2)} is awaiting depot reconciliation. Under Rule 4.4, new bulk orders cannot be placed until this balance is marked paid by the dispatch desk.',
+            '₹${pendingAmount.toStringAsFixed(2)} is waiting for payment confirmation. Please complete or settle this payment before placing a new order.',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
               height: 1.4,

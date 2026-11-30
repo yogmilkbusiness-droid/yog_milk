@@ -29,7 +29,9 @@ import {
 import {
   getMockRetailers,
   mutateRetailerStatus,
+  createMockRetailer,
 } from "@/lib/mock/admin-retailers";
+import { downloadCsvFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { RetailerApprovalModal } from "@/components/features/retailers/RetailerApprovalModal";
 import {
   RetailerConfirmActionModal,
@@ -38,9 +40,15 @@ import {
 import { useAdminAuth } from "@/components/auth/AuthContext";
 import { formatCurrency, cn } from "@/lib/utils";
 
-type QuickFilter = "ALL" | "WAITING_APPROVAL" | "APPROVED" | "SUSPENDED" | "BLOCKED";
+type QuickFilter =
+  | "ALL"
+  | "WAITING_APPROVAL"
+  | "APPROVED"
+  | "SUSPENDED"
+  | "BLOCKED"
+  | "REJECTED";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 8;
 
 export default function RetailersListingPage() {
   const { user } = useAdminAuth();
@@ -57,10 +65,31 @@ export default function RetailersListingPage() {
     retailer: Retailer;
     type: SensitiveActionType;
   } | null>(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [newShopForm, setNewShopForm] = useState({
+    businessName: "",
+    ownerName: "",
+    phone: "+91 ",
+    email: "",
+    city: "Pune",
+    area: "",
+    deliveryAddress: "",
+    fssaiNumber: "",
+    dailyMilkDemandLiters: "50",
+    status: "APPROVED" as RetailerApprovalStatus,
+  });
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Load from mock store
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
+
+  // Load from mock store and subscribe to updates
   useEffect(() => {
-    setRetailers(getMockRetailers());
+    const sync = () => setRetailers(getMockRetailers());
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const counts = useMemo(() => {
@@ -137,7 +166,8 @@ export default function RetailersListingPage() {
     const { retailer, type } = actionTarget;
 
     let targetStatus: RetailerApprovalStatus = "APPROVED";
-    if (type === "SUSPEND") targetStatus = "SUSPENDED";
+    if (type === "SUSPEND" || type === "DEACTIVATE") targetStatus = "SUSPENDED";
+    else if (type === "REJECT") targetStatus = "REJECTED";
     else if (type === "ACTIVATE") targetStatus = "APPROVED";
     else if (type === "OVERRIDE_BLOCK") targetStatus = "APPROVED";
 
@@ -150,7 +180,80 @@ export default function RetailersListingPage() {
     );
     if (updated) {
       setRetailers(getMockRetailers());
+      showToast(`${retailer.businessName} status updated to ${targetStatus}.`);
     }
+  };
+
+  const handleExportCsv = () => {
+    downloadCsvFile(
+      `yog-milk-retail-shops-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "ID",
+        "Account Code",
+        "Shop Name",
+        "Owner Name",
+        "Phone",
+        "Area",
+        "City",
+        "Status",
+        "Total Orders",
+        "Billed (INR)",
+        "Paid (INR)",
+        "Due Balance (INR)",
+        "FSSAI Number",
+      ],
+      filteredRetailers.map((r) => [
+        r.id,
+        r.accountCode,
+        r.businessName,
+        r.ownerName,
+        r.phone,
+        r.area,
+        r.city,
+        r.status,
+        r.totalOrdersCount,
+        r.totalBilledValue.toFixed(2),
+        r.totalPaymentsReceived.toFixed(2),
+        r.outstandingBalance.toFixed(2),
+        r.fssaiNumber,
+      ])
+    );
+    showToast(`Downloaded CSV with ${filteredRetailers.length} shop accounts.`);
+  };
+
+  const handleCreateRetailer = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newShopForm.businessName.trim() || !newShopForm.ownerName.trim() || !newShopForm.phone.trim()) {
+      return;
+    }
+    const created = createMockRetailer({
+      businessName: newShopForm.businessName,
+      ownerName: newShopForm.ownerName,
+      phone: newShopForm.phone,
+      email: newShopForm.email,
+      city: newShopForm.city || "Pune",
+      area: newShopForm.area || "Pune Hub",
+      deliveryAddress: newShopForm.deliveryAddress || newShopForm.area || "Pune",
+      fssaiNumber: newShopForm.fssaiNumber,
+      dailyMilkDemandLiters: Number(newShopForm.dailyMilkDemandLiters) || 40,
+      status: newShopForm.status,
+      adminName: user.name,
+    });
+    setRetailers(getMockRetailers());
+    setIsAddModalOpen(false);
+    setNewShopForm({
+      businessName: "",
+      ownerName: "",
+      phone: "+91 ",
+      email: "",
+      city: "Pune",
+      area: "",
+      deliveryAddress: "",
+      fssaiNumber: "",
+      dailyMilkDemandLiters: "50",
+      status: "APPROVED",
+    });
+    showToast(`Added ${created.businessName} (${created.accountCode}).`);
   };
 
   const handleClearFilters = () => {
@@ -162,24 +265,39 @@ export default function RetailersListingPage() {
 
   return (
     <div className="space-y-6">
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-primary text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-primary-container animate-in fade-in slide-in-from-bottom-4">
+          {toastMsg}
+        </div>
+      )}
+
       {/* Page Heading */}
       <PageHeading
-        title="Customer Accounts &amp; Verification"
-        description="Verify retail accounts, manage credit blocks, and monitor dawn delivery access across Western India routes."
+        title="Retail Shops &amp; Approvals"
+        description="Approve new shop accounts, check unpaid cash bills, and manage morning delivery status."
         badge={
           <span className="text-[11px] font-bold uppercase tracking-wider text-secondary bg-secondary/10 px-2.5 py-1 rounded-full border border-secondary/20">
-            Vedic Distribution Governance
+            Shop Accounts
           </span>
         }
-        breadcrumbs={[{ label: "Admin", href: "/" }, { label: "Retailers 360°" }]}
+        breadcrumbs={[{ label: "Admin", href: "/" }, { label: "Retail Shops" }]}
         actions={
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={handleExportCsv}
               className="h-9 px-3.5 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-primary text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all"
             >
               <FileDown className="h-4 w-4 text-muted-foreground" />
               <span>Export CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="h-9 px-3.5 rounded-xl bg-secondary hover:bg-secondary/90 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all"
+            >
+              <PlusCircle className="h-4 w-4" />
+              <span>Add Shop</span>
             </button>
             {counts.pending > 0 && (
               <button
@@ -192,7 +310,7 @@ export default function RetailersListingPage() {
                 className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all"
               >
                 <UserCheck className="h-4 w-4 text-secondary-container" />
-                <span>Verify Pending ({counts.pending})</span>
+                <span>Approve Waiting ({counts.pending})</span>
               </button>
             )}
           </div>
@@ -441,6 +559,7 @@ export default function RetailersListingPage() {
                   const isBlocked = ret.status === "BLOCKED";
                   const isPending = ret.status === "WAITING_APPROVAL";
                   const isSuspended = ret.status === "SUSPENDED";
+                  const isRejected = ret.status === "REJECTED";
                   const isApproved = ret.status === "APPROVED";
 
                   return (
@@ -515,7 +634,12 @@ export default function RetailersListingPage() {
                         ) : isSuspended ? (
                           <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-dairy-surface-low border border-dairy-subtle text-muted-foreground text-[10px] font-bold">
                             <PauseCircle className="h-3 w-3" />
-                            <span>On Hold (Suspended)</span>
+                            <span>On Hold</span>
+                          </div>
+                        ) : isRejected ? (
+                          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">
+                            <X className="h-3 w-3" />
+                            <span>Rejected</span>
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
@@ -565,13 +689,24 @@ export default function RetailersListingPage() {
 
                           {/* Quick Context Action */}
                           {isPending && (
-                            <button
-                              type="button"
-                              onClick={() => setApprovalTarget(ret)}
-                              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-2xs"
-                            >
-                              Approve
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setApprovalTarget(ret)}
+                                className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-2xs"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setActionTarget({ retailer: ret, type: "REJECT" })
+                                }
+                                className="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-semibold"
+                              >
+                                Reject
+                              </button>
+                            </>
                           )}
 
                           {isApproved && (
@@ -582,11 +717,11 @@ export default function RetailersListingPage() {
                               }
                               className="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-semibold"
                             >
-                              Suspend
+                              Put on Hold
                             </button>
                           )}
 
-                          {isSuspended && (
+                          {(isSuspended || isRejected) && (
                             <button
                               type="button"
                               onClick={() =>
@@ -594,7 +729,7 @@ export default function RetailersListingPage() {
                               }
                               className="px-2 py-1 rounded-lg text-emerald-700 hover:bg-emerald-50 text-[11px] font-semibold"
                             >
-                              Reactivate
+                              Activate
                             </button>
                           )}
                         </div>
@@ -668,6 +803,183 @@ export default function RetailersListingPage() {
           onClose={() => setActionTarget(null)}
           onConfirm={handleConfirmAction}
         />
+      )}
+
+      {/* Add Shop Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary/40 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-white rounded-2xl border border-dairy-subtle shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 bg-dairy-surface-low border-b border-dairy-subtle flex items-center justify-between">
+              <div>
+                <h3 className="font-serif text-base font-bold text-primary">
+                  Add New Retail Shop
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Register a dairy shop directly from the Admin Panel.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddModalOpen(false)}
+                className="p-1 rounded-lg text-muted-foreground hover:text-dairy-dark"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateRetailer} className="p-6 space-y-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    Shop Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    required
+                    value={newShopForm.businessName}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, businessName: e.target.value })
+                    }
+                    placeholder="e.g. Ganesh Milk & Dairy"
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    Owner Name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    required
+                    value={newShopForm.ownerName}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, ownerName: e.target.value })
+                    }
+                    placeholder="e.g. Suresh Pawar"
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    Mobile Number <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    required
+                    value={newShopForm.phone}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, phone: e.target.value })
+                    }
+                    placeholder="+91 98220 00000"
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    City
+                  </label>
+                  <input
+                    value={newShopForm.city}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, city: e.target.value })
+                    }
+                    placeholder="Pune"
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    Area / Locality <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    required
+                    value={newShopForm.area}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, area: e.target.value })
+                    }
+                    placeholder="e.g. Warje, Pune"
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    Daily Milk Need (Liters)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={newShopForm.dailyMilkDemandLiters}
+                    onChange={(e) =>
+                      setNewShopForm({
+                        ...newShopForm,
+                        dailyMilkDemandLiters: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-dairy-dark mb-1">
+                  Full Delivery Address <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  required
+                  value={newShopForm.deliveryAddress}
+                  onChange={(e) =>
+                    setNewShopForm({ ...newShopForm, deliveryAddress: e.target.value })
+                  }
+                  placeholder="Shop No, Street, Landmark, Pincode"
+                  className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    FSSAI License No. (Optional)
+                  </label>
+                  <input
+                    value={newShopForm.fssaiNumber}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, fssaiNumber: e.target.value })
+                    }
+                    placeholder="14-digit FSSAI number"
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-dairy-dark mb-1">
+                    Account Status
+                  </label>
+                  <select
+                    value={newShopForm.status}
+                    onChange={(e) =>
+                      setNewShopForm({
+                        ...newShopForm,
+                        status: e.target.value as RetailerApprovalStatus,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-dairy-subtle bg-dairy-surface-low focus:bg-white focus:border-primary outline-none"
+                  >
+                    <option value="APPROVED">Approved (Can Order Now)</option>
+                    <option value="WAITING_APPROVAL">Waiting Approval</option>
+                  </select>
+                </div>
+              </div>
+              <div className="pt-3 border-t border-dairy-subtle flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-dairy-subtle font-semibold hover:bg-dairy-surface-low"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white font-bold shadow-sm"
+                >
+                  Save Shop Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

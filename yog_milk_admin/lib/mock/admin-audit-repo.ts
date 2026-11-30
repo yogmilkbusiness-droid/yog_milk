@@ -1,4 +1,11 @@
-import { AuditLogEntry, AuditActor } from "@/lib/contracts/audit";
+import { AuditLogEntry, AuditActor, AuditActionType, AuditAffectedRecord } from "@/lib/contracts/audit";
+import {
+  dispatchMockStoreUpdate,
+  readStorageJson,
+  writeStorageJson,
+} from "./store-sync";
+
+const AUDIT_STORAGE_KEY = "yog_milk_admin_audit_v2";
 
 const SYSTEM_ACTORS: Record<string, AuditActor> = {
   root: {
@@ -122,14 +129,25 @@ let auditLogsStore: AuditLogEntry[] = [
 ];
 
 export function getMockAuditLogs(): AuditLogEntry[] {
+  const stored = readStorageJson<AuditLogEntry[]>(AUDIT_STORAGE_KEY);
+  if (stored && Array.isArray(stored) && stored.length > 0) {
+    auditLogsStore = stored;
+  }
   return [...auditLogsStore];
 }
 
 export function appendMockAuditLog(
   entry: Omit<AuditLogEntry, "id" | "tamperSealHash">
 ): AuditLogEntry {
-  const newId = `AUD-${(892105 + auditLogsStore.length).toString()}`;
-  const mockHash = `sha256:${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}`;
+  const current = getMockAuditLogs();
+  const maxNum = current.reduce((max, item) => {
+    const match = item.id.match(/AUD-(\d+)/);
+    const num = match ? parseInt(match[1], 10) : 892104;
+    return num > max ? num : max;
+  }, 892104);
+  const newId = `AUD-${maxNum + 1}`;
+  const tsSeed = Date.now().toString(16);
+  const mockHash = `sha256:${tsSeed}${maxNum.toString(16)}a8f41c09d23b7e`;
 
   const created: AuditLogEntry = {
     ...entry,
@@ -137,7 +155,37 @@ export function appendMockAuditLog(
     tamperSealHash: mockHash,
   };
 
-  auditLogsStore = [created, ...auditLogsStore];
+  auditLogsStore = [created, ...current];
+  writeStorageJson(AUDIT_STORAGE_KEY, auditLogsStore);
+  dispatchMockStoreUpdate("audit");
   return created;
+}
+
+export function logAdminAuditAction(params: {
+  actorKey?: "root" | "accounts" | "dispatch" | "warehouse";
+  actorName?: string;
+  action: AuditActionType;
+  actionLabel: string;
+  affectedRecord: AuditAffectedRecord;
+  previousValue: string | null;
+  newValue: string;
+  reason?: string;
+}): AuditLogEntry {
+  const baseActor = SYSTEM_ACTORS[params.actorKey || "root"] || SYSTEM_ACTORS.root;
+  const actor: AuditActor = params.actorName
+    ? { ...baseActor, name: params.actorName }
+    : baseActor;
+
+  return appendMockAuditLog({
+    actor,
+    action: params.action,
+    actionLabel: params.actionLabel,
+    affectedRecord: params.affectedRecord,
+    previousValue: params.previousValue,
+    newValue: params.newValue,
+    timestamp: new Date().toISOString(),
+    reason: params.reason,
+    ipAddress: "192.168.1.101",
+  });
 }
 

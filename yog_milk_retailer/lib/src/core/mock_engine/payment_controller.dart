@@ -1,8 +1,10 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'auth_controller.dart';
 import 'contracts/order_repository.dart';
 import 'contracts/payment_repository.dart';
+import 'invoice_controller.dart';
 import 'order_controller.dart';
 import 'seed/mock_payments.dart';
 
@@ -49,26 +51,55 @@ class PaymentNotifier extends StateNotifier<List<PaymentTransactionEntity>> {
     return entry;
   }
 
-  /// Simulates admin manual cash recording for an active COD debt,
-  /// immediately settling the invoice and releasing Rule 4.4 ordering block.
+  /// Simulates admin manual cash recording for an active COD bill,
+  /// immediately marking the invoice paid and unblocking new orders.
   void settleCodPayment(String paymentId, {String? receiptVoucher}) {
     final index = state.indexWhere((p) => p.id == paymentId || p.orderCode == paymentId);
     if (index < 0) return;
 
     final target = state[index];
+    final refCode = receiptVoucher ?? 'COD-SETTLED-${DateTime.now().millisecondsSinceEpoch % 10000}';
     final updated = target.copyWith(
       status: PaymentLifecycleStatus.paid,
       amountReceived: target.amount,
-      referenceNumber: receiptVoucher ?? 'COD-SETTLED-${DateTime.now().millisecondsSinceEpoch % 10000}',
-      settlementNote: 'Admin manual collection verified at depot desk · Rule 4.4 restriction released.',
+      referenceNumber: refCode,
+      settlementNote: 'Cash collection marked paid by admin · New orders unlocked.',
     );
 
     final updatedList = List<PaymentTransactionEntity>.from(state);
     updatedList[index] = updated;
     state = updatedList;
 
-    // Cross-sync with order controller to update order payment status
+    // Cross-sync with order controller, invoice controller, and pending block flag
     ref.read(ordersProvider.notifier).updatePaymentStatus(target.orderId, PaymentLifecycleStatus.paid);
+    ref.read(invoicesProvider.notifier).updateInvoicePaymentStatus(
+          target.invoiceNumber,
+          PaymentLifecycleStatus.paid,
+          reference: refCode,
+        );
+    final stillHasPending = state.any((p) => p.status == PaymentLifecycleStatus.pending);
+    ref.read(authControllerProvider.notifier).setPendingPaymentBlock(stillHasPending);
+  }
+
+  /// Voids pending payment records when their linked order is cancelled.
+  void markCancelledForOrder(String orderId) {
+    bool changed = false;
+    final updatedList = [
+      for (final p in state)
+        if (p.orderId == orderId && p.status == PaymentLifecycleStatus.pending)
+          (() {
+            changed = true;
+            return p.copyWith(
+              status: PaymentLifecycleStatus.failed,
+              settlementNote: 'Order cancelled — pending payment cleared.',
+            );
+          })()
+        else
+          p,
+    ];
+    if (changed) {
+      state = updatedList;
+    }
   }
 
   /// Calculates total volume of settled payments.

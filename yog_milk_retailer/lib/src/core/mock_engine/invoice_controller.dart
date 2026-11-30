@@ -9,14 +9,20 @@ import 'seed/mock_invoices.dart';
 class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
   InvoiceNotifier() : super(List<CommercialInvoiceEntity>.from(mockInitialInvoicesList));
 
-  /// Creates and adds an invoice from an Order entity.
+  /// Creates and adds an invoice from an Order entity (idempotent per orderCode).
   CommercialInvoiceEntity createInvoiceFromOrder({
     required OrderEntity order,
     required String retailerBusinessName,
     required String retailerOwnerName,
     required String retailerPhone,
   }) {
-    final invoiceNum = order.invoiceNumber ?? 'INV-2026-${1050 + state.length}';
+    final existing = state.cast<CommercialInvoiceEntity?>().firstWhere(
+          (inv) => inv?.orderCode == order.orderCode,
+          orElse: () => null,
+        );
+    if (existing != null) return existing;
+
+    final invoiceNum = order.invoiceNumber ?? 'INV-2026-${1050 + state.length + 1}';
     final lineItems = order.items
         .map(
           (item) => InvoiceLineItemEntity(
@@ -57,9 +63,14 @@ class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
     return invoice;
   }
 
-  /// Updates payment status on invoice (e.g. after COD recording).
+  /// Updates payment status on invoice (e.g. after COD recording or cancellation).
   void updateInvoicePaymentStatus(String invoiceNumber, PaymentLifecycleStatus status, {String? reference}) {
-    final index = state.indexWhere((inv) => inv.invoiceNumber == invoiceNumber || inv.id == invoiceNumber);
+    final index = state.indexWhere(
+      (inv) =>
+          inv.invoiceNumber == invoiceNumber ||
+          inv.id == invoiceNumber ||
+          inv.orderCode == invoiceNumber,
+    );
     if (index < 0) return;
 
     final target = state[index];

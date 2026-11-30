@@ -41,25 +41,25 @@ final mockActiveOrder = OrderEntity(
     OrderStatusHistoryEntry(
       timestamp: DateTime.now().subtract(const Duration(hours: 3)),
       title: 'Order Placed',
-      description: 'Dawn reservation confirmed for Batch #N43.',
+      description: 'Morning order received for Batch #N43.',
       isCompleted: true,
     ),
     OrderStatusHistoryEntry(
       timestamp: DateTime.now().subtract(const Duration(hours: 2, minutes: 45)),
-      title: 'Inventory Allocated',
-      description: 'Reserved 2 crates milk and 2kg paneer in Pune cold storage.',
+      title: 'Stock Reserved',
+      description: 'Reserved 2 crates milk and 2kg paneer in Pune cold room.',
       isCompleted: true,
     ),
     OrderStatusHistoryEntry(
       timestamp: DateTime.now().subtract(const Duration(hours: 1)),
-      title: 'Batch Churning & Bottling',
-      description: 'Fresh processing completed at Satara dairy plant.',
+      title: 'Fresh Milk Packed',
+      description: 'Fresh packing completed at Satara dairy plant.',
       isCompleted: true,
     ),
     OrderStatusHistoryEntry(
       timestamp: DateTime.now().add(const Duration(hours: 8)),
-      title: 'Out for Dawn Delivery',
-      description: 'Scheduled for 5:30 AM dawn dispatch.',
+      title: 'Out for Morning Delivery',
+      description: 'Scheduled for 5:30 AM morning delivery.',
       isCompleted: false,
     ),
     OrderStatusHistoryEntry(

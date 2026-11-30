@@ -13,7 +13,9 @@ import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
+import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
 
 /// Shopping Cart / Morning Basket Screen matching Stitch references:
@@ -32,11 +34,20 @@ class CartScreen extends ConsumerWidget {
     final cartNotifier = ref.read(cartProvider.notifier);
     final scheduleState = ref.watch(scheduleProvider);
     final authState = ref.watch(authControllerProvider);
+    final orders = ref.watch(ordersProvider);
+    final ordersNotifier = ref.read(ordersProvider.notifier);
 
     final retailer = authState.profile;
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
     final address = retailer?.deliveryAddress ?? 'Shop No. 4, Anand Nagar, Kothrud, Pune';
-    final hasPendingBlock = retailer?.hasPendingPaymentBlock ?? false;
+    final blockingOrder = orders.cast<OrderEntity?>().firstWhere(
+          (o) =>
+              o?.paymentStatus == PaymentLifecycleStatus.pending &&
+              o?.orderStatus != OrderLifecycleStatus.cancelled,
+          orElse: () => null,
+        );
+    final hasPendingBlock =
+        (retailer?.hasPendingPaymentBlock ?? false) || ordersNotifier.hasPendingPaymentDebt;
 
     final isOrderingAllowed = scheduleState.isWindowOpen && !hasPendingBlock;
 
@@ -88,7 +99,7 @@ class CartScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Dawn 5:30 AM',
+                  'Morning 5:30 AM',
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w700,
@@ -157,18 +168,14 @@ class CartScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
 
-                // 2. Pending Payment Debt Restriction Notice (Rule 4.4)
+                // 2. Pending Payment Restriction Notice (Rule 4.4)
                 if (hasPendingBlock) ...[
                   PendingPaymentAlertCard(
-                    orderCode: mockActiveOrder.orderCode,
-                    pendingAmount: mockActiveOrder.totalPayable,
+                    orderCode: blockingOrder?.orderCode ?? mockActiveOrder.orderCode,
+                    pendingAmount: blockingOrder?.totalPayable ?? mockActiveOrder.totalPayable,
                     paymentMethod: 'Cash on Delivery (COD)',
                     onViewOrder: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening pending COD order details...'),
-                        ),
-                      );
+                      context.push('/orders/${blockingOrder?.id ?? mockActiveOrder.id}');
                     },
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -855,7 +862,7 @@ class CartScreen extends ConsumerWidget {
                 label: !isWindowOpen
                     ? 'Ordering Closed'
                     : hasPendingBlock
-                        ? 'Pending Debt Block'
+                        ? 'Payment Due First'
                         : '${l10n.checkout} · ₹${cart.totalPayable.toStringAsFixed(2)}',
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 height: 50,

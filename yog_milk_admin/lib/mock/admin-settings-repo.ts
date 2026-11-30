@@ -1,4 +1,13 @@
 import { AdminUser, BusinessSettings } from "@/lib/contracts/settings";
+import {
+  dispatchMockStoreUpdate,
+  readStorageJson,
+  writeStorageJson,
+} from "./store-sync";
+import { logAdminAuditAction } from "./admin-audit-repo";
+
+const SETTINGS_STORAGE_KEY = "yog_milk_admin_business_settings_v2";
+const ADMIN_USERS_STORAGE_KEY = "yog_milk_admin_users_v2";
 
 let adminUsersStore: AdminUser[] = [
   {
@@ -104,6 +113,10 @@ let businessSettingsStore: BusinessSettings = {
 };
 
 export function getMockBusinessSettings(): BusinessSettings {
+  const stored = readStorageJson<BusinessSettings>(SETTINGS_STORAGE_KEY);
+  if (stored && stored.firmName) {
+    businessSettingsStore = stored;
+  }
   return { ...businessSettingsStore };
 }
 
@@ -111,28 +124,60 @@ export function updateMockBusinessSettings(
   updates: Partial<BusinessSettings>,
   adminName: string = "Vikram Mehta"
 ): BusinessSettings {
+  const prev = getMockBusinessSettings();
   businessSettingsStore = {
-    ...businessSettingsStore,
+    ...prev,
     ...updates,
     updatedAt: new Date().toISOString(),
     updatedBy: adminName,
   };
+  writeStorageJson(SETTINGS_STORAGE_KEY, businessSettingsStore);
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: "SETTINGS_UPDATED",
+    actionLabel: "Updated Shop & Bill Settings",
+    affectedRecord: { type: "SETTINGS", id: "SETTINGS-BIZ", name: businessSettingsStore.firmName },
+    previousValue: `${prev.firmName} · FSSAI ${prev.fssaiLicenseNumber}`,
+    newValue: `${businessSettingsStore.firmName} · FSSAI ${businessSettingsStore.fssaiLicenseNumber}`,
+  });
+  dispatchMockStoreUpdate("settings");
   return { ...businessSettingsStore };
 }
 
 export function getMockAdminUsers(): AdminUser[] {
+  const stored = readStorageJson<AdminUser[]>(ADMIN_USERS_STORAGE_KEY);
+  if (stored && Array.isArray(stored) && stored.length > 0) {
+    adminUsersStore = stored;
+  }
   return [...adminUsersStore];
 }
 
 export function addMockAdminUser(
   user: Omit<AdminUser, "id" | "lastActive">
 ): AdminUser {
+  const current = getMockAdminUsers();
+  const maxNum = current.reduce((max, u) => {
+    const match = u.id.match(/ADM-(\d+)/);
+    const num = match ? parseInt(match[1], 10) : 4;
+    return num > max ? num : max;
+  }, 4);
   const newUser: AdminUser = {
     ...user,
-    id: `ADM-${Date.now().toString().slice(-4)}`,
-    lastActive: "Never",
+    id: `ADM-${String(maxNum + 1).padStart(3, "0")}`,
+    lastActive: "Just added",
   };
-  adminUsersStore = [...adminUsersStore, newUser];
+  adminUsersStore = [...current, newUser];
+  writeStorageJson(ADMIN_USERS_STORAGE_KEY, adminUsersStore);
+  logAdminAuditAction({
+    actorKey: "root",
+    action: "SETTINGS_UPDATED",
+    actionLabel: "Added Staff Member",
+    affectedRecord: { type: "SETTINGS", id: newUser.id, name: newUser.name },
+    previousValue: null,
+    newValue: `${newUser.name} (${newUser.roleLabel})`,
+  });
+  dispatchMockStoreUpdate("settings");
   return newUser;
 }
 
@@ -140,9 +185,21 @@ export function updateMockAdminUser(
   id: string,
   updates: Partial<AdminUser>
 ): AdminUser {
-  adminUsersStore = adminUsersStore.map((u) =>
+  const current = getMockAdminUsers();
+  adminUsersStore = current.map((u) =>
     u.id === id ? { ...u, ...updates } : u
   );
-  return adminUsersStore.find((u) => u.id === id)!;
+  writeStorageJson(ADMIN_USERS_STORAGE_KEY, adminUsersStore);
+  const updated = adminUsersStore.find((u) => u.id === id)!;
+  logAdminAuditAction({
+    actorKey: "root",
+    action: "SETTINGS_UPDATED",
+    actionLabel: "Updated Staff Access",
+    affectedRecord: { type: "SETTINGS", id, name: updated.name },
+    previousValue: null,
+    newValue: `${updated.name} · Status: ${updated.status}`,
+  });
+  dispatchMockStoreUpdate("settings");
+  return updated;
 }
 

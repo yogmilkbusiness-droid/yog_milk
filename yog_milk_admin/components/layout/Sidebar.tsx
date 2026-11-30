@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,45 +20,48 @@ import {
   X,
 } from "lucide-react";
 import { useAdminAuth } from "@/components/auth/AuthContext";
+import { getMockOrders } from "@/lib/mock/admin-orders-repo";
+import { getMockPayments } from "@/lib/mock/admin-billing-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
   title: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
+  badgeKey?: "orders" | "payments" | "deliveries";
   badgeVariant?: "saffron" | "amber" | "emerald";
 }
 
 const navItems: NavItem[] = [
   {
-    title: "Operations Dashboard",
+    title: "Daily Dashboard",
     href: "/",
     icon: LayoutDashboard,
   },
   {
-    title: "Live Orders Queue",
+    title: "Orders",
     href: "/orders",
     icon: ShoppingCart,
-    badge: "18 new",
+    badgeKey: "orders",
     badgeVariant: "saffron",
   },
   {
     title: "Payments & Cash (COD)",
     href: "/payments",
     icon: IndianRupee,
-    badge: "4 COD",
+    badgeKey: "payments",
     badgeVariant: "amber",
   },
   {
     title: "Deliveries & Drivers",
     href: "/deliveries",
     icon: Truck,
-    badge: "8 due",
+    badgeKey: "deliveries",
     badgeVariant: "emerald",
   },
   {
-    title: "Retailers",
+    title: "Retail Shops",
     href: "/retailers",
     icon: Users,
   },
@@ -82,12 +86,12 @@ const navItems: NavItem[] = [
     icon: Bell,
   },
   {
-    title: "Ordering Schedule",
+    title: "Ordering Hours",
     href: "/schedule",
     icon: Clock,
   },
   {
-    title: "Append-Only Audit Log",
+    title: "Activity History",
     href: "/audit",
     icon: ShieldCheck,
   },
@@ -95,11 +99,6 @@ const navItems: NavItem[] = [
     title: "Settings & Staff",
     href: "/settings",
     icon: Settings,
-  },
-  {
-    title: "UI Components Kit",
-    href: "/components-showcase",
-    icon: ShieldCheck,
   },
 ];
 
@@ -110,6 +109,25 @@ interface SidebarProps {
 export function Sidebar({ onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
   const { user, logout } = useAdminAuth();
+  const [counts, setCounts] = useState({ orders: 0, payments: 0, deliveries: 0 });
+
+  useEffect(() => {
+    const syncCounts = () => {
+      const orders = getMockOrders();
+      const payments = getMockPayments();
+      const newOrders = orders.filter((o) => o.orderStatus === "PLACED" || o.orderStatus === "CONFIRMED").length;
+      const pendingCod = payments.filter((p) => p.paymentStatus === "PENDING" || p.paymentStatus === "PARTIALLY_PAID").length;
+      const dueDeliveries = orders.filter(
+        (o) =>
+          o.orderStatus !== "CANCELLED" &&
+          o.deliveryStatus !== "DELIVERED" &&
+          o.deliveryStatus !== "RETURNED"
+      ).length;
+      setCounts({ orders: newOrders, payments: pendingCod, deliveries: dueDeliveries });
+    };
+    syncCounts();
+    return subscribeMockStoreUpdate(syncCounts);
+  }, []);
 
   return (
     <aside className="w-64 bg-primary text-white flex flex-col flex-shrink-0 h-screen sticky top-0 border-r border-primary-container z-40 select-none">
@@ -137,7 +155,7 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
               </span>
             </div>
             <span className="text-[10px] text-primary-on-container font-medium">
-              Vedic Pure Dairy Admin
+              Fresh Dairy Admin
             </span>
           </div>
         </div>
@@ -154,11 +172,11 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
         )}
       </div>
 
-      {/* System Hub Cold-Chain Notice (Stitch Pattern) */}
+      {/* System Hub Cold-Chain Notice */}
       <div className="mx-3 my-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-[11px] text-primary-on-container">
         <span className="flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          Cold-Chain Nominal
+          Chiller Temp Normal
         </span>
         <span className="font-mono text-white/90 font-bold">4.2°C</span>
       </div>
@@ -170,6 +188,15 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
             item.href === "/"
               ? pathname === "/"
               : pathname.startsWith(item.href);
+
+          let badgeText: string | null = null;
+          if (item.badgeKey === "orders" && counts.orders > 0) {
+            badgeText = `${counts.orders} new`;
+          } else if (item.badgeKey === "payments" && counts.payments > 0) {
+            badgeText = `${counts.payments} due`;
+          } else if (item.badgeKey === "deliveries" && counts.deliveries > 0) {
+            badgeText = `${counts.deliveries} left`;
+          }
 
           let badgeBg = "bg-secondary text-white";
           if (item.badgeVariant === "amber") {
@@ -199,14 +226,14 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
                 />
                 <span>{item.title}</span>
               </div>
-              {item.badge ? (
+              {badgeText ? (
                 <span
                   className={cn(
                     "text-[10px] font-bold px-1.5 py-0.5 rounded-full font-mono",
                     badgeBg
                   )}
                 >
-                  {item.badge}
+                  {badgeText}
                 </span>
               ) : isActive ? (
                 <span className="w-1.5 h-1.5 rounded-full bg-secondary-container" />

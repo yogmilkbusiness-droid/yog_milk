@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yog_milk_retailer/src/core/localization/app_localizations.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/cart_controller.dart';
+import 'package:yog_milk_retailer/src/core/mock_engine/contracts/catalog_repository.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/seed/mock_orders.dart';
 import 'package:yog_milk_retailer/src/core/mock_engine/seed/mock_products.dart';
 import 'package:yog_milk_retailer/src/features/cart/cart_screen.dart';
@@ -94,6 +95,29 @@ void main() {
       expect(mockPastUsualOrder.subtotal, originalSubtotal);
       expect(mockPastUsualOrder.orderCode, 'YM-2026-8812');
     });
+
+    test('Unavailable product cannot be added to cart via setQuantity', () {
+      final notifier = CartNotifier();
+      notifier.clearCart();
+
+      final base = mockProducts.first;
+      final unavailable = ProductEntity(
+        id: base.id,
+        name: base.name,
+        categoryId: base.categoryId,
+        categoryName: base.categoryName,
+        packSize: base.packSize,
+        unitsPerCrate: base.unitsPerCrate,
+        wholesalePrice: base.wholesalePrice,
+        fatPercentage: base.fatPercentage,
+        snfPercentage: base.snfPercentage,
+        description: base.description,
+        isAvailable: false,
+      );
+      notifier.setQuantity(unavailable, 12);
+      expect(notifier.state.getQuantity(unavailable.id), 0);
+      expect(notifier.state.isEmpty, isTrue);
+    });
   });
 
   group('Catalog Screen Widget Tests', () {
@@ -106,7 +130,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Yog Milk'), findsOneWidget);
-      expect(find.text('Order by 5:00 PM for 5:30 AM Dawn Delivery'), findsOneWidget);
+      expect(find.text('Order by 5:00 PM for 5:30 AM Morning Delivery'), findsOneWidget);
       expect(find.text('Gir Cow Full Cream Milk'), findsOneWidget);
       expect(find.text('Buffalo Full Cream Gold Milk'), findsOneWidget);
       expect(find.text('View Basket'), findsOneWidget);
@@ -183,7 +207,7 @@ void main() {
       expect(find.text('100% A2 Tested'), findsOneWidget);
       expect(find.text('4°C Cold Chain'), findsOneWidget);
       // Enforces Rule 4.4: Active pending unpaid COD order restricts checkout
-      expect(find.textContaining('Pending Debt Block'), findsOneWidget);
+      expect(find.textContaining('Payment Due First'), findsOneWidget);
     });
   });
 
@@ -224,8 +248,27 @@ void main() {
 
       expect(find.text('Quick Add · Your Usual Items'), findsOneWidget);
       expect(find.text('Daily morning essentials & fast re-stock'), findsOneWidget);
-      expect(find.text('VEDIC PURITY ASSURANCE'), findsOneWidget);
+      expect(find.text('FARM QUALITY CHECKED'), findsOneWidget);
       expect(find.text('USUAL MORNING RE-STOCK'), findsOneWidget);
+    });
+  });
+
+  group('Catalog Filter & Sort Sheet Tests', () {
+    testWidgets('Tapping filter icon opens Filter & Sort sheet and applies In-Stock filter', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(createTestApp(const CatalogScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.tune_rounded));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Filter & Sort'), findsOneWidget);
+      expect(find.text('Milk Fat Level'), findsOneWidget);
+      expect(find.text('Sort By'), findsOneWidget);
+      expect(find.text('Show In-Stock Items Only'), findsOneWidget);
     });
   });
 }

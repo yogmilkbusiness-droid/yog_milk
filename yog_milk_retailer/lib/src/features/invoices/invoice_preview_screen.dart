@@ -292,7 +292,7 @@ class InvoicePreviewScreen extends ConsumerWidget {
                                   const SizedBox(height: 6),
                                   _buildField('ORDER CODE', invoice.orderCode, isMonospace: true),
                                   const SizedBox(height: 6),
-                                  _buildField('DELIVERY REFERENCE', invoice.deliveryReference, isMonospace: true),
+                                  _buildField('DELIVERY ID', invoice.deliveryReference, isMonospace: true),
                                 ],
                               ),
                             ),
@@ -301,15 +301,15 @@ class InvoicePreviewScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   _buildField(
-                                    'INVOICE DATE',
+                                    'BILL DATE',
                                     '${invoice.invoiceDate.day.toString().padLeft(2, '0')}/${invoice.invoiceDate.month.toString().padLeft(2, '0')}/${invoice.invoiceDate.year}',
                                   ),
                                   const SizedBox(height: 6),
-                                  _buildField('DISPATCH TIME', '05:30 AM Dawn Drop'),
+                                  _buildField('DELIVERY TIME', '05:30 AM Morning Delivery'),
                                   const SizedBox(height: 6),
                                   _buildField(
                                     'STATUS',
-                                    isSettled ? 'PAID & SETTLED' : 'COD UNPAID / DUE',
+                                    isSettled ? 'PAID' : 'CASH PAYMENT DUE',
                                     valueColor: isSettled ? AppColors.statusSuccess : AppColors.secondary,
                                   ),
                                 ],

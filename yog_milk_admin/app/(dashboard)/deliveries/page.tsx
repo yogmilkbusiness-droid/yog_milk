@@ -32,6 +32,7 @@ import {
 } from "@/lib/mock/admin-orders-repo";
 import { DeliveryUpdateDrawer } from "@/components/features/deliveries/DeliveryUpdateDrawer";
 import { DeliveryAssignModal } from "@/components/features/deliveries/DeliveryAssignModal";
+import { downloadCsvFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { cn } from "@/lib/utils";
 
 export default function DeliveriesPage() {
@@ -49,6 +50,7 @@ export default function DeliveriesPage() {
 
   useEffect(() => {
     refreshData();
+    return subscribeMockStoreUpdate(refreshData);
   }, []);
 
   const refreshData = () => {
@@ -177,7 +179,38 @@ export default function DeliveriesPage() {
   };
 
   const exportManifest = () => {
-    showToast("Exported dispatch delivery manifest: yog_milk_cold_chain_manifest.csv");
+    downloadCsvFile(
+      `yog_milk_deliveries_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "Delivery ID",
+        "Order Code",
+        "Shop Name",
+        "Shop Phone",
+        "Address",
+        "Area",
+        "Crates",
+        "Payment",
+        "Status",
+        "Driver Name",
+        "Driver Phone",
+        "Van Info",
+      ],
+      filteredConsignments.map((c) => [
+        c.id,
+        c.orderCode,
+        c.retailerName,
+        c.retailerPhone,
+        c.deliveryAddress,
+        c.area,
+        c.cratesCount,
+        c.paymentMethod,
+        c.deliveryStatus,
+        c.driverName,
+        c.driverPhone,
+        c.commonVanInfo,
+      ])
+    );
+    showToast(`Downloaded CSV with ${filteredConsignments.length} deliveries.`);
   };
 
   return (
@@ -204,7 +237,7 @@ export default function DeliveriesPage() {
             </h1>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Assign delivery drivers with phone number and common van info, and track dawn drop progression.
+            Assign a driver with phone number and common van info, and update morning delivery status.
           </p>
         </div>
 

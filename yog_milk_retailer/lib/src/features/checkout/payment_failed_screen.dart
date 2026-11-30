@@ -8,6 +8,7 @@ import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/mock_schedule_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 
 /// Payment Failed Screen matching Stitch reference:
@@ -19,9 +20,14 @@ class PaymentFailedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cartState = ref.watch(cartProvider);
     final authState = ref.watch(authControllerProvider);
+    final scheduleState = ref.watch(scheduleProvider);
     final ordersNotifier = ref.read(ordersProvider.notifier);
     final retailer = authState.profile;
     final address = retailer?.deliveryAddress ?? 'Shop No. 4, Anand Nagar, Kothrud, Pune';
+    final canPlaceCod = scheduleState.isWindowOpen &&
+        cartState.isNotEmpty &&
+        !(retailer?.hasPendingPaymentBlock ?? false) &&
+        !ordersNotifier.hasPendingPaymentDebt;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -123,18 +129,20 @@ class PaymentFailedScreen extends ConsumerWidget {
                   YogButton(
                     label: 'Switch to Cash on Delivery (COD)',
                     icon: const Icon(Icons.payments_outlined, size: 18),
-                    onPressed: cartState.isEmpty
+                    onPressed: !canPlaceCod
                         ? null
                         : () {
-                            final newOrder = ordersNotifier.createOrder(
+                            final newOrder = completeMockOrderCheckout(
+                              ref,
                               cartItems: cartState.items,
                               paymentMethod: 'COD',
                               deliveryAddress: address,
                               isOnlinePaid: false,
                             );
 
-                            ref.read(cartProvider.notifier).clearCart();
-                            context.go('/orders/${newOrder.id}/success');
+                            if (newOrder != null) {
+                              context.go('/orders/${newOrder.id}/success');
+                            }
                           },
                   ),
                   const SizedBox(height: AppSpacing.sm),

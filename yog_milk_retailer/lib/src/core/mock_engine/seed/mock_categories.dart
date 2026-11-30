@@ -27,7 +27,7 @@ final mockCategories = [
   ),
   const CategoryEntity(
     id: 'cat-ghee',
-    name: 'Artisanal Ghee',
+    name: 'Pure Desi Ghee',
     slug: 'artisanal-ghee',
     displayOrder: 5,
   ),

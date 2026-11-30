@@ -26,6 +26,7 @@ import {
   getOperationsAnalytics,
   generateOperationsCsv,
 } from "@/lib/mock/admin-reports-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function ReportsAnalyticsPage() {
@@ -45,8 +46,12 @@ export default function ReportsAnalyticsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setAnalytics(getOperationsAnalytics(dateRange));
-    setIsClientLoaded(true);
+    const sync = () => {
+      setAnalytics(getOperationsAnalytics(dateRange));
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, [dateRange]);
 
   const showToast = (msg: string) => {
@@ -152,12 +157,12 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            <span>Operations Console</span>
+            <span>Admin</span>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">Audited Reports & Intelligence</span>
+            <span className="text-[#051256] font-bold">Reports</span>
           </div>
           <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
-            Dawn Milk Intake & Financial Realization
+            Orders &amp; Payment Summary
           </h1>
         </div>
 
@@ -172,7 +177,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                 dateRange === "TODAY" && "bg-white text-[#051256] shadow-xs"
               )}
             >
-              Today · Dawn
+              Today
             </button>
             <button
               type="button"
@@ -651,26 +656,26 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
             </div>
           </section>
 
-          {/* Fleet Telemetry & Dawn Runs */}
+          {/* Delivery Performance */}
           <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-            <h2 className="text-base font-bold text-slate-900">Logistics & Fleet Performance</h2>
+            <h2 className="text-base font-bold text-slate-900">Delivery Performance</h2>
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-slate-500 text-[11px]">On-Time Dawn Deliveries</span>
+                <span className="text-slate-500 text-[11px]">Delivered On Time</span>
                 <div className="text-2xl font-serif font-bold text-emerald-700">
-                  {analytics.onTimeDawnDispatches} Runs
+                  {analytics.onTimeDawnDispatches} Orders
                 </div>
                 <span className="text-[10px] text-emerald-600 font-semibold">
-                  05:00 AM – 08:00 AM window
+                  05:00 AM – 08:00 AM slot
                 </span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-slate-500 text-[11px]">Dispatch Failure Incidents</span>
+                <span className="text-slate-500 text-[11px]">Delivery Issues</span>
                 <div className="text-2xl font-serif font-bold text-rose-700">
-                  {analytics.failedDispatches} Drops
+                  {analytics.failedDispatches} Orders
                 </div>
-                <span className="text-[10px] text-slate-400">All incident logs reviewed</span>
+                <span className="text-[10px] text-slate-400">Checked by team</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1 col-span-2">

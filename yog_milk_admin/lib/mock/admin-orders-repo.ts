@@ -7,6 +7,10 @@ import {
 } from "../contracts/order";
 import { DeliveryConsignment } from "../contracts/delivery";
 import { syncRetailerOrderUpdate } from "./admin-retailers";
+import { dispatchMockStoreUpdate } from "./store-sync";
+import { logAdminAuditAction } from "./admin-audit-repo";
+import { addMockNotification } from "./admin-notifications-repo";
+import { voidPendingPaymentForCancelledOrder } from "./admin-billing-repo";
 
 export const INITIAL_MOCK_ORDERS: Order[] = [
   // 0. Primary Benchmark Order YM-2026-8841 (Om Sai Dairy & Sweets - Rule 4.4 Block Scenario)
@@ -323,10 +327,10 @@ export const INITIAL_MOCK_ORDERS: Order[] = [
     id: "ord-2026-000141",
     orderCode: "YM-2026-000141",
     consignmentId: "YMD-2026-000141",
-    retailerId: "ret-02",
+    retailerId: "ret-001",
     retailerBusinessName: "Om Sai Dairy & Sweets",
-    retailerOwnerName: "Mahesh Patil",
-    retailerPhone: "+91 98221 23456",
+    retailerOwnerName: "Ramesh Patil",
+    retailerPhone: "+91 98220 12345",
     retailerArea: "Kothrud, Pune",
     retailerFssai: "FSSAI 21522026000234",
     orderDate: "Today, 06:05 AM",
@@ -782,10 +786,10 @@ export const INITIAL_MOCK_ORDERS: Order[] = [
     id: "ord-2026-000135",
     orderCode: "YM-2026-000135",
     consignmentId: "YMD-2026-000135",
-    retailerId: "ret-02",
+    retailerId: "ret-001",
     retailerBusinessName: "Om Sai Dairy & Sweets",
-    retailerOwnerName: "Mahesh Patil",
-    retailerPhone: "+91 98221 23456",
+    retailerOwnerName: "Ramesh Patil",
+    retailerPhone: "+91 98220 12345",
     retailerArea: "Kothrud, Pune",
     retailerFssai: "FSSAI 21522026000234",
     orderDate: "Yesterday, 06:10 PM",
@@ -924,7 +928,29 @@ export function saveMockOrders(orders: Order[]): void {
       // ignore
     }
   }
+  dispatchMockStoreUpdate("orders");
 }
+
+const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  PLACED: ["CONFIRMED", "PROCESSING", "CANCELLED"],
+  CONFIRMED: ["PROCESSING", "READY_FOR_DELIVERY", "CANCELLED"],
+  PROCESSING: ["READY_FOR_DELIVERY", "OUT_FOR_DELIVERY", "CANCELLED"],
+  READY_FOR_DELIVERY: ["OUT_FOR_DELIVERY", "DELIVERED", "DELIVERY_FAILED", "CANCELLED"],
+  OUT_FOR_DELIVERY: ["DELIVERED", "DELIVERY_FAILED"],
+  DELIVERY_FAILED: ["OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"],
+  DELIVERED: [],
+  CANCELLED: [],
+};
+
+const ALLOWED_DELIVERY_TRANSITIONS: Record<DeliveryStatus, DeliveryStatus[]> = {
+  NOT_ASSIGNED: ["ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY"],
+  ASSIGNED: ["PICKED_UP", "OUT_FOR_DELIVERY", "DELIVERED", "DELIVERY_FAILED"],
+  PICKED_UP: ["OUT_FOR_DELIVERY", "DELIVERED", "DELIVERY_FAILED"],
+  OUT_FOR_DELIVERY: ["DELIVERED", "DELIVERY_FAILED"],
+  DELIVERY_FAILED: ["ASSIGNED", "OUT_FOR_DELIVERY", "DELIVERED", "RETURNED"],
+  RETURNED: [],
+  DELIVERED: [],
+};
 
 export function getMockOrderById(id: string): Order | null {
   const orders = getMockOrders();
@@ -954,7 +980,7 @@ export function getMockConsignments(): DeliveryConsignment[] {
         orderTotal: o.totalPayable,
         paymentMethod: o.paymentMethod,
         deliveryStatus: o.deliveryStatus,
-        scheduledSlot: o.scheduledSlot || "Dawn 05:30 – 07:00 AM",
+        scheduledSlot: o.scheduledSlot || "Morning 05:30 – 07:00 AM",
         deliveredAt: o.deliveredAt,
         failureReason: o.deliveryFailureReason,
         followUpAction: o.deliveryFollowUpAction,
@@ -970,10 +996,16 @@ export function updateMockOrderStatus(
   reason?: string
 ): Order | null {
   const orders = getMockOrders();
-  const index = orders.findIndex((o) => o.id === orderId);
+  const index = orders.findIndex((o) => o.id === orderId || o.orderCode === orderId);
   if (index === -1) return null;
 
   const prev = orders[index];
+  if (prev.orderStatus === newStatus) return prev;
+  const allowedNext = ALLOWED_ORDER_TRANSITIONS[prev.orderStatus] || [];
+  if (!allowedNext.includes(newStatus)) {
+    return null;
+  }
+
   const historyEvent: OrderStatusHistoryItem = {
     id: `hist-${Date.now()}`,
     fromStatus: prev.orderStatus,
@@ -1006,6 +1038,10 @@ export function updateMockOrderStatus(
   orders[index] = updated;
   saveMockOrders(orders);
 
+  if (newStatus === "CANCELLED") {
+    voidPendingPaymentForCancelledOrder(prev.id, adminName, reason);
+  }
+
   // Sync with Retailer record
   syncRetailerOrderUpdate(
     updated.retailerId,
@@ -1015,6 +1051,33 @@ export function updateMockOrderStatus(
     adminName,
     reason
   );
+
+  logAdminAuditAction({
+    actorKey: "dispatch",
+    actorName: adminName,
+    action: newStatus === "CANCELLED" ? "ORDER_CANCELLED" : "ORDER_CONFIRMED",
+    actionLabel:
+      newStatus === "CANCELLED"
+        ? "Cancelled Order"
+        : `Updated Order to ${newStatus.replace(/_/g, " ")}`,
+    affectedRecord: {
+      type: "ORDER",
+      id: updated.orderCode,
+      name: updated.retailerBusinessName,
+    },
+    previousValue: prev.orderStatus,
+    newValue: newStatus,
+    reason,
+  });
+
+  addMockNotification({
+    type: "ORDER_UPDATE",
+    title: `Order ${updated.orderCode} · ${newStatus.replace(/_/g, " ")}`,
+    message: reason || `${updated.retailerBusinessName} order updated to ${newStatus.replace(/_/g, " ")}.`,
+    priority: newStatus === "CANCELLED" || newStatus === "DELIVERY_FAILED" ? "HIGH" : "NORMAL",
+    category: "ORDERS",
+    referenceId: updated.orderCode,
+  });
 
   return updated;
 }
@@ -1030,10 +1093,20 @@ export function updateMockDeliveryStatus(
   }
 ): Order | null {
   const orders = getMockOrders();
-  const index = orders.findIndex((o) => o.id === orderId || o.consignmentId === orderId);
+  const index = orders.findIndex(
+    (o) => o.id === orderId || o.orderCode === orderId || o.consignmentId === orderId
+  );
   if (index === -1) return null;
 
   const prev = orders[index];
+  if (prev.orderStatus === "CANCELLED") return null;
+  if (prev.deliveryStatus !== newDeliveryStatus) {
+    const allowedNext = ALLOWED_DELIVERY_TRANSITIONS[prev.deliveryStatus] || [];
+    if (!allowedNext.includes(newDeliveryStatus)) {
+      return null;
+    }
+  }
+
   const historyEvent: OrderStatusHistoryItem = {
     id: `hist-del-${Date.now()}`,
     fromStatus: prev.deliveryStatus,
@@ -1082,6 +1155,33 @@ export function updateMockDeliveryStatus(
     payload?.failureReason || payload?.notes
   );
 
+  logAdminAuditAction({
+    actorKey: "dispatch",
+    actorName: adminName,
+    action: "DELIVERY_STATUS_CHANGED",
+    actionLabel: `Updated Delivery to ${newDeliveryStatus.replace(/_/g, " ")}`,
+    affectedRecord: {
+      type: "DELIVERY",
+      id: updated.orderCode,
+      name: updated.retailerBusinessName,
+    },
+    previousValue: prev.deliveryStatus,
+    newValue: newDeliveryStatus,
+    reason: payload?.failureReason || payload?.notes,
+  });
+
+  addMockNotification({
+    type: "DELIVERY_UPDATE",
+    title: `Delivery ${updated.orderCode} · ${newDeliveryStatus.replace(/_/g, " ")}`,
+    message:
+      payload?.failureReason ||
+      payload?.notes ||
+      `${updated.retailerBusinessName} delivery status changed to ${newDeliveryStatus.replace(/_/g, " ")}.`,
+    priority: newDeliveryStatus === "DELIVERY_FAILED" ? "URGENT" : "NORMAL",
+    category: "DELIVERIES",
+    referenceId: updated.orderCode,
+  });
+
   return updated;
 }
 
@@ -1093,10 +1193,13 @@ export function assignMockOrderDriver(
   adminName: string
 ): Order | null {
   const orders = getMockOrders();
-  const index = orders.findIndex((o) => o.id === orderId);
+  const index = orders.findIndex((o) => o.id === orderId || o.orderCode === orderId);
   if (index === -1) return null;
 
   const prev = orders[index];
+  if (prev.orderStatus === "CANCELLED" || prev.orderStatus === "DELIVERED") {
+    return null;
+  }
   const vanInfo = commonVanInfo.trim() || "Yog Milk Delivery Van";
 
   const historyEvent: OrderStatusHistoryItem = {
@@ -1121,6 +1224,39 @@ export function assignMockOrderDriver(
 
   orders[index] = updated;
   saveMockOrders(orders);
+
+  syncRetailerOrderUpdate(
+    updated.retailerId,
+    updated.orderCode,
+    updated.orderStatus,
+    "ASSIGNED",
+    adminName,
+    `Driver: ${driverName.trim()} (${driverPhone.trim()})`
+  );
+
+  logAdminAuditAction({
+    actorKey: "dispatch",
+    actorName: adminName,
+    action: "DELIVERY_ASSIGNED",
+    actionLabel: "Assigned Delivery Driver",
+    affectedRecord: {
+      type: "DELIVERY",
+      id: updated.orderCode,
+      name: updated.retailerBusinessName,
+    },
+    previousValue: prev.deliveryDriverName || "Not Assigned",
+    newValue: `${driverName.trim()} (${driverPhone.trim()}) · ${vanInfo}`,
+  });
+
+  addMockNotification({
+    type: "DELIVERY_UPDATE",
+    title: `Driver Assigned · ${updated.orderCode}`,
+    message: `${driverName.trim()} (${driverPhone.trim()}) assigned for ${updated.retailerBusinessName}.`,
+    priority: "NORMAL",
+    category: "DELIVERIES",
+    referenceId: updated.orderCode,
+  });
+
   return updated;
 }
 

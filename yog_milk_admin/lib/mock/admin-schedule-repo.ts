@@ -4,6 +4,15 @@ import {
   DaySchedule,
   ScheduledException,
 } from "@/lib/contracts/schedule";
+import {
+  dispatchMockStoreUpdate,
+  readStorageJson,
+  writeStorageJson,
+} from "./store-sync";
+import { logAdminAuditAction } from "./admin-audit-repo";
+import { addMockNotification } from "./admin-notifications-repo";
+
+const SCHEDULE_STORAGE_KEY = "yog_milk_admin_schedule_v2";
 
 const DEFAULT_WEEKLY_DAYS: DaySchedule[] = [
   {
@@ -103,20 +112,50 @@ let currentConfig: OrderingScheduleConfig = {
 };
 
 export function getMockScheduleConfig(): OrderingScheduleConfig {
-  return { ...currentConfig };
+  const stored = readStorageJson<OrderingScheduleConfig>(SCHEDULE_STORAGE_KEY);
+  if (stored && stored.openTime && stored.closeTime) {
+    currentConfig = stored;
+  }
+  return {
+    ...currentConfig,
+    weeklyDays: [...currentConfig.weeklyDays],
+    scheduledExceptions: [...currentConfig.scheduledExceptions],
+    specialClosures: [...currentConfig.specialClosures],
+  };
 }
 
 export function updateMockScheduleConfig(
   updates: Partial<OrderingScheduleConfig>,
   adminName: string = "Vikram Mehta"
 ): OrderingScheduleConfig {
+  const prev = getMockScheduleConfig();
   currentConfig = {
-    ...currentConfig,
+    ...prev,
     ...updates,
     lastModifiedBy: adminName,
     lastModifiedAt: new Date().toISOString(),
   };
-  return { ...currentConfig };
+  writeStorageJson(SCHEDULE_STORAGE_KEY, currentConfig);
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: "SCHEDULE_UPDATED",
+    actionLabel: "Updated Daily Ordering Hours",
+    affectedRecord: { type: "SCHEDULE", id: "SCHEDULE-MAIN", name: "Ordering Hours" },
+    previousValue: `${prev.openTime} - ${prev.closeTime}`,
+    newValue: `${currentConfig.openTime} - ${currentConfig.closeTime}`,
+    reason: "Updated ordering timings from admin schedule settings.",
+  });
+  addMockNotification({
+    type: "SCHEDULE_CHANGE",
+    title: "Ordering Hours Updated",
+    message: `Ordering hours updated to ${currentConfig.openTime} – ${currentConfig.closeTime} IST.`,
+    priority: "NORMAL",
+    category: "SYSTEM",
+    referenceId: "SCHEDULE-MAIN",
+  });
+  dispatchMockStoreUpdate("schedule");
+  return getMockScheduleConfig();
 }
 
 export function addMockScheduledException(
@@ -125,6 +164,7 @@ export function addMockScheduledException(
   reason: string,
   adminName: string = "Vikram Mehta"
 ): OrderingScheduleConfig {
+  const prev = getMockScheduleConfig();
   const newException: ScheduledException = {
     id: `EXC-${Date.now().toString().slice(-6)}`,
     date,
@@ -132,28 +172,69 @@ export function addMockScheduledException(
     reason,
     status: "SCHEDULED",
   };
-  currentConfig.scheduledExceptions = [newException, ...currentConfig.scheduledExceptions];
-  currentConfig.specialClosures = currentConfig.scheduledExceptions.map((e) => ({
-    date: e.date,
-    reason: e.reason,
-  }));
-  currentConfig.lastModifiedBy = adminName;
-  currentConfig.lastModifiedAt = new Date().toISOString();
-  return { ...currentConfig };
+  const nextExceptions = [newException, ...prev.scheduledExceptions];
+  currentConfig = {
+    ...prev,
+    scheduledExceptions: nextExceptions,
+    specialClosures: nextExceptions.map((e) => ({
+      date: e.date,
+      reason: e.reason,
+    })),
+    lastModifiedBy: adminName,
+    lastModifiedAt: new Date().toISOString(),
+  };
+  writeStorageJson(SCHEDULE_STORAGE_KEY, currentConfig);
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: "SCHEDULE_UPDATED",
+    actionLabel: "Added Holiday / Closed Date",
+    affectedRecord: { type: "SCHEDULE", id: newException.id, name },
+    previousValue: null,
+    newValue: `${date}: ${name}`,
+    reason,
+  });
+  addMockNotification({
+    type: "SCHEDULE_CHANGE",
+    title: `Closed Date Added · ${date}`,
+    message: `${name}: ${reason}`,
+    priority: "HIGH",
+    category: "SYSTEM",
+    referenceId: newException.id,
+  });
+  dispatchMockStoreUpdate("schedule");
+  return getMockScheduleConfig();
 }
 
 export function removeMockScheduledException(
   id: string,
   adminName: string = "Vikram Mehta"
 ): OrderingScheduleConfig {
-  currentConfig.scheduledExceptions = currentConfig.scheduledExceptions.filter((e) => e.id !== id);
-  currentConfig.specialClosures = currentConfig.scheduledExceptions.map((e) => ({
-    date: e.date,
-    reason: e.reason,
-  }));
-  currentConfig.lastModifiedBy = adminName;
-  currentConfig.lastModifiedAt = new Date().toISOString();
-  return { ...currentConfig };
+  const prev = getMockScheduleConfig();
+  const target = prev.scheduledExceptions.find((e) => e.id === id);
+  const nextExceptions = prev.scheduledExceptions.filter((e) => e.id !== id);
+  currentConfig = {
+    ...prev,
+    scheduledExceptions: nextExceptions,
+    specialClosures: nextExceptions.map((e) => ({
+      date: e.date,
+      reason: e.reason,
+    })),
+    lastModifiedBy: adminName,
+    lastModifiedAt: new Date().toISOString(),
+  };
+  writeStorageJson(SCHEDULE_STORAGE_KEY, currentConfig);
+  logAdminAuditAction({
+    actorKey: "root",
+    actorName: adminName,
+    action: "SCHEDULE_UPDATED",
+    actionLabel: "Removed Closed Date",
+    affectedRecord: { type: "SCHEDULE", id, name: target?.name || id },
+    previousValue: target ? `${target.date}: ${target.name}` : id,
+    newValue: "Removed",
+  });
+  dispatchMockStoreUpdate("schedule");
+  return getMockScheduleConfig();
 }
 
 /**

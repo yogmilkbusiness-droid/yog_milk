@@ -30,6 +30,7 @@ import {
   recordManualCashPayment,
 } from "@/lib/mock/admin-billing-repo";
 import { RecordPaymentModal } from "@/components/features/payments/RecordPaymentModal";
+import { downloadCsvFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function PaymentsPage() {
@@ -54,8 +55,12 @@ export default function PaymentsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setPayments(getMockPayments());
-    setIsClientLoaded(true);
+    const sync = () => {
+      setPayments(getMockPayments());
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const refreshPayments = () => {
@@ -159,13 +164,40 @@ export default function PaymentsPage() {
     if (updated) {
       refreshPayments();
       showToast(
-        `Recorded ₹${params.amountCollected.toFixed(2)} for ${updated.retailerBusinessName}. Rule 4.4 restriction released.`
+        `Saved ₹${params.amountCollected.toFixed(2)} for ${updated.retailerBusinessName}. Shop can order again.`
       );
     }
   };
 
   const exportLedger = () => {
-    showToast("Downloaded payments report: yog_milk_payments_ledger.csv");
+    downloadCsvFile(
+      `yog_milk_payments_${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "Payment ID",
+        "Order Code",
+        "Shop Name",
+        "Area",
+        "Amount (INR)",
+        "Method",
+        "Status",
+        "Receipt / Reference",
+        "Recorded By",
+        "Date",
+      ],
+      filteredPayments.map((p) => [
+        p.id,
+        p.orderCode,
+        p.retailerBusinessName,
+        p.retailerArea,
+        p.amount.toFixed(2),
+        p.paymentMethod,
+        p.paymentStatus,
+        p.receiptNumber || p.transactionReference || "",
+        p.recordedByAdminName || "",
+        p.recordedAt,
+      ])
+    );
+    showToast(`Downloaded CSV with ${filteredPayments.length} payment entries.`);
   };
 
   return (
@@ -190,7 +222,7 @@ export default function PaymentsPage() {
             Payments &amp; Cash (COD)
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Manage daily consignment settlements, Cash on Delivery collections, and payment pending blocked accounts.
+            Track online payments, mark Cash on Delivery paid, and check unpaid shop dues.
           </p>
         </div>
 
@@ -200,14 +232,14 @@ export default function PaymentsPage() {
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-xs font-semibold text-dairy-dark shadow-2xs transition-colors"
           >
             <Download className="h-4 w-4 text-muted-foreground" />
-            <span>Export Ledger (CSV)</span>
+            <span>Export CSV</span>
           </button>
           <button
             onClick={() => handleOpenRecordPayment()}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-xs font-bold shadow-md transition-all active:scale-95"
           >
             <PlusCircle className="h-4 w-4" />
-            <span>+ Record Offline Payment</span>
+            <span>+ Record Cash Paid</span>
           </button>
         </div>
       </div>

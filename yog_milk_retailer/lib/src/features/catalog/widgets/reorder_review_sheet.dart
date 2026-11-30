@@ -7,9 +7,10 @@ import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/yog_button.dart';
 import '../../../core/mock_engine/cart_controller.dart';
+import '../../../core/mock_engine/catalog_controller.dart';
+import '../../../core/mock_engine/contracts/catalog_repository.dart';
 import '../../../core/mock_engine/contracts/order_repository.dart';
 import '../../../core/mock_engine/seed/mock_orders.dart';
-import '../../../core/mock_engine/seed/mock_products.dart';
 
 /// Reorder Review Bottom Sheet matching Stitch reference:
 /// `yog_milk_reorder_review_sheet`
@@ -47,11 +48,12 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
   @override
   void initState() {
     super.initState();
+    final products = ref.read(catalogProvider).products;
     // Default check all items that are currently in stock
     _selectedItemIds = {};
     for (final item in widget.pastOrder.items) {
-      final product = mockProducts.cast<dynamic>().firstWhere(
-            (p) => p.id == item.productId,
+      final product = products.cast<ProductEntity?>().firstWhere(
+            (p) => p?.id == item.productId,
             orElse: () => null,
           );
       final isAvailable = product?.isAvailable ?? true;
@@ -61,6 +63,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final products = ref.watch(catalogProvider).products;
     // Calculate total of currently selected items
     double updatedTotal = 0.0;
     int selectedCount = 0;
@@ -68,8 +71,8 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
     for (final item in widget.pastOrder.items) {
       if (_selectedItemIds[item.productId] == true) {
         // Calculate based on fresh catalog wholesale price
-        final product = mockProducts.cast<dynamic>().firstWhere(
-              (p) => p.id == item.productId,
+        final product = products.cast<ProductEntity?>().firstWhere(
+              (p) => p?.id == item.productId,
               orElse: () => null,
             );
         final price = product?.wholesalePrice ?? item.unitPrice;
@@ -240,8 +243,8 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
 
                 // 3. Items List
                 ...widget.pastOrder.items.map((item) {
-                  final product = mockProducts.cast<dynamic>().firstWhere(
-                        (p) => p.id == item.productId,
+                  final product = products.cast<ProductEntity?>().firstWhere(
+                        (p) => p?.id == item.productId,
                         orElse: () => null,
                       );
                   final isAvailable = product?.isAvailable ?? true;
@@ -472,14 +475,17 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                   onPressed: selectedCount == 0
                       ? null
                       : () {
-                          // Clone selected items into cart
+                          // Clone selected available items into cart safely
                           final cartNotifier = ref.read(cartProvider.notifier);
                           for (final item in widget.pastOrder.items) {
                             if (_selectedItemIds[item.productId] == true) {
-                              final product = mockProducts.firstWhere(
-                                (p) => p.id == item.productId,
-                              );
-                              cartNotifier.setQuantity(product, item.quantity);
+                              final product = products.cast<ProductEntity?>().firstWhere(
+                                    (p) => p?.id == item.productId,
+                                    orElse: () => null,
+                                  );
+                              if (product != null && product.isAvailable) {
+                                cartNotifier.setQuantity(product, item.quantity);
+                              }
                             }
                           }
 

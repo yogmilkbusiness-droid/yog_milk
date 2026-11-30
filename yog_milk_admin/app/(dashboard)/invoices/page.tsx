@@ -23,6 +23,7 @@ import { PageHeading } from "@/components/layout/PageHeading";
 import { CommercialInvoice } from "@/lib/contracts/invoice";
 import { getMockInvoices } from "@/lib/mock/admin-billing-repo";
 import { InvoicePreviewModal } from "@/components/features/invoices/InvoicePreviewModal";
+import { downloadTextFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function InvoicesPage() {
@@ -45,8 +46,12 @@ export default function InvoicesPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setInvoices(getMockInvoices());
-    setIsClientLoaded(true);
+    const sync = () => {
+      setInvoices(getMockInvoices());
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const showToast = (msg: string) => {
@@ -128,7 +133,33 @@ export default function InvoicesPage() {
   }, [searchQuery, statusTab]);
 
   const downloadBatch = () => {
-    showToast("Downloaded batch sequential invoices: yog_milk_daily_invoices_batch.zip");
+    const content = filteredInvoices
+      .map(
+        (inv) =>
+          [
+            `======================================================`,
+            `${inv.firmName} — ${inv.billTitle} (Non-GST)`,
+            `Bill No: ${inv.invoiceNumber}   |   Order: ${inv.orderCode}`,
+            `Date: ${inv.invoiceDate}   |   FSSAI: ${inv.fssaiNumber}`,
+            `Shop: ${inv.retailerBusinessName} (${inv.retailerOwnerName})`,
+            `Phone: ${inv.retailerPhone}   |   Address: ${inv.retailerAddress}`,
+            `Items:`,
+            ...inv.items.map(
+              (it) =>
+                `  - ${it.productName} (${it.packSize}) x${it.quantity} = Rs. ${it.lineTotal.toFixed(2)}`
+            ),
+            `Subtotal: Rs. ${inv.subtotal.toFixed(2)} | Delivery: Rs. ${inv.deliveryCharge.toFixed(2)} | Total: Rs. ${inv.totalPayable.toFixed(2)}`,
+            `Payment: ${inv.paymentMethod} (${inv.paymentStatus})`,
+            `Exempt from GST (Pure Farm Dairy Produce)`,
+          ].join("\n")
+      )
+      .join("\n\n");
+
+    downloadTextFile(
+      `yog_milk_bills_${new Date().toISOString().slice(0, 10)}.txt`,
+      content || "No bills match current filters."
+    );
+    showToast(`Downloaded ${filteredInvoices.length} Non-GST farm bills.`);
   };
 
   return (
@@ -151,14 +182,14 @@ export default function InvoicesPage() {
           </div>
           <div className="flex items-center gap-3">
             <h1 className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight">
-              Commercial Non-GST Invoices
+              Bills &amp; Invoices (Non-GST)
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              Rule 4.5 Compliant
+              Non-GST Farm Bills
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Sequential agricultural delivery memos and farm bills for raw Vedic dairy harvests. Strictly no GSTIN or GST breakdown.
+            Downloadable delivery bills for fresh milk and dairy products. No GST or HSN codes added.
           </p>
         </div>
 
@@ -168,7 +199,7 @@ export default function InvoicesPage() {
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-colors"
           >
             <Download className="h-4 w-4 text-muted-foreground" />
-            <span>Download Daily Batch Memos</span>
+            <span>Download All Bills</span>
           </button>
         </div>
       </div>

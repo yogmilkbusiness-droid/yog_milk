@@ -7,8 +7,8 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/catalog_repository.dart';
-import '../../core/mock_engine/seed/mock_products.dart';
 
 /// Product Detail Screen matching Stitch reference:
 /// `yog_milk_product_detail`
@@ -30,10 +30,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final catalogProducts = ref.watch(catalogProvider).products;
     // Find product or fallback to first product
-    final product = mockProducts.cast<ProductEntity?>().firstWhere(
+    final product = catalogProducts.cast<ProductEntity?>().firstWhere(
           (p) => p?.id == widget.productId,
-          orElse: () => mockProducts.first,
+          orElse: () => catalogProducts.first,
         )!;
 
     final cartState = ref.watch(cartProvider);
@@ -842,29 +843,33 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 // Add to Cart CTA
                 Expanded(
                   child: YogButton(
-                    label: existingQty > 0
-                        ? 'Update Basket · ₹${totalCratesCost.toStringAsFixed(2)}'
-                        : 'Add to Basket · ₹${totalCratesCost.toStringAsFixed(2)}',
+                    label: !product.isAvailable
+                        ? 'Currently Out of Stock'
+                        : existingQty > 0
+                            ? 'Update Basket · ₹${totalCratesCost.toStringAsFixed(2)}'
+                            : 'Add to Basket · ₹${totalCratesCost.toStringAsFixed(2)}',
                     icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
                     height: 48,
-                    onPressed: () {
-                      cartNotifier.setQuantity(product, totalUnitsToAdd);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Added $_selectedCrates crates ($totalUnitsToAdd units) to basket!',
-                          ),
-                          backgroundColor: AppColors.primary,
-                          action: SnackBarAction(
-                            label: 'View Cart',
-                            textColor: AppColors.secondaryLight,
-                            onPressed: () {
-                              context.push('/cart');
-                            },
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: !product.isAvailable
+                        ? null
+                        : () {
+                            cartNotifier.setQuantity(product, totalUnitsToAdd);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Added $_selectedCrates crates ($totalUnitsToAdd units) to basket!',
+                                ),
+                                backgroundColor: AppColors.primary,
+                                action: SnackBarAction(
+                                  label: 'View Cart',
+                                  textColor: AppColors.secondaryLight,
+                                  onPressed: () {
+                                    context.push('/cart');
+                                  },
+                                ),
+                              ),
+                            );
+                          },
                   ),
                 ),
               ],

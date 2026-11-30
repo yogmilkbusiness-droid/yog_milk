@@ -35,6 +35,7 @@ import {
   markAllMockNotificationsAsRead,
   sendMockBroadcastAnnouncement,
 } from "@/lib/mock/admin-notifications-repo";
+import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
 import { appendMockAuditLog } from "@/lib/mock/admin-audit-repo";
 import { cn } from "@/lib/utils";
 
@@ -62,8 +63,12 @@ export default function NotificationsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setNotifications(getMockNotifications());
-    setIsClientLoaded(true);
+    const sync = () => {
+      setNotifications(getMockNotifications());
+      setIsClientLoaded(true);
+    };
+    sync();
+    return subscribeMockStoreUpdate(sync);
   }, []);
 
   const showToast = (msg: string) => {
@@ -420,7 +425,7 @@ export default function NotificationsPage() {
               <input
                 type="text"
                 required
-                placeholder="e.g. Dawn Logistics Update: Special Morning Run"
+                placeholder="e.g. Morning Delivery Update: Tomorrow 5:30 AM"
                 value={composerTitle}
                 onChange={(e) => setComposerTitle(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#051256]"

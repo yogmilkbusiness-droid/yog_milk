@@ -1,3 +1,5 @@
+import { getMockAuditLogs } from "./admin-audit-repo";
+
 export interface AdminActivity {
   id: string;
   timestamp: string;
@@ -6,7 +8,66 @@ export interface AdminActivity {
   description: string;
   adminName: string;
   adminRole: string;
-  badgeVariant?: "placed" | "confirmed" | "processing" | "ready" | "outForDelivery" | "delivered" | "pending" | "paid" | "cancelled";
+  badgeVariant?:
+    | "placed"
+    | "confirmed"
+    | "processing"
+    | "ready"
+    | "outForDelivery"
+    | "delivered"
+    | "pending"
+    | "paid"
+    | "cancelled";
+}
+
+function formatActivityTime(isoOrText: string): string {
+  const dt = new Date(isoOrText);
+  if (Number.isNaN(dt.getTime())) return isoOrText;
+  const diffMins = Math.floor((Date.now() - dt.getTime()) / 60000);
+  if (diffMins >= 0 && diffMins < 1) return "Just now";
+  if (diffMins >= 1 && diffMins < 60) return `${diffMins}m ago`;
+  return dt.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function getLiveAdminActivities(): AdminActivity[] {
+  const logs = getMockAuditLogs();
+  return logs.slice(0, 8).map((log) => {
+    let category: AdminActivity["category"] = "SECURITY";
+    let badgeVariant: AdminActivity["badgeVariant"] = "confirmed";
+
+    if (log.action === "PAYMENT_RECORDED") {
+      category = "PAYMENT";
+      badgeVariant = "paid";
+    } else if (log.action === "DELIVERY_ASSIGNED" || log.action === "DELIVERY_STATUS_CHANGED") {
+      category = "LOGISTICS";
+      badgeVariant = log.newValue.includes("DELIVERED") ? "delivered" : "outForDelivery";
+    } else if (log.action === "ORDER_CONFIRMED" || log.action === "ORDER_CANCELLED") {
+      category = "ORDER";
+      badgeVariant = log.action === "ORDER_CANCELLED" ? "cancelled" : "confirmed";
+    } else if (log.action === "SCHEDULE_UPDATED") {
+      category = "SCHEDULE";
+      badgeVariant = "confirmed";
+    } else if (log.action === "RETAILER_APPROVED" || log.action === "RETAILER_SUSPENDED") {
+      category = "RETAILER";
+      badgeVariant = log.action === "RETAILER_APPROVED" ? "delivered" : "cancelled";
+    }
+
+    return {
+      id: log.id,
+      timestamp: formatActivityTime(log.timestamp),
+      category,
+      title: log.actionLabel,
+      description: `${log.affectedRecord.name ? `${log.affectedRecord.name} (${log.affectedRecord.id})` : log.affectedRecord.id} · ${log.newValue}`,
+      adminName: log.actor.name,
+      adminRole: log.actor.role,
+      badgeVariant,
+    };
+  });
 }
 
 export const MOCK_ADMIN_ACTIVITIES: AdminActivity[] = [
@@ -14,9 +75,9 @@ export const MOCK_ADMIN_ACTIVITIES: AdminActivity[] = [
     id: "act-01",
     timestamp: "10 mins ago",
     category: "PAYMENT",
-    title: "Manual COD Payment Recorded",
-    description: "₹2,550 recorded for Panchavati Retail (YM-2026-000138) by Cash Handover Receipt #CR-8819",
-    adminName: "Snehal Kulkarni",
+    title: "Cash Payment Recorded",
+    description: "₹2,550 recorded for Panchavati Retail (YM-2026-000138)",
+    adminName: "Sunita Deshmukh",
     adminRole: "Accounts Executive",
     badgeVariant: "paid",
   },
@@ -24,51 +85,10 @@ export const MOCK_ADMIN_ACTIVITIES: AdminActivity[] = [
     id: "act-02",
     timestamp: "24 mins ago",
     category: "LOGISTICS",
-    title: "Morning Dispatch Cycle #29A Out",
-    description: "56 crates dispatched across Routes 1 to 4 from Nashik Central Cold Hub",
+    title: "Morning Delivery Started",
+    description: "56 crates sent out with delivery drivers from Nashik Hub",
     adminName: "Vikram Mehta",
     adminRole: "Operations Lead",
     badgeVariant: "outForDelivery",
   },
-  {
-    id: "act-03",
-    timestamp: "45 mins ago",
-    category: "ORDER",
-    title: "Bulk Order Placed via Kirana App",
-    description: "Shree Krishna Milk Centre submitted YM-2026-000142 (40L Gir Cow Milk + 5kg Paneer)",
-    adminName: "System Automation",
-    adminRole: "Automated Ingestion",
-    badgeVariant: "placed",
-  },
-  {
-    id: "act-04",
-    timestamp: "1 hour ago",
-    category: "RETAILER",
-    title: "Rule 4.4 Checkout Block Enforced",
-    description: "Sharma General Store attempted new cart checkout; blocked due to unpaid COD YM-2026-000140 (₹3,200)",
-    adminName: "Rule 4.4 Enforcement Engine",
-    adminRole: "Zero-Credit Policy",
-    badgeVariant: "cancelled",
-  },
-  {
-    id: "act-05",
-    timestamp: "2 hours ago",
-    category: "SCHEDULE",
-    title: "Ordering Window Opened Automatically",
-    description: "Recurring schedule 07:00 – 17:00 IST activated for Western India Kirana network",
-    adminName: "Operational Gatekeeper",
-    adminRole: "Automated Gate",
-    badgeVariant: "confirmed",
-  },
-  {
-    id: "act-06",
-    timestamp: "3 hours ago",
-    category: "RETAILER",
-    title: "New Retailer Verified & Approved",
-    description: "Mauli Kirana & Milk Parlour (Hadapsar) approved with zero credit line (Prepaid / COD only)",
-    adminName: "Priya Deshmukh",
-    adminRole: "Super Admin",
-    badgeVariant: "delivered",
-  },
 ];
-
