@@ -10,7 +10,7 @@ export interface ErrorAlertProps {
 }
 
 export function ErrorAlert({
-  title = "Operational Attention Required",
+  title = "Please Check",
   message,
   onDismiss,
   className,

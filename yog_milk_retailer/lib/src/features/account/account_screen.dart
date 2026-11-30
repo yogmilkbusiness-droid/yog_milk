@@ -554,7 +554,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             customerId,
@@ -563,7 +566,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               fontFamily: 'monospace',
                             ),
                           ),
-                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 1.5),
@@ -572,6 +574,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               borderRadius: AppRadius.radiusPill,
                             ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Container(
                                   width: 5,
@@ -869,7 +872,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ],
           ),
           content: const Text(
-            'YOG MILK is an artisanal A2 Vedic dairy enterprise operating single-origin Gaushalas in Devlali, Nashik and Satara, Maharashtra.\n\nAll dairy products are 100% pure, unadulterated, and cold-chain transported directly to commercial retailers at dawn.',
+            'YOG MILK supplies fresh A2 milk and dairy products from our farms in Devlali, Nashik and Satara, Maharashtra.\n\nEverything is 100% pure and delivered chilled to your shop every morning.',
           ),
           actions: [
             TextButton(

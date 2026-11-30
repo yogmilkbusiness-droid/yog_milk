@@ -319,13 +319,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       color: AppColors.secondaryContainer,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      'MORNING RITUAL',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.secondary,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                        fontSize: 10,
+                    Flexible(
+                      child: Text(
+                        'MORNING RITUAL',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.secondary,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                   ],

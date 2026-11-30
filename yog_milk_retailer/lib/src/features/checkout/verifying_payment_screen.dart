@@ -240,7 +240,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Batch Allocation',
+                                    'Order Confirmation',
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.textSecondary,
                                     ),

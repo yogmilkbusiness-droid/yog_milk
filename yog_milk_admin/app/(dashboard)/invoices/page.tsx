@@ -177,9 +177,9 @@ export default function InvoicesPage() {
       <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-3 shadow-2xs">
         <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="text-xs text-dairy-dark leading-relaxed">
-          <p className="font-bold">Rule 4.5 Non-GST Commercial Billing Governance</p>
+          <p className="font-bold">Non-GST Farm Billing Notice</p>
           <p className="text-muted-foreground mt-0.5">
-            YOG MILK is not GST registered and sells pure agricultural dairy commodities. Bills are titled <strong>&ldquo;Commercial Invoice&rdquo;</strong> or <strong>&ldquo;Farm Bill / Delivery Memo&rdquo;</strong> containing FSSAI Central Registration (#11524022000189), sequential invoice numbers, itemized quantities, unit rates, and settlement status. No tax lines, HSN codes, or GSTIN calculations are generated.
+            YOG MILK is not GST registered and sells pure farm dairy products. Bills are titled <strong>&ldquo;Commercial Invoice&rdquo;</strong> or <strong>&ldquo;Farm Bill / Delivery Memo&rdquo;</strong> with FSSAI Registration (#11524022000189), bill numbers, item quantities, prices, and payment status. No GST, HSN codes, or tax lines are added.
           </p>
         </div>
       </div>
@@ -212,7 +212,7 @@ export default function InvoicesPage() {
 
         <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 shadow-xs">
           <div className="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-1">
-            Outstanding Net Due
+            Total Unpaid Amount
           </div>
           <div className="text-xl font-bold font-mono text-amber-800">
             ₹{totalOutstandingDue.toFixed(2)}
@@ -296,7 +296,7 @@ export default function InvoicesPage() {
                 <th className="py-3 px-4">Retailer Outlet</th>
                 <th className="py-3 px-4">Dispatch Route</th>
                 <th className="py-3 px-4 text-right">Net Billed (₹)</th>
-                <th className="py-3 px-4">Settlement Status</th>
+                <th className="py-3 px-4">Payment Status</th>
                 <th className="py-3 px-4">Version</th>
                 <th className="py-3 px-6 text-right">Actions</th>
               </tr>

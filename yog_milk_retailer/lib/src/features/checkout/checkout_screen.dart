@@ -84,11 +84,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               size: 20,
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              'Checkout',
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+            Flexible(
+              child: Text(
+                'Checkout',
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],
@@ -244,10 +247,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 2,
                         children: [
                           Text(
-                            'SCHEDULED WINDOW',
+                            'ORDERING HOURS',
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.secondary,
                               fontWeight: FontWeight.w800,
@@ -255,7 +261,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               fontSize: 10,
                             ),
                           ),
-                          const SizedBox(width: 6),
                           Container(
                             width: 4,
                             height: 4,
@@ -264,9 +269,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 6),
                           Text(
-                            'Brahma Muhurta Batch',
+                            'Morning Batch',
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textSecondary,
                               fontSize: 10,
@@ -945,42 +949,55 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TOTAL PAYABLE',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textMuted,
-                        fontSize: 10,
-                        letterSpacing: 0.8,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'TOTAL PAYABLE',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textMuted,
+                          fontSize: 10,
+                          letterSpacing: 0.8,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '₹${cart.totalPayable.toStringAsFixed(2)}',
-                      style: AppTypography.headlineSmall.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w800,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '₹${cart.totalPayable.toStringAsFixed(2)}',
+                          style: AppTypography.headlineSmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.eco_rounded,
-                      color: AppColors.secondary,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Doorstep Dawn Chilled',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.eco_rounded,
+                        color: AppColors.secondary,
+                        size: 16,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'Doorstep Dawn Chilled',
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -48,7 +48,7 @@ const DrawerContent = React.forwardRef<
               {props["aria-label"] || "Slide-over Drawer"}
             </DialogPrimitive.Title>
             <DialogPrimitive.Description className="text-xs text-muted-foreground">
-              Operational details and action desk
+              Details and quick actions
             </DialogPrimitive.Description>
           </div>
           <DialogPrimitive.Close className="rounded-md p-1.5 text-muted-foreground hover:bg-dairy-surface-low hover:text-dairy-dark transition-colors">

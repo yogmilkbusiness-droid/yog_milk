@@ -199,8 +199,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
+                        Expanded(
+                          child: Row(
+                            children: [
                             Container(
                               width: 36,
                               height: 36,
@@ -218,27 +219,32 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Yog Milk',
-                                  style: AppTypography.titleMedium.copyWith(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w800,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Yog Milk',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.titleMedium.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'FROM NATURE TO NOURISH YOU',
-                                  style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.textMuted,
-                                    fontSize: 9,
-                                    letterSpacing: 0.5,
+                                  Text(
+                                    'FROM NATURE TO NOURISH YOU',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.labelSmall.copyWith(
+                                      color: AppColors.textMuted,
+                                      fontSize: 9,
+                                      letterSpacing: 0.5,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
+                        ),
                         ),
                         Row(
                           children: [
@@ -653,22 +659,24 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        Text(
-                                          'View Basket',
-                                          style:
-                                              AppTypography.titleSmall.copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w700,
+                                        Flexible(
+                                          child: Text(
+                                            'View Basket',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.titleSmall.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
+                                        const SizedBox(width: 6),
                                         Flexible(
                                           child: Text(
                                             '• ${cartState.totalUnits} items (${cartState.totalCrates} crates)',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style:
-                                                AppTypography.labelSmall.copyWith(
+                                            style: AppTypography.labelSmall.copyWith(
                                               color: AppColors.secondaryLight,
                                               fontWeight: FontWeight.w700,
                                             ),

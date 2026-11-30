@@ -190,44 +190,49 @@ class OrderDetailScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: AppRadius.radiusMd,
-                ),
-                child: const Icon(
-                  Icons.receipt_long_rounded,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'ORDER REFERENCE',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                      letterSpacing: 0.8,
-                    ),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLow,
+                    borderRadius: AppRadius.radiusMd,
                   ),
-                  Text(
-                    order.orderCode,
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
-                      fontFamily: 'monospace',
-                    ),
+                  child: const Icon(
+                    Icons.receipt_long_rounded,
+                    color: AppColors.primary,
+                    size: 20,
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ORDER REFERENCE',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textMuted,
+                          fontSize: 10,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      Text(
+                        order.orderCode,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleMedium.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           TextButton.icon(
             onPressed: () {
@@ -287,18 +292,25 @@ class OrderDetailScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Payment Pending',
-                            style: AppTypography.titleMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF602A00),
+                          Expanded(
+                            child: Text(
+                              'Payment Pending',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.titleMedium.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF602A00),
+                              ),
                             ),
                           ),
-                          Text(
-                            '₹${order.totalPayable.toStringAsFixed(2)}',
-                            style: AppTypography.titleLarge.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: const Color(0xFF602A00),
+                          const SizedBox(width: 8),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '₹${order.totalPayable.toStringAsFixed(2)}',
+                              style: AppTypography.titleLarge.copyWith(
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF602A00),
+                              ),
                             ),
                           ),
                         ],
@@ -321,26 +333,32 @@ class OrderDetailScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.secondary,
-                        shape: BoxShape.circle,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: AppColors.secondary,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Awaiting Dawn Handover',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: const Color(0xFF753400),
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Awaiting Dawn Handover',
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: const Color(0xFF753400),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   'Doorstep Cash (COD)',
                   style: AppTypography.labelSmall.copyWith(
@@ -553,24 +571,30 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.local_shipping_rounded,
-                    color: AppColors.secondary,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'DELIVERY DROP DETAILS',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.local_shipping_rounded,
+                      color: AppColors.secondary,
+                      size: 18,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        'DELIVERY DROP DETAILS',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Row(
                 children: [
                   Text(

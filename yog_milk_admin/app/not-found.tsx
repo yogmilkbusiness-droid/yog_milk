@@ -9,7 +9,7 @@ export default function NotFound() {
         <FileQuestion className="h-7 w-7" />
       </div>
       <h2 className="font-serif text-2xl font-bold text-dairy-dark">
-        Operational Desk Not Found
+        Page Not Found
       </h2>
       <p className="text-sm text-muted-foreground mt-2 max-w-md">
         The requested admin route, order record, or retailer profile does not exist or has been archived.

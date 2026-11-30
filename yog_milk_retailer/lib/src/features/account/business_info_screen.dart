@@ -93,7 +93,10 @@ class BusinessInfoScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -111,12 +114,15 @@ class BusinessInfoScreen extends ConsumerWidget {
                                   color: Color(0xFF2E7D32),
                                 ),
                                 const SizedBox(width: 3),
-                                Text(
-                                  'FSSAI Verified Retailer',
-                                  style: AppTypography.labelSmall.copyWith(
-                                    color: const Color(0xFF2E7D32),
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 9.5,
+                                Flexible(
+                                  child: Text(
+                                    'FSSAI Verified Retailer',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.labelSmall.copyWith(
+                                      color: const Color(0xFF2E7D32),
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 9.5,
+                                    ),
                                   ),
                                 ),
                               ],

@@ -187,7 +187,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               child: _buildMetricTile(
                 title: 'Avg Drop',
                 value: '₹${overview.avgDrop.toStringAsFixed(0)}',
-                badgeText: 'Pure Vedic',
+                badgeText: '100% Pure',
                 badgeColor: AppColors.primary,
                 badgeIcon: Icons.spa_rounded,
               ),
@@ -380,17 +380,14 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  Text(
-                    'Cleared (Online): ',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    '₹${summary.clearedAmount.toStringAsFixed(0)}',
-                    style: AppTypography.labelSmall.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                  Flexible(
+                    child: Text(
+                      'Cleared (Online): ₹${summary.clearedAmount.toStringAsFixed(0)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -859,7 +856,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'PURE SATTVIC ORIGIN',
+                  'PURE FARM ORIGIN',
                   style: AppTypography.labelSmall.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.primary,
@@ -867,7 +864,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   ),
                 ),
                 Text(
-                  '100% Single-origin A2 Vedic Gir cow farm records. Sourced with reverence from Devlali, Nashik.',
+                  '100% pure A2 Gir cow milk from our farms in Devlali, Nashik.',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 10.5,

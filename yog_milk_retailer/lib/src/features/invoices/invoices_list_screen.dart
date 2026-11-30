@@ -164,12 +164,15 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                         children: [
                           const Icon(Icons.calendar_today_rounded, size: 12, color: AppColors.primary),
                           const SizedBox(width: 4),
-                          Text(
-                            'Cycle: Oct 2026',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
+                          Flexible(
+                            child: Text(
+                              'Cycle: Oct 2026',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                         ],

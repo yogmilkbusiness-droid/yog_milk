@@ -165,7 +165,7 @@ export default function PaymentsPage() {
   };
 
   const exportLedger = () => {
-    showToast("Exported payments reconciliation ledger: yog_milk_payments_ledger.csv");
+    showToast("Downloaded payments report: yog_milk_payments_ledger.csv");
   };
 
   return (
@@ -182,12 +182,12 @@ export default function PaymentsPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-dairy-subtle">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-1">
-            <span>Operations Console</span>
+            <span>Admin</span>
             <span>/</span>
-            <span className="text-primary font-semibold">Payments &amp; Reconciliation</span>
+            <span className="text-primary font-semibold">Payments &amp; Cash (COD)</span>
           </div>
           <h1 className="font-serif text-2xl lg:text-3xl font-bold text-primary tracking-tight">
-            Payments &amp; Reconciliation
+            Payments &amp; Cash (COD)
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Manage daily consignment settlements, Cash on Delivery collections, and payment pending blocked accounts.

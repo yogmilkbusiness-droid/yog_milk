@@ -71,7 +71,7 @@ function LoginContent() {
         <div className="flex items-center gap-3">
           <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-dairy-subtle text-dairy-dark shadow-xs text-xs font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Cold-Chain Telemetry: 3.8°C Nominal</span>
+            <span>Chiller Temp: 3.8°C Normal</span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold px-2.5 py-1 rounded-lg bg-dairy-surface-low border border-dairy-subtle">
             <Lock className="h-3.5 w-3.5 text-primary" />
@@ -87,14 +87,14 @@ function LoginContent() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-dairy-subtle shadow-xs mb-3">
             <Warehouse className="h-3.5 w-3.5 text-secondary" />
             <span className="text-xs font-bold text-primary tracking-wider uppercase">
-              Operational Authentication Matrix
+              Admin Sign In
             </span>
           </div>
           <h1 className="font-serif text-3xl md:text-4xl text-primary font-bold tracking-tight mb-2">
-            Internal Fleet &amp; Facility Access
+            Staff &amp; Team Login
           </h1>
           <p className="text-xs md:text-sm text-muted-foreground">
-            B2B bulk dairy dispatch management, cash on delivery reconciliation, and cold-chain compliance.
+            Manage daily dairy orders, driver deliveries, and cash payments.
           </p>
 
           {/* Interactive State Tab Switcher for Stitch Reference Fidelity */}
@@ -366,10 +366,10 @@ function LoginContent() {
                   <AlertOctagon className="h-6 w-6" />
                 </div>
                 <h2 className="font-serif text-2xl font-bold text-rose-800">
-                  Access Unauthorized
+                  Access Denied
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Your credentials do not possess dispatch authorization for Western India Hub
+                  Your account does not have access to this admin panel
                 </p>
               </div>
 

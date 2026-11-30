@@ -193,12 +193,12 @@ export default function NotificationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            <span>Operations Console</span>
+            <span>Admin</span>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">Communications & Telemetry</span>
+            <span className="text-[#051256] font-bold">Alerts &amp; Messages</span>
           </div>
           <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
-            Notification Center & Operational Broadcasts
+            Alerts &amp; Messages
           </h1>
         </div>
 

@@ -194,11 +194,11 @@ void main() {
       expect(hi.account, equals('खाता'));
       expect(mr.account, equals('खाते'));
 
-      expect(en.myPurchases, equals('My Purchases'));
+      expect(en.myPurchases, equals('My Orders Summary'));
       expect(hi.myPurchases, equals('मेरी खरीदारी'));
       expect(mr.myPurchases, equals('माझी खरेदी'));
 
-      expect(en.deliveryAddresses, equals('Delivery Addresses & Drop Point'));
+      expect(en.deliveryAddresses, equals('Delivery Addresses'));
       expect(hi.deliveryAddresses, equals('वितरण पते एवं ड्रॉप पॉइंट'));
       expect(mr.deliveryAddresses, equals('डिलिव्हरी पत्ते आणि ड्रॉप पॉईंट'));
     });
@@ -222,23 +222,23 @@ void main() {
       expect(find.text('Total Drops'), findsOneWidget);
       expect(find.text('Avg Drop'), findsOneWidget);
 
-      // Verify Settlement Health
-      expect(find.text('Settlement Ratio'), findsOneWidget);
+      // Verify Payment Summary
+      expect(find.text('Paid Orders'), findsOneWidget);
       expect(find.textContaining('Cleared (Online):'), findsOneWidget);
       expect(find.textContaining('COD Due:'), findsOneWidget);
 
-      // Verify Weekly Spend Rhythm
-      expect(find.text('Weekly Spend Rhythm'), findsOneWidget);
+      // Verify Weekly Spend
+      expect(find.text('Weekly Spend'), findsOneWidget);
       expect(find.text('W1'), findsOneWidget);
       expect(find.text('W4 (Now)'), findsOneWidget);
 
       // Verify Farm Staples Basket
-      expect(find.text('Farm Staples Basket'), findsOneWidget);
+      expect(find.text('Most Ordered Items'), findsOneWidget);
 
       // Verify Recent Drops and Purity Card by scrolling down
-      await tester.scrollUntilVisible(find.text('PURE SATTVIC ORIGIN'), 300);
+      await tester.scrollUntilVisible(find.text('PURE FARM ORIGIN'), 300);
       expect(find.text('Recent Drops & History'), findsOneWidget);
-      expect(find.text('PURE SATTVIC ORIGIN'), findsOneWidget);
+      expect(find.text('PURE FARM ORIGIN'), findsOneWidget);
     });
   });
 
@@ -261,10 +261,10 @@ void main() {
       expect(find.text('YM-CUST-84920'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
 
-      // Orders & Finance section
-      expect(find.text('ORDERS & FINANCE'), findsOneWidget);
-      expect(find.text('My Purchases'), findsOneWidget);
-      expect(find.text('Delivery Addresses & Drop Point'), findsOneWidget);
+      // Orders & Payments section
+      expect(find.text('ORDERS & PAYMENTS'), findsOneWidget);
+      expect(find.text('My Orders Summary'), findsOneWidget);
+      expect(find.text('Delivery Addresses'), findsOneWidget);
 
       // Language Switcher Chips
       expect(find.text('English'), findsOneWidget);
@@ -295,7 +295,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(const AddressManagementScreen(), container));
       await tester.pumpAndSettle();
 
-      expect(find.text('Delivery Addresses & Drop Point'), findsOneWidget);
+      expect(find.text('Delivery Addresses'), findsOneWidget);
       expect(find.text('Default Drop'), findsOneWidget);
       expect(find.text('Main Dairy Booth (Primary Drop Point)'), findsOneWidget);
 
@@ -327,7 +327,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(const BusinessInfoScreen(), container));
       await tester.pumpAndSettle();
 
-      expect(find.text('Business & FSSAI Information'), findsOneWidget);
+      expect(find.text('Shop & FSSAI Details'), findsOneWidget);
       expect(find.text('Om Sai Dairy & Sweets'), findsOneWidget);
       expect(find.text('FSSAI Verified Retailer'), findsOneWidget);
       expect(find.text('21522026000412'), findsOneWidget);

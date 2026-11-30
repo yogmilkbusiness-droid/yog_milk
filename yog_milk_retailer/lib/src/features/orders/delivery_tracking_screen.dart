@@ -615,17 +615,21 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  stage.$2,
-                                  style: AppTypography.titleSmall.copyWith(
-                                    fontWeight: isCurrent
-                                        ? FontWeight.w900
-                                        : FontWeight.w700,
-                                    color: isCompleted
-                                        ? AppColors.primary
-                                        : AppColors.textMuted,
+                                Expanded(
+                                  child: Text(
+                                    stage.$2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.titleSmall.copyWith(
+                                      fontWeight: isCurrent
+                                          ? FontWeight.w900
+                                          : FontWeight.w700,
+                                      color: isCompleted
+                                          ? AppColors.primary
+                                          : AppColors.textMuted,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 6),
                                 if (isCurrent)
                                   Container(
                                     padding: const EdgeInsets.symmetric(

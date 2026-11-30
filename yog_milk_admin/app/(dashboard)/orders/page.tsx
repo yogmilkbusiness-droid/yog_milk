@@ -245,7 +245,7 @@ export default function OrdersPage() {
             Live Orders Management
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Monitor daily B2B dairy fulfillment, payments verification, and dispatch delivery status across Western Maharashtra routes.
+            Track daily dairy orders, payment status, and driver deliveries.
           </p>
         </div>
 

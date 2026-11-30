@@ -386,7 +386,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      'Pure A2 Sattvic Guarantee • Encrypted Account Data',
+                      'Pure A2 Farm Milk • Safe Account Data',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,

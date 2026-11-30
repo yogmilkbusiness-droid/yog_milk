@@ -58,11 +58,14 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
           children: [
             const Icon(Icons.spa_rounded, color: AppColors.secondary, size: 20),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              'Payment History',
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+            Flexible(
+              child: Text(
+                'Payment History',
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ],
@@ -169,7 +172,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Sattvic Settlement Ledger',
+                        'Payment Summary',
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w700,
@@ -288,12 +291,15 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Active COD Due',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: pendingTotal > 0 ? AppColors.secondary : AppColors.textMuted,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
+                          Expanded(
+                            child: Text(
+                              'Active COD Due',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: pendingTotal > 0 ? AppColors.secondary : AppColors.textMuted,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                           if (pendingTotal > 0)
@@ -518,7 +524,10 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Row(
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -547,34 +556,33 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                                     : AppColors.statusError,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            isSettled
-                                ? 'Paid'
-                                : isPending
-                                    ? 'Pending COD'
-                                    : 'Failed',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: isSettled
-                                  ? AppColors.primary
+                          Flexible(
+                            child: Text(
+                              isSettled
+                                  ? 'Paid'
                                   : isPending
-                                      ? AppColors.secondary
-                                      : AppColors.statusError,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 10,
+                                      ? 'Pending COD'
+                                      : 'Failed',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: isSettled
+                                    ? AppColors.primary
+                                    : isPending
+                                        ? AppColors.secondary
+                                        : AppColors.statusError,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Flexible(
-                      child: Text(
-                        '₹${payment.amount.toStringAsFixed(2)}',
-                        style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: isFailed ? AppColors.statusError : AppColors.primary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                    Text(
+                      '₹${payment.amount.toStringAsFixed(2)}',
+                      style: AppTypography.titleMedium.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: isFailed ? AppColors.statusError : AppColors.primary,
                       ),
                     ),
                   ],
@@ -759,29 +767,39 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: AppColors.textMuted),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textMuted,
-                fontSize: 10,
+        Expanded(
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 13, color: AppColors.textMuted),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        Text(
-          value,
-          style: (isMonospace ? AppTypography.labelSmall : AppTypography.bodySmall).copyWith(
-            fontWeight: FontWeight.w600,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.right,
+            style: (isMonospace ? AppTypography.labelSmall : AppTypography.bodySmall).copyWith(
+              fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
             fontSize: 11,
             fontFamily: isMonospace ? 'monospace' : null,
           ),
+        ),
         ),
       ],
     );

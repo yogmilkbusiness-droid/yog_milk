@@ -116,10 +116,13 @@ class ApprovalPendingScreen extends ConsumerWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  'Application Reference',
-                                  style: AppTypography.bodySmall,
+                                Expanded(
+                                  child: Text(
+                                    'Application Reference',
+                                    style: AppTypography.bodySmall,
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   '#APP-2026-7719',
                                   style: AppTypography.titleSmall.copyWith(
@@ -133,10 +136,13 @@ class ApprovalPendingScreen extends ConsumerWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  'Expected Turnaround',
-                                  style: AppTypography.bodySmall,
+                                Expanded(
+                                  child: Text(
+                                    'Expected Turnaround',
+                                    style: AppTypography.bodySmall,
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Within 24 Hours',
                                   style: AppTypography.titleSmall.copyWith(
@@ -165,11 +171,14 @@ class ApprovalPendingScreen extends ConsumerWidget {
                             color: AppColors.primary,
                           ),
                           const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            'Support: ${AppConstants.supportPhone}',
-                            style: AppTypography.labelMedium.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
+                          Flexible(
+                            child: Text(
+                              'Support: ${AppConstants.supportPhone}',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.labelMedium.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -218,22 +227,22 @@ class ApprovalPendingScreen extends ConsumerWidget {
         children: [
           _buildTimelineItem(
             step: 1,
-            title: 'Profile & FSSAI Submitted',
-            subtitle: 'Commercial credentials received',
+            title: 'Shop & FSSAI Details Sent',
+            subtitle: 'Details received by our team',
             isCompleted: true,
           ),
           const SizedBox(height: AppSpacing.md),
           _buildTimelineItem(
             step: 2,
-            title: 'Operations Review & Route Allocation',
-            subtitle: 'Driver route and delivery window assignment in progress',
+            title: 'Account Review & Approval',
+            subtitle: 'Our team is checking your shop details',
             isCurrent: true,
           ),
           const SizedBox(height: AppSpacing.md),
           _buildTimelineItem(
             step: 3,
-            title: 'Bulk Wholesale Ordering Activated',
-            subtitle: 'You will receive an SMS when ordering window opens',
+            title: 'Start Ordering',
+            subtitle: 'You will get an SMS when your account is approved',
             isUpcoming: true,
           ),
         ],

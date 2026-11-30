@@ -21,10 +21,10 @@ export default function Error({
         <AlertTriangle className="h-7 w-7" />
       </div>
       <h2 className="font-serif text-2xl font-bold text-dairy-dark">
-        Operational Error Occurred
+        Something Went Wrong
       </h2>
       <p className="text-sm text-muted-foreground mt-2 max-w-md">
-        An unexpected error occurred while rendering this operational desk:{" "}
+        Something went wrong while loading this page:{" "}
         <span className="font-mono text-xs text-red-700 bg-red-50 px-1 py-0.5 rounded">
           {error.message || "Unknown error"}
         </span>

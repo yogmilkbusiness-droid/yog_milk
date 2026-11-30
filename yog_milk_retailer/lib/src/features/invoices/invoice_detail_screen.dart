@@ -519,21 +519,30 @@ class InvoiceDetailScreen extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: AppTypography.labelSmall.copyWith(color: AppColors.textMuted, fontSize: 10),
+        Expanded(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelSmall.copyWith(color: AppColors.textMuted, fontSize: 10),
+          ),
         ),
-        Row(
-          children: [
-            Text(
-              value,
-              style: (isMonospace ? AppTypography.titleSmall : AppTypography.bodySmall).copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-                fontSize: 11,
-                fontFamily: isMonospace ? 'monospace' : null,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  overflow: TextOverflow.ellipsis,
+                  style: (isMonospace ? AppTypography.titleSmall : AppTypography.bodySmall).copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                    fontSize: 11,
+                    fontFamily: isMonospace ? 'monospace' : null,
+                  ),
+                ),
               ),
-            ),
             if (canCopy && context != null) ...[
               const SizedBox(width: 4),
               InkWell(
@@ -547,6 +556,7 @@ class InvoiceDetailScreen extends ConsumerWidget {
               ),
             ],
           ],
+        ),
         ),
       ],
     );
@@ -573,12 +583,15 @@ class InvoiceDetailScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          value,
-          style: (isBold ? AppTypography.titleSmall : AppTypography.labelSmall).copyWith(
-            fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
-            color: valueColor ?? AppColors.textPrimary,
-            fontFamily: isMonospace ? 'monospace' : null,
+        Flexible(
+          child: Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: (isBold ? AppTypography.titleSmall : AppTypography.labelSmall).copyWith(
+              fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
+              color: valueColor ?? AppColors.textPrimary,
+              fontFamily: isMonospace ? 'monospace' : null,
+            ),
           ),
         ),
       ],

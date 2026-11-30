@@ -416,12 +416,15 @@ class InvoicePreviewScreen extends ConsumerWidget {
                                 children: [
                                   const Icon(Icons.eco_rounded, size: 14, color: AppColors.secondary),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    'Unadulterated Pure Vedic A2 Produce',
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 10,
+                                  Flexible(
+                                    child: Text(
+                                      'Unadulterated Pure Vedic A2 Produce',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 10,
+                                      ),
                                     ),
                                   ),
                                 ],

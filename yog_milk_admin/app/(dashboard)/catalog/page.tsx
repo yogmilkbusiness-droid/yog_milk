@@ -783,13 +783,10 @@ export default function CatalogPage() {
         <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
         <div className="text-xs text-muted-foreground leading-relaxed">
           <p className="font-bold text-dairy-dark mb-0.5">
-            Historical Order Snapshot Integrity &amp; Agricultural Billing Governance
+            Past Order Price Safety &amp; Non-GST Billing
           </p>
           <p>
-            When product pricing, pack size, or descriptions are updated in this catalog, the changes
-            apply strictly to new cart additions and future retailer orders. Historical placed orders,
-            dispatched crates, and generated non-GST commercial invoices retain their original immutable price
-            and SKU snapshots.
+            When you update a product price or pack size here, the new price applies only to new orders. Past orders and already-issued bills keep their original prices.
           </p>
         </div>
       </div>

@@ -155,8 +155,8 @@ void main() {
 
       expect(find.text('Gir Cow Full Cream Milk'), findsWidgets);
       expect(find.text('Product Specifications'), findsOneWidget);
-      expect(find.text('Purity Standards'), findsOneWidget);
-      expect(find.text('Vedic Heritage & Provenance'), findsOneWidget);
+      expect(find.text('Quality Standards'), findsOneWidget);
+      expect(find.text('Farm Origin & Quality'), findsOneWidget);
       expect(find.text('Purity & Lab Guarantee'), findsOneWidget);
       expect(find.text('Bulk Dawn Drop'), findsOneWidget);
 
@@ -177,9 +177,9 @@ void main() {
 
       expect(find.text('Your Morning Basket'), findsOneWidget);
       expect(find.text('Bill Summary'), findsOneWidget);
-      expect(find.text('Items Subtotal'), findsOneWidget);
+      expect(find.text('Items Total'), findsOneWidget);
       expect(find.text('Commercial Non-GST Bill (Rule 4.5)'), findsOneWidget);
-      expect(find.text('Dawn Delivery Destination'), findsOneWidget);
+      expect(find.text('Delivery Address'), findsOneWidget);
       expect(find.text('100% A2 Tested'), findsOneWidget);
       expect(find.text('4°C Cold Chain'), findsOneWidget);
       // Enforces Rule 4.4: Active pending unpaid COD order restricts checkout

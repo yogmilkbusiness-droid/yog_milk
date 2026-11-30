@@ -295,7 +295,7 @@ export default function DeliveriesPage() {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Filter by consignment ID, order code, outlet, area, or driver..."
+          placeholder="Search by delivery ID, order code, shop, area, or driver..."
           className="w-full pl-9 pr-3 py-2 bg-white border border-dairy-subtle rounded-xl text-xs text-dairy-dark placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
         />
       </div>
@@ -324,7 +324,7 @@ export default function DeliveriesPage() {
                 <div className="space-y-3 pt-3 overflow-y-auto max-h-[680px] pr-1">
                   {col.items.length === 0 ? (
                     <div className="py-8 text-center text-muted-foreground text-xs italic">
-                      No consignments in this stage
+                      No deliveries in this stage
                     </div>
                   ) : (
                     col.items.map((c) => (
@@ -417,7 +417,7 @@ export default function DeliveriesPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-dairy-surface-low text-muted-foreground uppercase text-[10px] font-bold tracking-wider border-b border-dairy-subtle">
-                  <th className="py-3 px-6">Consignment ID</th>
+                  <th className="py-3 px-6">Delivery ID</th>
                   <th className="py-3 px-4">Order Code</th>
                   <th className="py-3 px-4">Retailer Outlet</th>
                   <th className="py-3 px-4">Driver &amp; Van Info</th>

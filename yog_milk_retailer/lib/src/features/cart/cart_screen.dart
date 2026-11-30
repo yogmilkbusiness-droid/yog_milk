@@ -195,7 +195,7 @@ class CartScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'A2 Sattvic Batch',
+                          'Fresh Morning Batch',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,

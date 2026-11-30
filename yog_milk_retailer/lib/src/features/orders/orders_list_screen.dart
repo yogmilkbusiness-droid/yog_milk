@@ -103,24 +103,28 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Your Orders',
-                            style: AppTypography.headlineMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Your Orders',
+                              style: AppTypography.headlineMedium.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'Batches dispatched fresh daily at dawn',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
+                            Text(
+                              'Batches dispatched fresh daily at dawn',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         width: 40,
                         height: 40,
@@ -309,16 +313,20 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    order.orderCode,
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
-                      fontFamily: 'monospace',
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        order.orderCode,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleMedium.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
                     ),
-                  ),
                   const SizedBox(width: 4),
                   IconButton(
                     icon: const Icon(
@@ -339,6 +347,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                     },
                   ),
                 ],
+              ),
               ),
               Row(
                 children: [

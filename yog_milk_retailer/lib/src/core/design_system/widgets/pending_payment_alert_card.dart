@@ -72,7 +72,7 @@ class PendingPaymentAlertCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'New order submissions are temporarily paused. You have an outstanding balance on Order #$orderCode ($paymentMethod). Once this payment is recorded by our accounts team, your ordering capability will resume immediately.',
+            'You cannot place a new order yet. You have an unpaid bill on Order #$orderCode ($paymentMethod). Once our team marks this paid, you can order again.',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.onStatusError,
               height: 1.4,

@@ -71,7 +71,7 @@ export function NotificationPanel() {
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-secondary" />
                 <h3 className="font-serif font-bold text-sm text-dairy-dark">
-                  Operational Alerts
+                  Alerts &amp; Updates
                 </h3>
                 {unreadCount > 0 && (
                   <span className="text-[10px] bg-secondary/10 text-secondary font-bold px-2 py-0.5 rounded-full">
@@ -206,10 +206,10 @@ export function NotificationPanel() {
                   <CheckCheck className="h-5 w-5" />
                 </div>
                 <p className="font-semibold text-dairy-dark">
-                  Cold-Chain Telemetry Nominal
+                  Chiller Temp Normal
                 </p>
                 <p className="text-[11px]">
-                  All 4 cold-room silos (Nashik, Hadapsar, Kothrud, Satara) reading within 3.8°C – 4.2°C target range.
+                  All 4 cold-room tanks (Nashik, Hadapsar, Kothrud, Satara) are steady at 3.8°C – 4.2°C.
                 </p>
               </div>
             )}
@@ -222,7 +222,7 @@ export function NotificationPanel() {
               onClick={() => setIsOpen(false)}
               className="text-xs font-bold text-primary hover:text-secondary flex items-center justify-center gap-1"
             >
-              <span>View All Operational Broadcasts</span>
+              <span>View All Alerts</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>

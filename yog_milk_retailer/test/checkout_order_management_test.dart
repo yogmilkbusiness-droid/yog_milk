@@ -124,7 +124,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Checkout'), findsOneWidget);
-      expect(find.text('SCHEDULED WINDOW'), findsOneWidget);
+      expect(find.text('ORDERING HOURS'), findsOneWidget);
       expect(find.text('Tomorrow Dawn · 5:30 AM – 7:00 AM'), findsOneWidget);
       expect(find.text('DAWN DELIVERY DROP POINT'), findsOneWidget);
       expect(find.text('Select Payment Option'), findsOneWidget);

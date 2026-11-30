@@ -182,8 +182,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           // Floating Badges Row
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 6,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -196,6 +198,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     border: Border.all(color: AppColors.borderSubtle),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
                         Icons.workspace_premium_rounded,
@@ -203,11 +206,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         size: 16,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        '100% Desi Dairy Sanctuary',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Text(
+                          '100% Desi Dairy Sanctuary',
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -341,10 +347,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              '• Whole Fresh ${product.categoryName}',
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textSecondary,
+            Expanded(
+              child: Text(
+                '• Whole Fresh ${product.categoryName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ],
@@ -389,22 +399,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '₹${product.wholesalePrice.toStringAsFixed(2)}',
-                            style: AppTypography.headlineMedium.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w800,
+                        Flexible(
+                          flex: 2,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '₹${product.wholesalePrice.toStringAsFixed(2)}',
+                              style: AppTypography.headlineMedium.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          '/ unit',
+                        Flexible(
+                          child: Text(
+                            '/ unit',
+                            overflow: TextOverflow.ellipsis,
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSecondary,
                           ),
+                        ),
                         ),
                       ],
                     ),
@@ -451,7 +468,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ('Zero Hormones', Icons.verified_rounded),
       ('Sanitized Packaging', Icons.sanitizer_rounded),
       ('Tested for 26 Adulterants', Icons.science_rounded),
-      ('Sattvic Certified', Icons.workspace_premium_rounded),
+      ('Purity Checked', Icons.workspace_premium_rounded),
     ];
 
     return Column(
@@ -460,15 +477,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Purity Standards',
-              style: AppTypography.titleSmall.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Text(
+                'Quality Standards',
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.titleSmall.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
-              'Sattvic Certified',
+              'Purity Checked',
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.secondary,
                 fontWeight: FontWeight.w700,
@@ -528,18 +549,21 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             children: [
               const Icon(Icons.spa_rounded, color: AppColors.primary, size: 20),
               const SizedBox(width: AppSpacing.xs),
-              Text(
-                'Vedic Heritage & Provenance',
-                style: AppTypography.titleMedium.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  'Farm Origin & Quality',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Sourced directly from native Western Maharashtra grazing herds in Satara and Nashik. Chilled to 4°C within 45 minutes of dawn milking and packed without synthetic homogenization or preservatives.',
+            'Fresh milk from local farms in Satara and Nashik. Chilled to 4°C within 45 minutes of morning milking and packed with zero preservatives.',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
               height: 1.5,
@@ -858,10 +882,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Next dispatch: Tomorrow Dawn 5:30 AM drop',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                Flexible(
+                  child: Text(
+                    'Next dispatch: Tomorrow Dawn 5:30 AM drop',
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ],

@@ -57,11 +57,11 @@ export default function DashboardOverviewPage() {
               Operations Dashboard
             </h1>
             <span className="px-2.5 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold">
-              Vedic Pure Batch #29A
+              Morning Batch #29A
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Dawn &amp; morning batch fulfillment overview · Nashik Central Cold-Chain Hub
+            Today&apos;s morning orders &amp; delivery summary · Nashik Hub
           </p>
         </div>
 
@@ -108,14 +108,14 @@ export default function DashboardOverviewPage() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
             <span className="font-serif font-bold text-xs sm:text-sm text-primary">
-              Operational Governance &amp; Policy Alignment Verified
+              Daily Store Rules &amp; Billing Active
             </span>
             <Badge variant="delivered" showDot>
-              v2.0 Master Spec
+              v2.0 Rules
             </Badge>
           </div>
           <p className="text-[11px] text-muted-foreground max-w-2xl leading-relaxed">
-            Strict 0-Credit Rule Enforced • Independent Triad Lifecycles (Order, Payment, Delivery) • Automated Recurring Ordering Gate (07:00 – 17:00 IST) • Commercial Non-GST Direct Farmer Invoicing.
+            No Credit Allowed • Separate Order, Payment &amp; Delivery Status • Auto Ordering Hours (07:00 – 17:00 IST) • Non-GST Farm Bills.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
@@ -155,7 +155,7 @@ export default function DashboardOverviewPage() {
           <div className="absolute -right-2 -top-2 w-6 h-6 bg-amber-100 rounded-full flex items-center justify-center">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
           </div>
-          <span className="text-xs font-bold text-amber-900">Awaiting Action</span>
+          <span className="text-xs font-bold text-amber-900">Needs Action</span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold font-mono text-amber-700">
               {metrics.awaitingActionCount}
