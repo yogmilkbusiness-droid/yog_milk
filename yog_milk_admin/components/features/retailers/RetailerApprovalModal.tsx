@@ -1,36 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   X,
   CheckCircle2,
   FileText,
-  Truck,
-  Clock,
   ShieldCheck,
-  Building2,
-  User,
-  Phone,
-  MapPin,
-  Milk,
+  AlertCircle,
 } from "lucide-react";
-import { Retailer } from "@/lib/contracts/retailer";
-import { useAdminAuth } from "@/components/auth/AuthContext";
+import { RetailerDocument } from "@/lib/contracts/retailer";
 
-interface RetailerApprovalModalProps {
-  retailer: Retailer;
-  isOpen: boolean;
-  onClose: () => void;
-  onApprove: (routeId: string, routeName: string, slot: string) => void;
+export interface RetailerApprovalModalTarget {
+  id: string;
+  ownerName: string;
+  businessName: string;
+  accountCode: string;
+  phone: string;
+  area: string;
+  city: string;
+  dailyMilkDemandLiters: number;
+  deliverySlot: string;
+  documents?: RetailerDocument[];
 }
 
-const AVAILABLE_ROUTES = [
-  { id: "ROUTE-01-HADAPSAR", name: "Route 1 - Hadapsar Central Hub (Van #01)", capacity: "82% Capacity" },
-  { id: "ROUTE-02-KOTHRUD", name: "Route 2 - Kothrud & Paud (Van #02)", capacity: "74% Capacity" },
-  { id: "ROUTE-03-NASHIK-COLLEGE", name: "Route 3 - College Road (Van #03)", capacity: "68% Capacity" },
-  { id: "ROUTE-04-NASHIK-EAST", name: "Route 4 - Nashik East & Panchavati (Van #04)", capacity: "91% Capacity" },
-  { id: "ROUTE-05-CAMP", name: "Route 5 - Camp & Cantonment (Van #05)", capacity: "55% Capacity" },
-];
+interface RetailerApprovalModalProps {
+  retailer: RetailerApprovalModalTarget;
+  isOpen: boolean;
+  onClose: () => void;
+  onApprove: (slot: string) => void | Promise<void>;
+}
 
 export function RetailerApprovalModal({
   retailer,
@@ -38,26 +36,35 @@ export function RetailerApprovalModal({
   onClose,
   onApprove,
 }: RetailerApprovalModalProps) {
-  const { user } = useAdminAuth();
-  const [selectedRouteId, setSelectedRouteId] = useState(
-    retailer.assignedRouteId || AVAILABLE_ROUTES[0].id
-  );
   const [selectedSlot, setSelectedSlot] = useState(
     retailer.deliverySlot || "Dawn Slot (05:30 – 07:00 AM)"
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedSlot(retailer.deliverySlot || "Dawn Slot (05:30 – 07:00 AM)");
+      setLocalError(null);
+    }
+  }, [isOpen, retailer.deliverySlot]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalError(null);
     setIsSubmitting(true);
-    const route = AVAILABLE_ROUTES.find((r) => r.id === selectedRouteId) || AVAILABLE_ROUTES[0];
-    setTimeout(() => {
-      onApprove(route.id, route.name, selectedSlot);
-      setIsSubmitting(false);
+    try {
+      await onApprove(selectedSlot);
       onClose();
-    }, 400);
+    } catch (err) {
+      setLocalError(
+        err instanceof Error ? err.message : "Failed to approve retailer."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -87,6 +94,12 @@ export function RetailerApprovalModal({
 
         {/* Scrollable Content */}
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5 flex-1">
+          {localError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{localError}</span>
+            </div>
+          )}
           {/* Retailer Card */}
           <div className="p-4 rounded-xl bg-amber-50/60 border border-amber-200/80 flex items-start gap-3.5">
             <div className="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
@@ -163,25 +176,8 @@ export function RetailerApprovalModal({
             </div>
           </div>
 
-          {/* Route & Delivery Allocation */}
+          {/* Delivery Slot */}
           <div className="space-y-4 pt-2 border-t border-dairy-subtle">
-            <div>
-              <label className="block text-xs font-bold text-dairy-dark mb-1">
-                Assigned Route &amp; Logistics Van <span className="text-rose-500">*</span>
-              </label>
-              <select
-                value={selectedRouteId}
-                onChange={(e) => setSelectedRouteId(e.target.value)}
-                className="w-full text-xs rounded-xl px-3 py-2.5 bg-dairy-surface-low border border-dairy-subtle focus:bg-white focus:border-primary outline-none font-medium"
-              >
-                {AVAILABLE_ROUTES.map((route) => (
-                  <option key={route.id} value={route.id}>
-                    {route.name} — {route.capacity}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             <div>
               <label className="block text-xs font-bold text-dairy-dark mb-1">
                 Dawn Delivery Slot <span className="text-rose-500">*</span>
@@ -211,14 +207,15 @@ export function RetailerApprovalModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-dairy-subtle text-xs font-semibold text-dairy-dark hover:bg-dairy-surface-low"
+              disabled={isSubmitting}
+              className="px-4 py-2 rounded-xl border border-dairy-subtle text-xs font-semibold text-dairy-dark hover:bg-dairy-surface-low disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
+              className="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>{isSubmitting ? "Activating..." : "Confirm & Approve Retailer"}</span>

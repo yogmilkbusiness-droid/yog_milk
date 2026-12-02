@@ -42,7 +42,7 @@ let adminUsersStore: AdminUser[] = [
     lastActive: "2026-10-31T14:48:00Z",
     permissions: {
       canManageCatalog: false,
-      canManageRetailers: false,
+      canManageRetailers: true,
       canProgessOrders: false,
       canAssignDeliveries: false,
       canRecordPayments: true,
@@ -63,11 +63,11 @@ let adminUsersStore: AdminUser[] = [
     lastActive: "2026-10-31T13:10:00Z",
     permissions: {
       canManageCatalog: false,
-      canManageRetailers: true,
+      canManageRetailers: false,
       canProgessOrders: true,
       canAssignDeliveries: true,
       canRecordPayments: false,
-      canManageSchedule: false,
+      canManageSchedule: true,
       canBroadcastNotifications: true,
       canViewAuditLogs: true,
       canManageSettings: false,

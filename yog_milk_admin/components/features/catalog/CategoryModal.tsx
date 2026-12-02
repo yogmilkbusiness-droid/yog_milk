@@ -8,8 +8,8 @@ import {
   Trash2,
   Eye,
   EyeOff,
-  Check,
   FolderTree,
+  AlertCircle,
 } from "lucide-react";
 import { ProductCategory } from "@/lib/contracts/product";
 import { cn } from "@/lib/utils";
@@ -18,9 +18,12 @@ interface CategoryModalProps {
   categories: ProductCategory[];
   isOpen: boolean;
   onClose: () => void;
-  onCreateCategory: (name: string, description: string) => void;
-  onUpdateCategory: (id: string, updates: Partial<ProductCategory>) => void;
-  onDeleteCategory: (id: string) => void;
+  onCreateCategory: (name: string, description: string) => void | Promise<void>;
+  onUpdateCategory: (
+    id: string,
+    updates: Partial<ProductCategory>
+  ) => void | Promise<void>;
+  onDeleteCategory: (id: string) => void | Promise<void>;
 }
 
 export function CategoryModal({
@@ -40,29 +43,84 @@ export function CategoryModal({
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
   if (!isOpen) return null;
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
-    onCreateCategory(newName, newDesc);
-    setNewName("");
-    setNewDesc("");
-    setIsAddingNew(false);
+    if (!newName.trim() || isSubmitting) return;
+    setLocalError(null);
+    setIsSubmitting(true);
+    try {
+      await onCreateCategory(newName.trim(), newDesc.trim());
+      setNewName("");
+      setNewDesc("");
+      setIsAddingNew(false);
+    } catch (err) {
+      setLocalError(
+        err instanceof Error ? err.message : "Failed to create category."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const startEdit = (cat: ProductCategory) => {
+    setLocalError(null);
     setEditingCatId(cat.id);
     setEditName(cat.name);
     setEditDesc(cat.description || "");
   };
 
-  const handleSaveEdit = (id: string) => {
-    onUpdateCategory(id, {
-      name: editName,
-      description: editDesc,
-    });
-    setEditingCatId(null);
+  const handleSaveEdit = async (id: string) => {
+    if (!editName.trim() || isSubmitting) return;
+    setLocalError(null);
+    setIsSubmitting(true);
+    try {
+      await onUpdateCategory(id, {
+        name: editName.trim(),
+        description: editDesc.trim(),
+      });
+      setEditingCatId(null);
+    } catch (err) {
+      setLocalError(
+        err instanceof Error ? err.message : "Failed to update category."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleToggleVisible = async (cat: ProductCategory) => {
+    if (isSubmitting) return;
+    setLocalError(null);
+    setIsSubmitting(true);
+    try {
+      await onUpdateCategory(cat.id, { isVisible: !cat.isVisible });
+    } catch (err) {
+      setLocalError(
+        err instanceof Error ? err.message : "Failed to update visibility."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (isSubmitting) return;
+    setLocalError(null);
+    setIsSubmitting(true);
+    try {
+      await onDeleteCategory(id);
+    } catch (err) {
+      setLocalError(
+        err instanceof Error ? err.message : "Failed to delete category."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -84,7 +142,8 @@ export function CategoryModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-dairy-dark"
+            disabled={isSubmitting}
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-dairy-dark disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -92,22 +151,39 @@ export function CategoryModal({
 
         {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-4 flex-1">
+          {localError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{localError}</span>
+            </div>
+          )}
+
           {/* Add New Category Action */}
           {!isAddingNew ? (
             <button
               type="button"
-              onClick={() => setIsAddingNew(true)}
-              className="w-full py-2.5 px-4 rounded-xl border border-dashed border-primary/40 hover:border-primary text-primary hover:bg-primary/5 text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+              disabled={isSubmitting}
+              onClick={() => {
+                setLocalError(null);
+                setIsAddingNew(true);
+              }}
+              className="w-full py-2.5 px-4 rounded-xl border border-dashed border-primary/40 hover:border-primary text-primary hover:bg-primary/5 text-xs font-bold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
             >
               <PlusCircle className="h-4 w-4" />
               <span>+ Create New Dairy Category</span>
             </button>
           ) : (
-            <form onSubmit={handleCreate} className="p-4 bg-dairy-surface-low rounded-xl border border-dairy-subtle space-y-3">
+            <form
+              onSubmit={handleCreate}
+              className="p-4 bg-dairy-surface-low rounded-xl border border-dairy-subtle space-y-3"
+            >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-primary">New Category Details</span>
+                <span className="font-bold text-xs text-primary">
+                  New Category Details
+                </span>
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={() => setIsAddingNew(false)}
                   className="text-xs text-muted-foreground hover:text-dairy-dark"
                 >
@@ -117,6 +193,7 @@ export function CategoryModal({
               <input
                 type="text"
                 required
+                disabled={isSubmitting}
                 placeholder="Category Name (e.g. Traditional Sweets)"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
@@ -124,6 +201,7 @@ export function CategoryModal({
               />
               <input
                 type="text"
+                disabled={isSubmitting}
                 placeholder="Short description..."
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
@@ -131,9 +209,10 @@ export function CategoryModal({
               />
               <button
                 type="submit"
-                className="px-4 py-1.5 bg-primary hover:bg-primary-container text-white rounded-lg text-xs font-bold"
+                disabled={isSubmitting}
+                className="px-4 py-1.5 bg-primary hover:bg-primary-container text-white rounded-lg text-xs font-bold disabled:opacity-50"
               >
-                Save Category
+                {isSubmitting ? "Saving..." : "Save Category"}
               </button>
             </form>
           )}
@@ -156,12 +235,14 @@ export function CategoryModal({
                     <div className="flex-1 space-y-2">
                       <input
                         type="text"
+                        disabled={isSubmitting}
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         className="w-full text-xs font-bold px-2 py-1 rounded border border-dairy-subtle bg-white"
                       />
                       <input
                         type="text"
+                        disabled={isSubmitting}
                         value={editDesc}
                         onChange={(e) => setEditDesc(e.target.value)}
                         className="w-full text-xs px-2 py-1 rounded border border-dairy-subtle bg-white"
@@ -169,13 +250,15 @@ export function CategoryModal({
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          onClick={() => handleSaveEdit(cat.id)}
-                          className="px-3 py-1 bg-primary text-white rounded text-[11px] font-bold"
+                          disabled={isSubmitting}
+                          onClick={() => void handleSaveEdit(cat.id)}
+                          className="px-3 py-1 bg-primary text-white rounded text-[11px] font-bold disabled:opacity-50"
                         >
-                          Save
+                          {isSubmitting ? "Saving..." : "Save"}
                         </button>
                         <button
                           type="button"
+                          disabled={isSubmitting}
                           onClick={() => setEditingCatId(null)}
                           className="px-2 py-1 text-muted-foreground text-[11px]"
                         >
@@ -208,12 +291,15 @@ export function CategoryModal({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() =>
-                            onUpdateCategory(cat.id, { isVisible: !cat.isVisible })
+                          disabled={isSubmitting}
+                          onClick={() => void handleToggleVisible(cat)}
+                          title={
+                            cat.isVisible
+                              ? "Storefront Visible"
+                              : "Hidden from Retailers"
                           }
-                          title={cat.isVisible ? "Storefront Visible" : "Hidden from Retailers"}
                           className={cn(
-                            "p-1.5 rounded-lg transition-colors",
+                            "p-1.5 rounded-lg transition-colors disabled:opacity-50",
                             cat.isVisible
                               ? "text-emerald-700 hover:bg-emerald-50"
                               : "text-muted-foreground hover:bg-dairy-surface-low"
@@ -228,18 +314,20 @@ export function CategoryModal({
 
                         <button
                           type="button"
+                          disabled={isSubmitting}
                           onClick={() => startEdit(cat)}
                           title="Edit Category Name"
-                          className="p-1.5 rounded-lg text-primary hover:bg-dairy-surface-low"
+                          className="p-1.5 rounded-lg text-primary hover:bg-dairy-surface-low disabled:opacity-50"
                         >
                           <Edit2 className="h-4 w-4" />
                         </button>
 
                         <button
                           type="button"
-                          onClick={() => onDeleteCategory(cat.id)}
+                          disabled={isSubmitting}
+                          onClick={() => void handleDelete(cat.id)}
                           title="Delete Category"
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 disabled:opacity-50"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -253,11 +341,12 @@ export function CategoryModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-dairy-surface-low border-t border-dairy-subtle flex justify-end">
+        <div className="px-6 py-3 bg-dairy-surface-low border-t border-dairy-subtle flex justify-end">
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container"
+            className="px-4 py-1.5 rounded-xl bg-white border border-dairy-subtle text-xs font-bold text-dairy-dark hover:bg-dairy-surface disabled:opacity-50"
           >
             Done
           </button>
@@ -266,4 +355,3 @@ export function CategoryModal({
     </div>
   );
 }
-

@@ -1,82 +1,163 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { AdminUser, AdminRole, ADMIN_PRESET_USERS } from "@/lib/mock/admin-auth";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import { useRouter } from "next/navigation";
+import { AdminRole } from "@/lib/contracts/settings";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  ADMIN_ROLE_LABELS,
+  AdminPermissions,
+  getPermissionsForRole,
+  verifyActiveAdminSession,
+} from "@/lib/auth/admin-rbac";
+
+export interface AdminSessionUser {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole | null;
+  roleLabel: string;
+  avatarText: string;
+  hubName: string;
+}
 
 interface AuthContextType {
-  user: AdminUser;
-  role: AdminRole;
+  user: AdminSessionUser;
+  role: AdminRole | null;
+  permissions: AdminPermissions | null;
   isAuthenticated: boolean;
-  switchRole: (role: AdminRole) => void;
-  login: (email?: string, role?: AdminRole) => void;
-  logout: () => void;
+  isLoading: boolean;
+  refreshSession: () => Promise<void>;
+  logout: () => Promise<void>;
 }
+
+const UNAUTHENTICATED_USER: AdminSessionUser = {
+  id: "",
+  name: "Unauthenticated",
+  email: "",
+  role: null,
+  roleLabel: "Signed Out",
+  avatarText: "--",
+  hubName: "YOG MILK Central Hub",
+};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_KEY = "yog_milk_admin_session_role";
+function computeInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "YM";
+  return parts
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [role, setRole] = useState<AdminRole>("OPERATIONS_MANAGER");
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const router = useRouter();
+  const [user, setUser] = useState<AdminSessionUser>(UNAUTHENTICATED_USER);
+  const [role, setRole] = useState<AdminRole | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
+  const syncFromSupabase = useCallback(async () => {
     try {
-      const savedRole = localStorage.getItem(STORAGE_KEY) as AdminRole;
-      if (savedRole && ADMIN_PRESET_USERS[savedRole]) {
-        setRole(savedRole);
-      }
-      const authState = localStorage.getItem("yog_milk_admin_logged_in");
-      if (authState === "false") {
+      const supabase = createSupabaseBrowserClient();
+      const result = await verifyActiveAdminSession(supabase);
+
+      if (!result.ok) {
+        if (result.reason !== "UNAUTHENTICATED") {
+          await supabase.auth.signOut();
+        }
+        setUser(UNAUTHENTICATED_USER);
+        setRole(null);
         setIsAuthenticated(false);
+        return;
       }
+
+      setRole(result.role);
+      setIsAuthenticated(true);
+      setUser({
+        id: result.user.id,
+        name: result.fullName,
+        email: result.email,
+        role: result.role,
+        roleLabel: ADMIN_ROLE_LABELS[result.role],
+        avatarText: computeInitials(result.fullName),
+        hubName: "YOG MILK Central Hub",
+      });
     } catch {
-      // Local storage not available (SSR)
+      setUser(UNAUTHENTICATED_USER);
+      setRole(null);
+      setIsAuthenticated(false);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
-  const switchRole = (newRole: AdminRole) => {
-    setRole(newRole);
-    setIsAuthenticated(true);
-    try {
-      localStorage.setItem(STORAGE_KEY, newRole);
-      localStorage.setItem("yog_milk_admin_logged_in", "true");
-    } catch {
-      // ignore
-    }
-  };
+  useEffect(() => {
+    void syncFromSupabase();
 
-  const login = (email?: string, targetRole?: AdminRole) => {
-    const roleToSet = targetRole || "OPERATIONS_MANAGER";
-    setRole(roleToSet);
-    setIsAuthenticated(true);
+    let subscription: { unsubscribe: () => void } | undefined;
     try {
-      localStorage.setItem(STORAGE_KEY, roleToSet);
-      localStorage.setItem("yog_milk_admin_logged_in", "true");
+      const supabase = createSupabaseBrowserClient();
+      const { data } = supabase.auth.onAuthStateChange((event) => {
+        if (
+          event === "SIGNED_IN" ||
+          event === "TOKEN_REFRESHED" ||
+          event === "USER_UPDATED"
+        ) {
+          void syncFromSupabase();
+        } else if (event === "SIGNED_OUT") {
+          setUser(UNAUTHENTICATED_USER);
+          setRole(null);
+          setIsAuthenticated(false);
+          setIsLoading(false);
+        }
+      });
+      subscription = data.subscription;
     } catch {
-      // ignore
+      setIsLoading(false);
     }
-  };
 
-  const logout = () => {
-    setIsAuthenticated(false);
+    return () => {
+      subscription?.unsubscribe();
+    };
+  }, [syncFromSupabase]);
+
+  const logout = useCallback(async () => {
     try {
-      localStorage.setItem("yog_milk_admin_logged_in", "false");
-    } catch {
-      // ignore
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+    } finally {
+      setUser(UNAUTHENTICATED_USER);
+      setRole(null);
+      setIsAuthenticated(false);
+      router.replace("/login");
+      router.refresh();
     }
-  };
+  }, [router]);
 
-  const user = ADMIN_PRESET_USERS[role];
+  const permissions = role ? getPermissionsForRole(role) : null;
 
   return (
     <AuthContext.Provider
       value={{
         user,
         role,
+        permissions,
         isAuthenticated,
-        switchRole,
-        login,
+        isLoading,
+        refreshSession: syncFromSupabase,
         logout,
       }}
     >
@@ -92,4 +173,3 @@ export function useAdminAuth() {
   }
   return context;
 }
-

@@ -51,3 +51,100 @@ export interface CatalogRepository {
   toggleActiveStatus(id: string): Promise<Product>;
   deleteProduct(id: string): Promise<boolean>;
 }
+
+// ============================================================================
+// Live Supabase Catalog Contracts (1:1 with PostgreSQL schema)
+// ============================================================================
+
+export interface CategoryRow {
+  id: string;
+  slug: string;
+  name_en: string;
+  name_hi: string | null;
+  name_mr: string | null;
+  description: string | null;
+  display_order: number;
+  is_visible: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductRow {
+  id: string;
+  sku: string;
+  category_id: string;
+  name_en: string;
+  name_hi: string | null;
+  name_mr: string | null;
+  description_en: string;
+  description_hi: string | null;
+  description_mr: string | null;
+  pack_size: string;
+  unit: string;
+  units_per_crate: number;
+  wholesale_price: string | number;
+  minimum_quantity: number;
+  quantity_increment: number;
+  fat_percentage: string | number | null;
+  snf_percentage: string | number | null;
+  stock_in_crates: number;
+  batch_code: string | null;
+  storage_condition: string | null;
+  image_url: string | null;
+  is_available: boolean;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+  categories?: { name_en: string } | Array<{ name_en: string }> | null;
+}
+
+export interface CatalogCategoryInput {
+  name: string;
+  slug?: string;
+  description?: string | null;
+  displayOrder?: number;
+  isVisible?: boolean;
+}
+
+export interface CatalogProductInput {
+  sku?: string;
+  name: string;
+  description?: string;
+  categoryId: string;
+  imageUrl?: string | null;
+  packSize: string;
+  unit: string;
+  price: number;
+  unitsPerCrate: number;
+  minimumQuantity: number;
+  quantityIncrement: number;
+  isAvailable: boolean;
+  isActive: boolean;
+  fatPercentage?: number | null;
+  snfPercentage?: number | null;
+  stockInCrates?: number;
+  batchCode?: string | null;
+  storageCondition?: string | null;
+  sortOrder?: number;
+}
+
+export interface LiveCatalogRepository {
+  getCategories(): Promise<ProductCategory[]>;
+  createCategory(input: CatalogCategoryInput): Promise<ProductCategory>;
+  updateCategory(
+    id: string,
+    updates: Partial<CatalogCategoryInput>
+  ): Promise<ProductCategory>;
+  deleteCategory(id: string): Promise<void>;
+  getProducts(): Promise<Product[]>;
+  createProduct(input: CatalogProductInput): Promise<Product>;
+  updateProduct(
+    id: string,
+    updates: Partial<CatalogProductInput>
+  ): Promise<Product>;
+  toggleAvailability(id: string, isAvailable: boolean): Promise<Product>;
+  toggleActiveStatus(id: string, isActive: boolean): Promise<Product>;
+  deleteProduct(id: string): Promise<void>;
+  uploadProductImage(file: File): Promise<string>;
+}

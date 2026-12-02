@@ -17,6 +17,7 @@ import { formatCurrency } from "@/lib/utils";
 interface ProductDetailModalProps {
   product: Product;
   isOpen: boolean;
+  canEdit?: boolean;
   onClose: () => void;
   onEdit: () => void;
 }
@@ -24,6 +25,7 @@ interface ProductDetailModalProps {
 export function ProductDetailModal({
   product,
   isOpen,
+  canEdit = true,
   onClose,
   onEdit,
 }: ProductDetailModalProps) {
@@ -35,12 +37,16 @@ export function ProductDetailModal({
         {/* Header */}
         <div className="px-6 py-4 bg-dairy-surface-low border-b border-dairy-subtle flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl overflow-hidden border border-dairy-subtle bg-white shrink-0">
-              <img
-                src={product.imageUrl}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
+            <div className="w-12 h-12 rounded-xl overflow-hidden border border-dairy-subtle bg-white shrink-0 flex items-center justify-center">
+              {product.imageUrl ? (
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Package className="h-5 w-5 text-muted-foreground" />
+              )}
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -165,17 +171,19 @@ export function ProductDetailModal({
           >
             Close
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onEdit();
-            }}
-            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs"
-          >
-            <Edit2 className="h-3.5 w-3.5" />
-            <span>Edit Product</span>
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onEdit();
+              }}
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs"
+            >
+              <Edit2 className="h-3.5 w-3.5" />
+              <span>Edit Product</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

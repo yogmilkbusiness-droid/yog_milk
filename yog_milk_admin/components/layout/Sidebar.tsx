@@ -261,7 +261,7 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
           </div>
           <button
             type="button"
-            onClick={logout}
+            onClick={() => void logout()}
             title="Log out"
             className="text-primary-on-container hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
           >
