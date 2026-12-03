@@ -65,7 +65,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       final isPublicOrAuthRoute = publicAuthRoutes.contains(loc);
 
-      // Protect all main retailer dashboard/ordering routes behind ACTIVE approval
+      if (loc == '/approval-pending') {
+        if (auth.isAuthenticated || auth.status == AuthStatus.pendingApproval) {
+          return '/home';
+        }
+        return '/welcome';
+      }
+
+      // Protect all main retailer dashboard/ordering routes behind ACTIVE account
       if (!isPublicOrAuthRoute && !auth.isAuthenticated) {
         switch (auth.status) {
           case AuthStatus.unauthenticated:
@@ -75,13 +82,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           case AuthStatus.profileIncomplete:
             return '/complete-profile';
           case AuthStatus.pendingApproval:
-            return '/approval-pending';
+          case AuthStatus.approved:
+            return null;
           case AuthStatus.suspended:
           case AuthStatus.rejected:
           case AuthStatus.deactivated:
             return '/account-status';
-          case AuthStatus.approved:
-            return null;
         }
       }
       return null;

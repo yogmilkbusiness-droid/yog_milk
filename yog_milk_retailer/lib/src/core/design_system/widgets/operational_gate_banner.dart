@@ -10,6 +10,8 @@ class OperationalGateBanner extends StatelessWidget {
   final bool isOpen;
   final String? closesAtTime; // e.g. "05:00 PM"
   final String? nextOpenTime; // e.g. "Tomorrow at 07:00 AM"
+  final String? closedReason;
+  final String? exceptionName;
   final VoidCallback? onInfoTap;
 
   const OperationalGateBanner({
@@ -17,6 +19,8 @@ class OperationalGateBanner extends StatelessWidget {
     required this.isOpen,
     this.closesAtTime,
     this.nextOpenTime,
+    this.closedReason,
+    this.exceptionName,
     this.onInfoTap,
   });
 
@@ -32,6 +36,13 @@ class OperationalGateBanner extends StatelessWidget {
     final textColor = isOpen
         ? AppColors.onStatusSuccess
         : AppColors.onStatusError;
+
+    final nextSuffix = (nextOpenTime != null && nextOpenTime!.isNotEmpty)
+        ? ' Next opening: $nextOpenTime.'
+        : '';
+    final closedBody = (closedReason != null && closedReason!.isNotEmpty)
+        ? '$closedReason$nextSuffix'
+        : 'The ordering window is closed. We’ll notify you when ordering opens again (${nextOpenTime ?? 'Tomorrow at 07:00 AM'}).';
 
     return Container(
       width: double.infinity,
@@ -61,7 +72,9 @@ class OperationalGateBanner extends StatelessWidget {
                 Text(
                   isOpen
                       ? 'Ordering Window Open'
-                      : 'Ordering Window Closed',
+                      : (exceptionName != null && exceptionName!.isNotEmpty
+                            ? 'Ordering Closed · $exceptionName'
+                            : 'Ordering Window Closed'),
                   style: AppTypography.titleMedium.copyWith(
                     color: textColor,
                     fontWeight: FontWeight.w700,
@@ -71,7 +84,7 @@ class OperationalGateBanner extends StatelessWidget {
                 Text(
                   isOpen
                       ? 'Orders accepted until ${closesAtTime ?? '05:00 PM'}. Fresh morning dispatch guaranteed.'
-                      : 'The ordering window is closed. We’ll notify you when ordering opens again (${nextOpenTime ?? 'Tomorrow at 07:00 AM'}).',
+                      : closedBody,
                   style: AppTypography.bodySmall.copyWith(
                     color: textColor.withValues(alpha: 0.9),
                     height: 1.35,

@@ -1,8 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../supabase/supabase_config.dart';
 import 'contracts/catalog_repository.dart';
 import 'contracts/order_repository.dart';
 import 'persistence/mock_storage_service.dart';
 import 'seed/mock_products.dart';
+
+/// Result of validating cart items against the live Supabase product catalog.
+class CartValidationResult {
+  final List<String> unavailableProductIds;
+  final List<String> unavailableProductNames;
+  final List<String> priceUpdatedNames;
+
+  const CartValidationResult({
+    this.unavailableProductIds = const [],
+    this.unavailableProductNames = const [],
+    this.priceUpdatedNames = const [],
+  });
+
+  bool get hasUnavailableItems => unavailableProductIds.isNotEmpty;
+}
 
 /// Single item in the Retailer Shopping Cart.
 class CartItemEntity {
@@ -114,34 +130,36 @@ class CartState {
 
 /// State notifier managing cart mutations.
 class CartNotifier extends StateNotifier<CartState> {
-  CartNotifier()
-      : super(
-          // Pre-populate with typical retailer order matching Stitch baseline
-          CartState(
-            items: [
-              CartItemEntity(
-                productId: mockProducts[0].id,
-                productName: mockProducts[0].name,
-                packSize: mockProducts[0].packSize,
-                unitsPerCrate: mockProducts[0].unitsPerCrate,
-                unitPrice: mockProducts[0].wholesalePrice,
-                quantity: 24, // 2 crates
-                fatPercentage: mockProducts[0].fatPercentage,
-                snfPercentage: mockProducts[0].snfPercentage,
+  CartNotifier({bool isLiveMode = false})
+    : super(
+        isLiveMode
+            ? const CartState(items: [])
+            // Pre-populate for isolated mock widget tests
+            : CartState(
+                items: [
+                  CartItemEntity(
+                    productId: mockProducts[0].id,
+                    productName: mockProducts[0].name,
+                    packSize: mockProducts[0].packSize,
+                    unitsPerCrate: mockProducts[0].unitsPerCrate,
+                    unitPrice: mockProducts[0].wholesalePrice,
+                    quantity: 24, // 2 crates
+                    fatPercentage: mockProducts[0].fatPercentage,
+                    snfPercentage: mockProducts[0].snfPercentage,
+                  ),
+                  CartItemEntity(
+                    productId: mockProducts[3].id,
+                    productName: mockProducts[3].name,
+                    packSize: mockProducts[3].packSize,
+                    unitsPerCrate: mockProducts[3].unitsPerCrate,
+                    unitPrice: mockProducts[3].wholesalePrice,
+                    quantity: 24, // 1 crate
+                    fatPercentage: mockProducts[3].fatPercentage,
+                    snfPercentage: mockProducts[3].snfPercentage,
+                  ),
+                ],
               ),
-              CartItemEntity(
-                productId: mockProducts[3].id,
-                productName: mockProducts[3].name,
-                packSize: mockProducts[3].packSize,
-                unitsPerCrate: mockProducts[3].unitsPerCrate,
-                unitPrice: mockProducts[3].wholesalePrice,
-                quantity: 24, // 1 crate
-                fatPercentage: mockProducts[3].fatPercentage,
-                snfPercentage: mockProducts[3].snfPercentage,
-              ),
-            ],
-          ),
-        ) {
+      ) {
     _loadSaved();
   }
 
@@ -160,8 +178,9 @@ class CartNotifier extends StateNotifier<CartState> {
   /// Prevents adding unavailable/inactive products to the basket.
   void setQuantity(ProductEntity product, int quantity) {
     final cleanQty = quantity < 0 ? 0 : (quantity > 10000 ? 10000 : quantity);
-    final existingIndex =
-        state.items.indexWhere((item) => item.productId == product.id);
+    final existingIndex = state.items.indexWhere(
+      (item) => item.productId == product.id,
+    );
 
     if (cleanQty == 0) {
       if (existingIndex >= 0) {
@@ -185,6 +204,7 @@ class CartNotifier extends StateNotifier<CartState> {
         productName: product.name,
         packSize: product.packSize,
         unitsPerCrate: product.unitsPerCrate,
+        imageUrl: product.imageUrl,
       );
       state = state.copyWith(items: updated);
     } else {
@@ -195,6 +215,7 @@ class CartNotifier extends StateNotifier<CartState> {
         unitsPerCrate: product.unitsPerCrate,
         unitPrice: product.wholesalePrice,
         quantity: cleanQty,
+        imageUrl: product.imageUrl,
         fatPercentage: product.fatPercentage,
         snfPercentage: product.snfPercentage,
       );
@@ -203,15 +224,64 @@ class CartNotifier extends StateNotifier<CartState> {
     _persist();
   }
 
+  /// Validates cart items against live catalog WITHOUT silently deleting
+  /// unavailable/inactive items; updates prices/thumbnails on active items.
+  CartValidationResult validateAgainstCatalog(List<ProductEntity> products) {
+    if (state.isEmpty || products.isEmpty) {
+      return const CartValidationResult();
+    }
+
+    final unavailableIds = <String>[];
+    final unavailableNames = <String>[];
+    final priceUpdatedNames = <String>[];
+    final updated = <CartItemEntity>[];
+
+    for (final item in state.items) {
+      final match = products.cast<ProductEntity?>().firstWhere(
+        (p) => p?.id == item.productId,
+        orElse: () => null,
+      );
+      if (match == null || !match.isAvailable || item.quantity <= 0) {
+        unavailableIds.add(item.productId);
+        unavailableNames.add(item.productName);
+        updated.add(item);
+      } else {
+        if (match.wholesalePrice != item.unitPrice) {
+          priceUpdatedNames.add(match.name);
+        }
+        updated.add(
+          item.copyWith(
+            productName: match.name,
+            packSize: match.packSize,
+            unitsPerCrate: match.unitsPerCrate,
+            unitPrice: match.wholesalePrice,
+            imageUrl: match.imageUrl,
+          ),
+        );
+      }
+    }
+
+    if (!_sameItems(updated, state.items)) {
+      state = state.copyWith(items: updated);
+      _persist();
+    }
+
+    return CartValidationResult(
+      unavailableProductIds: unavailableIds,
+      unavailableProductNames: unavailableNames,
+      priceUpdatedNames: priceUpdatedNames,
+    );
+  }
+
   /// Removes unavailable products and refreshes prices from live catalog.
   void syncWithCatalog(List<ProductEntity> products) {
     if (state.isEmpty) return;
     final updated = <CartItemEntity>[];
     for (final item in state.items) {
       final match = products.cast<ProductEntity?>().firstWhere(
-            (p) => p?.id == item.productId,
-            orElse: () => null,
-          );
+        (p) => p?.id == item.productId,
+        orElse: () => null,
+      );
       if (match != null && match.isAvailable && item.quantity > 0) {
         updated.add(
           item.copyWith(
@@ -270,8 +340,9 @@ class CartNotifier extends StateNotifier<CartState> {
 
   /// Updates quantity by productId (used directly in cart list).
   void updateItemQuantity(String productId, int quantity) {
-    final existingIndex =
-        state.items.indexWhere((item) => item.productId == productId);
+    final existingIndex = state.items.indexWhere(
+      (item) => item.productId == productId,
+    );
     if (existingIndex < 0) return;
 
     if (quantity <= 0) {
@@ -280,15 +351,18 @@ class CartNotifier extends StateNotifier<CartState> {
     }
 
     final updated = List<CartItemEntity>.from(state.items);
-    updated[existingIndex] = updated[existingIndex].copyWith(quantity: quantity);
+    updated[existingIndex] = updated[existingIndex].copyWith(
+      quantity: quantity,
+    );
     state = state.copyWith(items: updated);
     _persist();
   }
 
   /// Removes an item completely from cart.
   void removeItem(String productId) {
-    final updated =
-        state.items.where((item) => item.productId != productId).toList();
+    final updated = state.items
+        .where((item) => item.productId != productId)
+        .toList();
     state = state.copyWith(items: updated);
     _persist();
   }
@@ -311,9 +385,9 @@ class CartNotifier extends StateNotifier<CartState> {
     for (final orderItem in order.items) {
       // Find matching product in catalog
       final product = availableProducts.cast<ProductEntity?>().firstWhere(
-            (p) => p?.id == orderItem.productId,
-            orElse: () => null,
-          );
+        (p) => p?.id == orderItem.productId,
+        orElse: () => null,
+      );
 
       if (product != null && product.isAvailable) {
         newItems.add(
@@ -344,6 +418,5 @@ class CartNotifier extends StateNotifier<CartState> {
 
 /// Global provider for the Retailer Cart.
 final cartProvider = StateNotifierProvider<CartNotifier, CartState>((ref) {
-  return CartNotifier();
+  return CartNotifier(isLiveMode: SupabaseBootstrap.isInitialized);
 });
-

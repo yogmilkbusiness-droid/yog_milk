@@ -31,6 +31,8 @@ class NotificationEntity {
   final String? relatedInvoiceNumber;
   final String? actionRoute;
   final String? actionLabel;
+  final String? rawCategory;
+  final String? referenceId;
 
   const NotificationEntity({
     required this.id,
@@ -43,6 +45,8 @@ class NotificationEntity {
     this.relatedInvoiceNumber,
     this.actionRoute,
     this.actionLabel,
+    this.rawCategory,
+    this.referenceId,
   });
 
   NotificationEntity copyWith({
@@ -56,6 +60,8 @@ class NotificationEntity {
     String? relatedInvoiceNumber,
     String? actionRoute,
     String? actionLabel,
+    String? rawCategory,
+    String? referenceId,
   }) {
     return NotificationEntity(
       id: id ?? this.id,
@@ -68,6 +74,8 @@ class NotificationEntity {
       relatedInvoiceNumber: relatedInvoiceNumber ?? this.relatedInvoiceNumber,
       actionRoute: actionRoute ?? this.actionRoute,
       actionLabel: actionLabel ?? this.actionLabel,
+      rawCategory: rawCategory ?? this.rawCategory,
+      referenceId: referenceId ?? this.referenceId,
     );
   }
 }

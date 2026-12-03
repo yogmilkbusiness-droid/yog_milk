@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Bell,
   Search,
-  Filter,
   CheckCheck,
   Send,
   Megaphone,
@@ -15,139 +14,187 @@ import {
   Sparkles,
   CalendarClock,
   UserCheck,
-  Eye,
   X,
   CheckCircle2,
-  Clock,
-  Layers,
   ChevronRight,
+  RefreshCw,
+  Lock,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
-import { PageHeading } from "@/components/layout/PageHeading";
 import {
   AdminNotification,
-  BroadcastAnnouncementInput,
   NotificationCategory,
   NotificationPriority,
 } from "@/lib/contracts/notification";
-import {
-  getMockNotifications,
-  markMockNotificationAsRead,
-  markAllMockNotificationsAsRead,
-  sendMockBroadcastAnnouncement,
-} from "@/lib/mock/admin-notifications-repo";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
-import { appendMockAuditLog } from "@/lib/mock/admin-audit-repo";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useAdminAuth } from "@/components/auth/AuthContext";
+import { NotificationsService } from "@/lib/services/notifications-service";
 import { cn } from "@/lib/utils";
 
 export default function NotificationsPage() {
+  const { role, permissions } = useAdminAuth();
+  const canBroadcast = Boolean(permissions?.canBroadcastNotifications);
+
+  const service = useMemo(() => {
+    const supabase = createSupabaseBrowserClient();
+    return new NotificationsService(supabase);
+  }, []);
+
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
-  const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const [retailerTargets, setRetailerTargets] = useState<
+    Array<{ id: string; userId: string; businessName: string; area: string }>
+  >([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<NotificationCategory>("ALL");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [activeCategory, setActiveCategory] =
+    useState<NotificationCategory>("ALL");
   const [unreadOnly, setUnreadOnly] = useState(false);
 
   // Selected Notification for Detail Modal
-  const [selectedNotification, setSelectedNotification] = useState<AdminNotification | null>(null);
+  const [selectedNotification, setSelectedNotification] =
+    useState<AdminNotification | null>(null);
 
   // Announcement Composer State
   const [composerTitle, setComposerTitle] = useState("");
   const [composerMessage, setComposerMessage] = useState("");
   const [composerAudience, setComposerAudience] = useState<
-    "ALL_RETAILERS" | "ROUTE_PUNE_EAST" | "ROUTE_PUNE_WEST" | "PENDING_PAYMENT_ONLY"
+    "ALL_RETAILERS" | "PENDING_PAYMENT_ONLY" | "SPECIFIC_RETAILER"
   >("ALL_RETAILERS");
-  const [composerPriority, setComposerPriority] = useState<NotificationPriority>("NORMAL");
+  const [selectedRetailerUserId, setSelectedRetailerUserId] = useState("");
+  const [composerPriority, setComposerPriority] =
+    useState<NotificationPriority>("NORMAL");
+  const [isSending, setIsSending] = useState(false);
+  const [composerError, setComposerError] = useState<string | null>(null);
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    const sync = () => {
-      setNotifications(getMockNotifications());
-      setIsClientLoaded(true);
-    };
-    sync();
-    return subscribeMockStoreUpdate(sync);
-  }, []);
-
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 3500);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const loadNotifications = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (opts?.silent) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoading(true);
+      }
+      setErrorMsg(null);
+      try {
+        const [items, targets] = await Promise.all([
+          service.listNotifications({
+            category: activeCategory,
+            unreadOnly,
+            search: debouncedSearch,
+          }),
+          service.listApprovedRetailerTargets(),
+        ]);
+        setNotifications(items);
+        setRetailerTargets(targets);
+        if (targets.length > 0 && !selectedRetailerUserId) {
+          setSelectedRetailerUserId(targets[0].userId);
+        }
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Failed to load notifications from Supabase."
+        );
+      } finally {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
+    },
+    [service, activeCategory, unreadOnly, debouncedSearch, selectedRetailerUserId]
+  );
+
+  useEffect(() => {
+    void loadNotifications();
+  }, [loadNotifications]);
+
+  useEffect(() => {
+    const unsub = service.subscribeToNotifications(() => {
+      void loadNotifications({ silent: true });
+    });
+    return unsub;
+  }, [service, loadNotifications]);
+
+  const handleMarkAsRead = async (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+    );
+    try {
+      await service.markAsRead(id);
+    } catch {
+      void loadNotifications({ silent: true });
+    }
   };
 
-  // Mark single as read
-  const handleMarkAsRead = (id: string) => {
-    markMockNotificationAsRead(id);
-    setNotifications(getMockNotifications());
+  const handleMarkAllAsRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    try {
+      await service.markAllAsRead();
+      showToast("All notifications marked as read");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to mark all as read."
+      );
+      void loadNotifications({ silent: true });
+    }
   };
 
-  // Mark all as read
-  const handleMarkAllAsRead = () => {
-    markAllMockNotificationsAsRead();
-    setNotifications(getMockNotifications());
-    showToast("All notifications marked as read");
-  };
-
-  // Send Broadcast Announcement
-  const handleSendBroadcast = (e: React.FormEvent) => {
+  const handleSendBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!composerTitle.trim() || !composerMessage.trim()) return;
-
-    const created = sendMockBroadcastAnnouncement({
-      title: composerTitle,
-      message: composerMessage,
-      targetAudience: composerAudience,
-      priority: composerPriority,
-      adminId: "ADM-001",
-    });
-
-    appendMockAuditLog({
-      actor: { id: "ADM-001", name: "Vikram Mehta", role: "Master Ops Root", email: "sec-ops@yogmilk.in" },
-      action: "BROADCAST_SENT",
-      actionLabel: "Dispatched Commercial Broadcast Announcement",
-      affectedRecord: { type: "SETTINGS", id: created.id, name: composerTitle },
-      previousValue: null,
-      newValue: `Audience: ${composerAudience} · Priority: ${composerPriority}`,
-      timestamp: new Date().toISOString(),
-      reason: "Commercial communication broadcast dispatched via push and in-app banner.",
-    });
-
-    setNotifications(getMockNotifications());
-    setComposerTitle("");
-    setComposerMessage("");
-    showToast("Broadcast announcement dispatched successfully");
+    if (!canBroadcast || isSending) return;
+    setComposerError(null);
+    setIsSending(true);
+    try {
+      const count = await service.sendBroadcast({
+        title: composerTitle,
+        message: composerMessage,
+        audience: composerAudience,
+        targetRetailerUserId:
+          composerAudience === "SPECIFIC_RETAILER"
+            ? selectedRetailerUserId
+            : undefined,
+        priority: composerPriority,
+      });
+      setComposerTitle("");
+      setComposerMessage("");
+      await loadNotifications({ silent: true });
+      showToast(
+        `Notification dispatched (${count} record${count === 1 ? "" : "s"}).`
+      );
+    } catch (err) {
+      setComposerError(
+        err instanceof Error ? err.message : "Failed to send notification."
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
-  // Filtered notifications
-  const filteredNotifications = useMemo(() => {
-    return notifications.filter((item) => {
-      // Unread only toggle
-      if (unreadOnly && item.isRead) return false;
-
-      // Category filter
-      if (activeCategory !== "ALL" && item.category !== activeCategory) {
-        return false;
-      }
-
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesTitle = item.title.toLowerCase().includes(q);
-        const matchesMsg = item.message.toLowerCase().includes(q);
-        const matchesRef = item.referenceId?.toLowerCase().includes(q);
-        return matchesTitle || matchesMsg || matchesRef;
-      }
-
-      return true;
-    });
-  }, [notifications, activeCategory, unreadOnly, searchQuery]);
-
-  const unreadCount = useMemo(() => {
-    return notifications.filter((n) => !n.isRead).length;
-  }, [notifications]);
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !n.isRead).length,
+    [notifications]
+  );
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
@@ -175,18 +222,8 @@ export default function NotificationsPage() {
     }
   };
 
-  if (!isClientLoaded) {
-    return (
-      <div className="p-8 max-w-[1400px] mx-auto space-y-6">
-        <div className="h-8 w-64 bg-slate-200 animate-pulse rounded-lg" />
-        <div className="h-96 bg-slate-100 animate-pulse rounded-2xl" />
-      </div>
-    );
-  }
-
   return (
     <div className="p-8 max-w-[1400px] mx-auto space-y-7">
-      {/* Toast Feedback */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#051256] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
@@ -200,17 +237,33 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
             <span>Admin</span>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">Alerts &amp; Messages</span>
+            <span className="text-[#051256] font-bold">
+              Alerts &amp; Messages
+            </span>
           </div>
           <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
             Alerts &amp; Messages
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={handleMarkAllAsRead}
+            onClick={() => void loadNotifications({ silent: true })}
+            disabled={isRefreshing}
+            className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-xs disabled:opacity-50"
+          >
+            <RefreshCw
+              className={cn(
+                "w-4 h-4 text-slate-500",
+                isRefreshing && "animate-spin"
+              )}
+            />
+            <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleMarkAllAsRead()}
             disabled={unreadCount === 0}
             className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-xs disabled:opacity-50"
           >
@@ -220,15 +273,27 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* DUAL PANE WORKSPACE: LEFT FEED + RIGHT ANNOUNCEMENT COMPOSER               */}
-      {/* ========================================================================= */}
+      {errorMsg && (
+        <div className="p-4 rounded-xl border border-red-200 bg-red-50 flex items-center justify-between gap-4 text-xs text-red-900">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadNotifications()}
+            className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* DUAL PANE WORKSPACE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
-        {/* LEFT COLUMN: NOTIFICATION FEED (7 Columns) */}
+        {/* LEFT COLUMN: NOTIFICATION FEED */}
         <section className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-          {/* Top Filter and Search Bar */}
           <div className="space-y-3.5 border-b border-slate-100 pb-4">
-            {/* Search Input */}
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -240,12 +305,11 @@ export default function NotificationsPage() {
               />
             </div>
 
-            {/* Category Filter Pills & Unread Toggle */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
                 {(
                   [
-                    { key: "ALL", label: `All (${notifications.length})` },
+                    { key: "ALL", label: "All" },
                     { key: "ORDERS", label: "Orders" },
                     { key: "PAYMENTS", label: "Payments" },
                     { key: "DELIVERIES", label: "Deliveries" },
@@ -269,7 +333,6 @@ export default function NotificationsPage() {
                 ))}
               </div>
 
-              {/* Unread Toggle */}
               <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700 select-none">
                 <input
                   type="checkbox"
@@ -282,18 +345,26 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          {/* Notifications List */}
-          {filteredNotifications.length === 0 ? (
+          {isLoading ? (
+            <div className="space-y-3">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-20 bg-slate-100 animate-pulse rounded-xl"
+                />
+              ))}
+            </div>
+          ) : notifications.length === 0 ? (
             <div className="p-12 text-center text-slate-500 text-xs bg-slate-50 rounded-xl">
               No notifications match your search and filter criteria.
             </div>
           ) : (
             <div className="space-y-3">
-              {filteredNotifications.map((notif) => (
+              {notifications.map((notif) => (
                 <div
                   key={notif.id}
                   onClick={() => {
-                    handleMarkAsRead(notif.id);
+                    void handleMarkAsRead(notif.id);
                     setSelectedNotification(notif);
                   }}
                   className={cn(
@@ -317,7 +388,9 @@ export default function NotificationsPage() {
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold truncate">{notif.title}</span>
+                        <span className="text-xs font-bold truncate">
+                          {notif.title}
+                        </span>
                         {!notif.isRead && (
                           <span className="w-2 h-2 rounded-full bg-[#F47B20] shrink-0" />
                         )}
@@ -342,16 +415,20 @@ export default function NotificationsPage() {
                       )}
                       {notif.targetAudience && (
                         <span className="text-[10px] text-slate-400 italic">
-                          Audience: {notif.targetAudience}
+                          {notif.targetAudience}
                         </span>
                       )}
                       <span
                         className={cn(
                           "ml-auto text-[10px] uppercase font-bold px-1.5 py-0.5 rounded",
-                          notif.priority === "URGENT" && "bg-rose-100 text-rose-700",
-                          notif.priority === "HIGH" && "bg-amber-100 text-amber-800",
-                          notif.priority === "NORMAL" && "bg-slate-100 text-slate-600",
-                          notif.priority === "LOW" && "bg-slate-100 text-slate-400"
+                          notif.priority === "URGENT" &&
+                            "bg-rose-100 text-rose-700",
+                          notif.priority === "HIGH" &&
+                            "bg-amber-100 text-amber-800",
+                          notif.priority === "NORMAL" &&
+                            "bg-slate-100 text-slate-600",
+                          notif.priority === "LOW" &&
+                            "bg-slate-100 text-slate-400"
                         )}
                       >
                         {notif.priority}
@@ -364,17 +441,31 @@ export default function NotificationsPage() {
           )}
         </section>
 
-        {/* RIGHT COLUMN: ANNOUNCEMENT COMPOSER (5 Columns) */}
+        {/* RIGHT COLUMN: ANNOUNCEMENT COMPOSER */}
         <section className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <h2 className="text-base font-bold text-[#051256] flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-[#F47B20]" />
               Announcement Composer
             </h2>
-            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-orange-100 text-[#F47B20]">
-              Broadcast
-            </span>
+            {canBroadcast ? (
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-orange-100 text-[#F47B20]">
+                Broadcast
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                <Lock className="w-3 h-3" />
+                Read-only ({role ?? "Staff"})
+              </span>
+            )}
           </div>
+
+          {composerError && (
+            <div className="p-3 rounded-xl border border-red-200 bg-red-50 text-xs text-red-800 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+              <span>{composerError}</span>
+            </div>
+          )}
 
           <form onSubmit={handleSendBroadcast} className="space-y-4">
             <div>
@@ -383,17 +474,48 @@ export default function NotificationsPage() {
               </label>
               <select
                 value={composerAudience}
-                onChange={(e) => setComposerAudience(e.target.value as any)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#051256]"
+                disabled={!canBroadcast}
+                onChange={(e) =>
+                  setComposerAudience(
+                    e.target.value as
+                      | "ALL_RETAILERS"
+                      | "PENDING_PAYMENT_ONLY"
+                      | "SPECIFIC_RETAILER"
+                  )
+                }
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#051256] disabled:opacity-60"
               >
-                <option value="ALL_RETAILERS">All Active Retailers (Pune & Suburbs)</option>
-                <option value="ROUTE_PUNE_EAST">Route #1 — Hadapsar, Magarpatta & Pune East</option>
-                <option value="ROUTE_PUNE_WEST">Route #2 — Kothrud, Karve Nagar & Warje</option>
+                <option value="ALL_RETAILERS">
+                  All Approved Retailers (Broadcast)
+                </option>
                 <option value="PENDING_PAYMENT_ONLY">
                   Rule 4.4 Blocked Accounts (Pending Payment Due)
                 </option>
+                <option value="SPECIFIC_RETAILER">
+                  Specific Approved Retailer
+                </option>
               </select>
             </div>
+
+            {composerAudience === "SPECIFIC_RETAILER" && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Select Retailer
+                </label>
+                <select
+                  value={selectedRetailerUserId}
+                  disabled={!canBroadcast}
+                  onChange={(e) => setSelectedRetailerUserId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#051256]"
+                >
+                  {retailerTargets.map((r) => (
+                    <option key={r.id} value={r.userId}>
+                      {r.businessName} ({r.area})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -404,9 +526,10 @@ export default function NotificationsPage() {
                   <button
                     key={p}
                     type="button"
+                    disabled={!canBroadcast}
                     onClick={() => setComposerPriority(p)}
                     className={cn(
-                      "py-1.5 rounded-lg text-xs font-semibold border transition-all text-center",
+                      "py-1.5 rounded-lg text-xs font-semibold border transition-all text-center disabled:opacity-60",
                       composerPriority === p
                         ? "bg-[#051256] text-white border-[#051256]"
                         : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
@@ -425,28 +548,29 @@ export default function NotificationsPage() {
               <input
                 type="text"
                 required
+                disabled={!canBroadcast}
                 placeholder="e.g. Morning Delivery Update: Tomorrow 5:30 AM"
                 value={composerTitle}
                 onChange={(e) => setComposerTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#051256]"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#051256] disabled:opacity-60"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Message Body (Dispatched via In-App Notice & Push)
+                Message Body (In-App + Server Push)
               </label>
               <textarea
                 rows={4}
                 required
+                disabled={!canBroadcast}
                 placeholder="Provide precise details regarding supply arrivals, milk availability, or schedule notifications..."
                 value={composerMessage}
                 onChange={(e) => setComposerMessage(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#051256]"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#051256] disabled:opacity-60"
               />
             </div>
 
-            {/* Live Push Preview Card */}
             <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
               <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
                 Retailer App Push Notification Preview
@@ -460,7 +584,8 @@ export default function NotificationsPage() {
                     {composerTitle || "Yog Milk Notice"}
                   </div>
                   <div className="text-[11px] text-slate-600 line-clamp-2">
-                    {composerMessage || "Announcement preview will appear here in the retailer's app..."}
+                    {composerMessage ||
+                      "Announcement preview will appear here in the retailer's app..."}
                   </div>
                 </div>
               </div>
@@ -468,18 +593,23 @@ export default function NotificationsPage() {
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#F47B20] text-white text-xs font-bold hover:bg-[#E06A12] transition-colors flex items-center justify-center gap-2 shadow-xs"
+              disabled={!canBroadcast || isSending}
+              className="w-full py-2.5 rounded-xl bg-[#F47B20] text-white text-xs font-bold hover:bg-[#E06A12] transition-colors flex items-center justify-center gap-2 shadow-xs disabled:opacity-50"
             >
-              <Send className="w-4 h-4" />
-              <span>Send Broadcast Announcement</span>
+              {isSending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+              <span>
+                {isSending ? "Dispatching..." : "Send Broadcast Announcement"}
+              </span>
             </button>
           </form>
         </section>
       </div>
 
-      {/* ========================================================================= */}
-      {/* NOTIFICATION DETAIL MODAL                                                  */}
-      {/* ========================================================================= */}
+      {/* NOTIFICATION DETAIL MODAL */}
       {selectedNotification && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
@@ -516,14 +646,18 @@ export default function NotificationsPage() {
                   <div className="text-[10px] text-slate-400 uppercase font-semibold">
                     Category
                   </div>
-                  <div className="font-bold text-slate-800">{selectedNotification.category}</div>
+                  <div className="font-bold text-slate-800">
+                    {selectedNotification.category}
+                  </div>
                 </div>
 
                 <div className="p-3 rounded-lg border border-slate-200">
                   <div className="text-[10px] text-slate-400 uppercase font-semibold">
                     Priority
                   </div>
-                  <div className="font-bold text-slate-800">{selectedNotification.priority}</div>
+                  <div className="font-bold text-slate-800">
+                    {selectedNotification.priority}
+                  </div>
                 </div>
 
                 {selectedNotification.referenceId && (

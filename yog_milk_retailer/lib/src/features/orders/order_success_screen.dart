@@ -15,18 +15,49 @@ import '../../core/mock_engine/seed/mock_orders.dart';
 class OrderSuccessScreen extends ConsumerWidget {
   final String orderId;
 
-  const OrderSuccessScreen({
-    super.key,
-    required this.orderId,
-  });
+  const OrderSuccessScreen({super.key, required this.orderId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(ordersProvider);
+    final isLive = ref.read(ordersProvider.notifier).isLiveBacked;
     final order = orders.cast<dynamic>().firstWhere(
-          (o) => o.id == orderId || o.orderCode == orderId,
-          orElse: () => mockActiveOrder,
-        );
+      (o) => o.id == orderId || o.orderCode == orderId,
+      orElse: () => isLive ? null : mockActiveOrder,
+    );
+
+    if (order == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 56,
+                  color: AppColors.statusSuccess,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Order Placed Successfully',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                YogButton(
+                  label: 'View My Orders',
+                  onPressed: () => context.go('/orders'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     final isCOD = order.paymentMethod.toUpperCase() == 'COD';
 
@@ -35,7 +66,11 @@ class OrderSuccessScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
-        leading: const Icon(Icons.spa_rounded, color: AppColors.primary, size: 22),
+        leading: const Icon(
+          Icons.spa_rounded,
+          color: AppColors.primary,
+          size: 22,
+        ),
         title: Text(
           'Yog Milk',
           style: AppTypography.titleMedium.copyWith(
@@ -55,9 +90,7 @@ class OrderSuccessScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.base),
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            top: BorderSide(color: AppColors.borderSubtle),
-          ),
+          border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         ),
         child: SafeArea(
           top: false,
@@ -379,8 +412,8 @@ class OrderSuccessScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           isCOD
-                            ? 'COD Note: Payment stays pending until physical delivery collection is verified by Yog Milk admin.'
-                            : 'Online Note: Payment verified and settled. Non-GST commercial bill is ready for download.',
+                              ? 'COD Note: Payment stays pending until physical delivery collection is verified by Yog Milk admin.'
+                              : 'Online Note: Payment verified and settled. Non-GST commercial bill is ready for download.',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 11,
                             color: AppColors.textSecondary,

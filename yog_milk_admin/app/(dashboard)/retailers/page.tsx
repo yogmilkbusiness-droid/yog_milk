@@ -227,7 +227,7 @@ export default function RetailersListingPage() {
         r.totalBilledValue,
         r.totalPaymentsReceived,
         r.outstandingBalance,
-        r.fssaiNumber ?? "N/A",
+        r.fssaiNumber || "Not Provided",
       ])
     );
     showToast(`Downloaded CSV with ${filteredRetailers.length} shop accounts.`);
@@ -283,27 +283,6 @@ export default function RetailersListingPage() {
               <FileDown className="h-4 w-4 text-muted-foreground" />
               <span>Export CSV</span>
             </button>
-            {canManageRetailers && counts.pending > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuickFilter("WAITING_APPROVAL");
-                  const firstPending = retailers.find(
-                    (r) => r.approvalStatus === "WAITING_APPROVAL"
-                  );
-                  if (firstPending) {
-                    setActionTarget({
-                      retailer: firstPending,
-                      type: "ACTIVATE",
-                    });
-                  }
-                }}
-                className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all"
-              >
-                <UserCheck className="h-4 w-4 text-secondary-container" />
-                <span>Approve Waiting ({counts.pending})</span>
-              </button>
-            )}
           </div>
         }
       />
@@ -326,7 +305,7 @@ export default function RetailersListingPage() {
       )}
 
       {/* QUICK METRIC FILTER STRIP */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <button
           type="button"
           onClick={() => {
@@ -350,36 +329,6 @@ export default function RetailersListingPage() {
             </span>
             <span className="text-[11px] text-muted-foreground font-medium">
               accounts
-            </span>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setQuickFilter("WAITING_APPROVAL");
-            setCurrentPage(1);
-          }}
-          className={cn(
-            "p-3.5 rounded-2xl border text-left transition-all shadow-xs relative overflow-hidden",
-            quickFilter === "WAITING_APPROVAL"
-              ? "bg-amber-50/70 border-amber-400 ring-2 ring-amber-300"
-              : "bg-amber-50/40 border-amber-300 hover:border-amber-400"
-          )}
-        >
-          <div className="flex items-center justify-between text-xs font-bold text-amber-900">
-            <span>Pending approval</span>
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600" />
-            </span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-serif text-2xl font-bold text-amber-800">
-              {counts.pending}
-            </span>
-            <span className="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-md font-mono">
-              Action Req.
             </span>
           </div>
         </button>
@@ -746,35 +695,6 @@ export default function RetailersListingPage() {
                           >
                             View 360°
                           </Link>
-
-                          {canManageRetailers && isPending && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setActionTarget({
-                                    retailer: ret,
-                                    type: "ACTIVATE",
-                                  })
-                                }
-                                className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-2xs"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setActionTarget({
-                                    retailer: ret,
-                                    type: "REJECT",
-                                  })
-                                }
-                                className="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-semibold"
-                              >
-                                Reject
-                              </button>
-                            </>
-                          )}
 
                           {canManageRetailers && isApproved && (
                             <button

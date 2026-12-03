@@ -75,6 +75,11 @@ abstract class AuthRepository {
     required String area,
   });
 
+  Future<RetailerProfileEntity> updateFssaiNumber({
+    required String retailerId,
+    String? fssaiNumber,
+  });
+
   Future<void> signOut();
 }
 

@@ -11,7 +11,6 @@ import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
-import '../../core/mock_engine/contracts/catalog_repository.dart';
 import '../../core/mock_engine/contracts/invoice_repository.dart';
 import '../../core/mock_engine/contracts/notification_repository.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
@@ -55,23 +54,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final area = retailer?.area ?? 'Kothrud, Pune';
 
     final blockingOrder = orders.cast<OrderEntity?>().firstWhere(
-          (o) =>
-              o?.paymentStatus == PaymentLifecycleStatus.pending &&
-              o?.orderStatus != OrderLifecycleStatus.cancelled,
-          orElse: () => null,
-        );
+      (o) =>
+          o?.paymentStatus == PaymentLifecycleStatus.pending &&
+          o?.orderStatus != OrderLifecycleStatus.cancelled,
+      orElse: () => null,
+    );
     final hasOrderPendingDebt = blockingOrder != null;
     final hasPendingBlock =
         (retailer?.hasPendingPaymentBlock ?? hasOrderPendingDebt) ||
-            hasOrderPendingDebt;
+        hasOrderPendingDebt;
 
     final activeOrders = orders.where((o) => o.isOrderActive).toList();
     final usualOrder = orders.cast<OrderEntity?>().firstWhere(
-          (o) => o?.orderStatus == OrderLifecycleStatus.delivered,
-          orElse: () => orders.isNotEmpty && orders.first.orderStatus != OrderLifecycleStatus.cancelled
-              ? orders.first
-              : null,
-        );
+      (o) => o?.orderStatus == OrderLifecycleStatus.delivered,
+      orElse: () =>
+          orders.isNotEmpty &&
+              orders.first.orderStatus != OrderLifecycleStatus.cancelled
+          ? orders.first
+          : null,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -101,7 +102,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          await Future.delayed(const Duration(milliseconds: 400));
+          await Future.wait([
+            ref.read(catalogProvider.notifier).refresh(),
+            ref.read(scheduleProvider.notifier).refreshSchedule(),
+          ]);
         },
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.base),
@@ -115,6 +119,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               isOpen: scheduleState.isWindowOpen,
               closesAtTime: scheduleState.closesAtDisplay,
               nextOpenTime: scheduleState.nextOpenDisplay,
+              closedReason:
+                  scheduleState.closureReason ?? scheduleState.errorMessage,
+              exceptionName: scheduleState.exceptionName,
               onInfoTap: () {
                 _showScheduleInfoDialog(context, scheduleState);
               },
@@ -151,11 +158,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: AppSpacing.lg),
 
             // 6. Product Categories
-            _buildCategoriesSection(catalogState.categories),
+            _buildCategoriesSection(catalogState),
             const SizedBox(height: AppSpacing.lg),
 
             // 7. Quick Add / Frequently Purchased Products
-            _buildQuickAddSection(catalogState.products),
+            _buildQuickAddSection(catalogState, scheduleState.isWindowOpen),
             const SizedBox(height: AppSpacing.lg),
 
             // 8. Current Orders Status
@@ -321,7 +328,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildRetailerGreeting(String ownerName, String shopName, String area) {
+  Widget _buildRetailerGreeting(
+    String ownerName,
+    String shopName,
+    String area,
+  ) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -478,7 +489,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.secondaryContainer,
                     borderRadius: BorderRadius.circular(20),
@@ -539,7 +553,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.history_rounded, color: AppColors.primary, size: 20),
+                const Icon(
+                  Icons.history_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   'Order Usual (Repeat Last Order)',
@@ -553,7 +571,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 8),
             Text(
               'No past orders yet. Start by adding fresh milk and dairy items from the shop.',
-              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -636,7 +656,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
           const Divider(height: AppSpacing.lg),
-          ...usualOrder.items.take(3).map(
+          ...usualOrder.items
+              .take(3)
+              .map(
                 (item) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
@@ -670,7 +692,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(6),
@@ -689,7 +714,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
           const SizedBox(height: 4),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(10),
@@ -736,9 +764,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 isWindowOpen && !hasPendingBlock
                     ? '+ 1-Tap Reorder Basket'
                     : !isWindowOpen
-                        ? 'Ordering Closed'
-                        : 'Pay Old Bill First',
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    ? 'Ordering Closed'
+                    : 'Pay Old Bill First',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isWindowOpen && !hasPendingBlock
@@ -755,10 +786,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               onPressed: isWindowOpen && !hasPendingBlock
                   ? () {
-                      ReorderReviewSheet.show(
-                        context,
-                        pastOrder: usualOrder,
-                      );
+                      ReorderReviewSheet.show(context, pastOrder: usualOrder);
                     }
                   : null,
             ),
@@ -779,7 +807,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildCategoriesSection(List<CategoryEntity> categories) {
+  Widget _buildCategoriesSection(CatalogState catalogState) {
+    final categories = catalogState.categories;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -814,35 +843,64 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          height: 42,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: categories.length,
-            separatorBuilder: (_, i) => const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              final cat = categories[index];
-              final isSelected = cat.slug == _selectedCategorySlug;
-              return YogCategoryChip(
-                title: cat.name,
-                isSelected: isSelected,
-                icon: Icons.grain_rounded,
-                onTap: () {
-                  setState(() => _selectedCategorySlug = cat.slug);
-                  context.push('/catalog?category=${cat.slug}');
-                },
-              );
-            },
+        if (catalogState.isLoading && categories.isEmpty)
+          SizedBox(
+            height: 42,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: 4,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+              itemBuilder: (_, _) => Container(
+                width: 108,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: AppRadius.radiusPill,
+                ),
+              ),
+            ),
+          )
+        else if (categories.isEmpty)
+          Text(
+            catalogState.errorMessage != null
+                ? 'Categories unavailable right now.'
+                : 'No categories available.',
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          )
+        else
+          SizedBox(
+            height: 42,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              separatorBuilder: (_, i) => const SizedBox(width: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                final cat = categories[index];
+                final isSelected = cat.slug == _selectedCategorySlug;
+                return YogCategoryChip(
+                  title: cat.name,
+                  isSelected: isSelected,
+                  icon: Icons.grain_rounded,
+                  onTap: () {
+                    setState(() => _selectedCategorySlug = cat.slug);
+                    context.push('/catalog?category=${cat.slug}');
+                  },
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
   }
 
-  Widget _buildQuickAddSection(List<ProductEntity> products) {
+  Widget _buildQuickAddSection(CatalogState catalogState, bool isOrderingOpen) {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
-    final availableList = products.where((p) => p.isAvailable).take(3).toList();
+    final availableList = catalogState.products
+        .where((p) => p.isAvailable)
+        .take(3)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -863,13 +921,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(width: AppSpacing.sm),
             InkWell(
-              onTap: () => QuickAddSheet.show(context),
+              onTap: isOrderingOpen ? () => QuickAddSheet.show(context) : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  'More Items →',
+                  isOrderingOpen ? 'More Items →' : 'Ordering Closed',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.secondary,
+                    color: isOrderingOpen
+                        ? AppColors.secondary
+                        : AppColors.textMuted,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -878,34 +938,97 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: availableList.length,
-          separatorBuilder: (_, i) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) {
-            final prod = availableList[index];
-            final currentQty = cartState.getQuantity(prod.id);
-            return YogProductCard(
-              title: prod.name,
-              packSize: prod.packSize,
-              wholesalePrice: prod.wholesalePrice,
-              unitsPerCrate: prod.unitsPerCrate,
-              fatPercentage: prod.fatPercentage,
-              snfPercentage: prod.snfPercentage,
-              currentQuantity: currentQty,
-              onTap: () {
-                context.push('/catalog/${prod.id}');
-              },
-              onQuantityChanged: (newQty) {
-                cartNotifier.setQuantity(prod, newQty);
-              },
-              onQuickAdd: () {
-                cartNotifier.addCrate(prod);
-              },
-            );
-          },
-        ),
+        if (catalogState.isLoading && catalogState.products.isEmpty)
+          Column(
+            children: List.generate(
+              2,
+              (_) => Container(
+                height: 120,
+                margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLow,
+                  borderRadius: AppRadius.radiusLg,
+                  border: Border.all(color: AppColors.borderSubtle),
+                ),
+              ),
+            ),
+          )
+        else if (catalogState.errorMessage != null &&
+            catalogState.products.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.base),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: AppRadius.radiusLg,
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  catalogState.errorMessage!,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.statusError,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                YogButton(
+                  label: 'Retry Catalogue',
+                  isFullWidth: false,
+                  height: 36,
+                  onPressed: () => ref.read(catalogProvider.notifier).refresh(),
+                ),
+              ],
+            ),
+          )
+        else if (availableList.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.base),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: AppRadius.radiusLg,
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Text(
+              'No products available right now. Pull down to refresh.',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          )
+        else
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: availableList.length,
+            separatorBuilder: (_, i) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (context, index) {
+              final prod = availableList[index];
+              final currentQty = cartState.getQuantity(prod.id);
+              return YogProductCard(
+                title: prod.name,
+                packSize: prod.packSize,
+                wholesalePrice: prod.wholesalePrice,
+                unitsPerCrate: prod.unitsPerCrate,
+                fatPercentage: prod.fatPercentage,
+                snfPercentage: prod.snfPercentage,
+                imageUrl: prod.imageUrl,
+                isAvailable: prod.isAvailable,
+                isOrderingOpen: isOrderingOpen,
+                currentQuantity: currentQty,
+                onTap: () {
+                  context.push('/catalog/${prod.id}');
+                },
+                onQuantityChanged: (newQty) {
+                  cartNotifier.setQuantity(prod, newQty);
+                },
+                onQuickAdd: () {
+                  cartNotifier.addCrate(prod);
+                },
+              );
+            },
+          ),
       ],
     );
   }
@@ -956,7 +1079,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             child: Text(
               'No active orders right now. Orders you place will show here.',
-              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
           )
         else
@@ -1087,8 +1212,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             type: n.category == NotificationCategory.ordersAndDelivery
                 ? NotificationType.order
                 : n.category == NotificationCategory.billing
-                    ? NotificationType.payment
-                    : NotificationType.announcement,
+                ? NotificationType.payment
+                : NotificationType.announcement,
             isRead: n.isRead,
             onTap: () => context.push('/notifications'),
           ),
@@ -1136,7 +1261,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: AppRadius.radiusPill,
@@ -1152,23 +1280,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
             const Divider(height: AppSpacing.md),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Ordering Hours Open / Closed',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            if (!scheduleState.isLiveBacked)
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'Ordering Hours Open / Closed',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  scheduleState.isWindowOpen
+                      ? 'Open now (07:00 AM - 05:00 PM)'
+                      : 'Closed now (New orders paused)',
+                  style: const TextStyle(fontSize: 10),
+                ),
+                value: scheduleState.isWindowOpen,
+                onChanged: (val) {
+                  ref.read(scheduleProvider.notifier).toggleWindow(val);
+                },
               ),
-              subtitle: Text(
-                scheduleState.isWindowOpen
-                    ? 'Open now (07:00 AM - 05:00 PM)'
-                    : 'Closed now (New orders paused)',
-                style: const TextStyle(fontSize: 10),
-              ),
-              value: scheduleState.isWindowOpen,
-              onChanged: (val) {
-                ref.read(scheduleProvider.notifier).toggleWindow(val);
-              },
-            ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: const Text(

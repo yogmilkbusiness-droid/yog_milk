@@ -39,15 +39,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     _controller.forward();
 
-    // 1.5-second simulated session bootstrap
-    Future.delayed(const Duration(milliseconds: 1600), () {
+    // 1.5-second bootstrap + wait for live Supabase session restore if in flight
+    Future.delayed(const Duration(milliseconds: 1600), () async {
+      var waitedMs = 0;
+      while (mounted &&
+          ref.read(authControllerProvider).isLoading &&
+          waitedMs < 4000) {
+        await Future.delayed(const Duration(milliseconds: 100));
+        waitedMs += 100;
+      }
       if (!mounted) return;
       final auth = ref.read(authControllerProvider);
       try {
-        if (auth.isAuthenticated) {
+        if (auth.isAuthenticated || auth.isWaitingApproval) {
           context.go('/home');
-        } else if (auth.isWaitingApproval) {
-          context.go('/approval-pending');
         } else if (auth.isOnHold) {
           context.go('/account-status');
         } else if (auth.needsRegistration) {

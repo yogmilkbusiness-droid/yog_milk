@@ -1,4 +1,10 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+import '../auth/supabase_auth_repository.dart';
+import '../notifications/fcm_service.dart';
+import '../notifications/supabase_notification_repository.dart';
+import '../supabase/supabase_config.dart';
 import 'contracts/auth_repository.dart';
 import 'contracts/retailer_repository.dart';
 import 'mock_auth_repository.dart';
@@ -85,25 +91,63 @@ class AuthState {
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  final client = SupabaseBootstrap.clientOrNull;
+  if (client != null) {
+    return SupabaseAuthRepository(client);
+  }
   return MockAuthRepository();
 });
 
 class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _repo;
+  final sb.SupabaseClient? _supabase;
+  StreamSubscription<sb.AuthState>? _authSubscription;
+  sb.RealtimeChannel? _retailerChannel;
+  String? _subscribedUserId;
 
-  AuthNotifier(this._repo)
-      : super(
+  AuthNotifier(this._repo, {sb.SupabaseClient? supabaseClient})
+      : _supabase = supabaseClient ?? SupabaseBootstrap.clientOrNull,
+        super(
           AuthState(
-            status: AuthStatus.approved,
-            profile: mockRetailerApproved,
-            verifiedPhoneE164: '+919822012345',
+            status: AuthStatus.unauthenticated,
+            isLoading:
+                (supabaseClient ?? SupabaseBootstrap.clientOrNull) != null,
             isFirstLaunch: false,
           ),
         ) {
-    _loadSaved();
+    _initialize();
   }
 
-  Future<void> _loadSaved() async {
+  void _initialize() {
+    if (_supabase != null) {
+      _authSubscription = _supabase.auth.onAuthStateChange.listen((data) {
+        final event = data.event;
+        if (event == sb.AuthChangeEvent.signedOut) {
+          _unsubscribeRetailerRealtime();
+          state = const AuthState(
+            status: AuthStatus.unauthenticated,
+            profile: null,
+            isFirstLaunch: false,
+          );
+        } else if (event == sb.AuthChangeEvent.signedIn ||
+            event == sb.AuthChangeEvent.tokenRefreshed ||
+            event == sb.AuthChangeEvent.userUpdated) {
+          if (state.status == AuthStatus.unauthenticated ||
+              state.status == AuthStatus.otpPending) {
+            // Avoid interrupting active verifyOtp call if already updating.
+            if (!state.isLoading) {
+              restoreSession();
+            }
+          }
+        }
+      });
+      restoreSession();
+    } else if (_repo is MockAuthRepository) {
+      _loadSavedMock();
+    }
+  }
+
+  Future<void> _loadSavedMock() async {
     final savedId = await MockStorageService.getActiveRetailerId();
     if (savedId != null && savedId.isNotEmpty) {
       final match = allSeedRetailers.cast<RetailerProfileEntity?>().firstWhere(
@@ -116,12 +160,171 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Restores an existing Supabase session on cold start and resolves the
+  /// corresponding retailer approval status from `public.retailers`.
+  Future<void> restoreSession() async {
+    final client = _supabase;
+    if (client == null) return;
+
+    final session = client.auth.currentSession;
+    if (session == null) {
+      _unsubscribeRetailerRealtime();
+      state = const AuthState(
+        status: AuthStatus.unauthenticated,
+        profile: null,
+        isLoading: false,
+        isFirstLaunch: false,
+      );
+      return;
+    }
+
+    try {
+      final profile = await _fetchCurrentRetailer(
+        userId: session.user.id,
+        phoneE164: session.user.phone,
+      );
+      if (profile == null) {
+        state = state.copyWith(
+          status: AuthStatus.profileIncomplete,
+          clearProfile: true,
+          verifiedPhoneE164: session.user.phone ?? state.verifiedPhoneE164,
+          isLoading: false,
+          clearError: true,
+        );
+      } else {
+        state = state.copyWith(
+          status: _mapApprovalStatus(profile.approvalStatus),
+          profile: profile,
+          verifiedPhoneE164: session.user.phone ?? profile.phone,
+          isLoading: false,
+          clearError: true,
+        );
+      }
+      _subscribeRetailerRealtime(session.user.id);
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Unable to verify your account status. Please retry.',
+      );
+    }
+  }
+
+  /// Re-queries `public.retailers` for the signed-in user so approval or
+  /// suspension updates made by an admin take effect immediately.
+  Future<void> refreshProfileStatus() async {
+    final client = _supabase;
+    if (client == null) return;
+    final user = client.auth.currentUser;
+    if (user == null) {
+      state = const AuthState(
+        status: AuthStatus.unauthenticated,
+        profile: null,
+        isLoading: false,
+      );
+      return;
+    }
+
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final profile = await _fetchCurrentRetailer(
+        userId: user.id,
+        phoneE164: user.phone,
+      );
+      if (profile == null) {
+        state = state.copyWith(
+          status: AuthStatus.profileIncomplete,
+          clearProfile: true,
+          verifiedPhoneE164: user.phone ?? state.verifiedPhoneE164,
+          isLoading: false,
+        );
+      } else {
+        state = state.copyWith(
+          status: _mapApprovalStatus(profile.approvalStatus),
+          profile: profile,
+          verifiedPhoneE164: user.phone ?? profile.phone,
+          isLoading: false,
+        );
+      }
+      _subscribeRetailerRealtime(user.id);
+    } catch (_) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Could not refresh status. Please try again.',
+      );
+    }
+  }
+
+  Future<RetailerProfileEntity?> _fetchCurrentRetailer({
+    required String userId,
+    String? phoneE164,
+  }) async {
+    final repo = _repo;
+    if (repo is SupabaseAuthRepository) {
+      return repo.findCurrentRetailer(userId: userId, phoneE164: phoneE164);
+    }
+    if (phoneE164 != null && phoneE164.isNotEmpty) {
+      return repo.findRetailerByPhone(phoneE164);
+    }
+    return null;
+  }
+
+  void _subscribeRetailerRealtime(String userId) {
+    final client = _supabase;
+    if (client == null) return;
+    if (_subscribedUserId == userId && _retailerChannel != null) return;
+
+    _unsubscribeRetailerRealtime();
+    _subscribedUserId = userId;
+
+    final channel = client.channel('retailer-status-$userId');
+    channel.onPostgresChanges(
+      event: sb.PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'retailers',
+      filter: sb.PostgresChangeFilter(
+        type: sb.PostgresChangeFilterType.eq,
+        column: 'user_id',
+        value: userId,
+      ),
+      callback: (payload) {
+        if (payload.eventType == sb.PostgresChangeEvent.delete) {
+          state = state.copyWith(
+            status: AuthStatus.profileIncomplete,
+            clearProfile: true,
+            isLoading: false,
+          );
+          return;
+        }
+        final record = payload.newRecord;
+        if (record.isNotEmpty) {
+          final updated = SupabaseAuthRepository.mapRetailerRow(record);
+          state = state.copyWith(
+            status: _mapApprovalStatus(updated.approvalStatus),
+            profile: updated,
+            isLoading: false,
+            clearError: true,
+          );
+        }
+      },
+    );
+    channel.subscribe();
+    _retailerChannel = channel;
+  }
+
+  void _unsubscribeRetailerRealtime() {
+    final channel = _retailerChannel;
+    if (channel != null && _supabase != null) {
+      _supabase.removeChannel(channel);
+    }
+    _retailerChannel = null;
+    _subscribedUserId = null;
+  }
+
   static AuthStatus _mapApprovalStatus(RetailerApprovalStatus approvalStatus) {
     switch (approvalStatus) {
       case RetailerApprovalStatus.approved:
-        return AuthStatus.approved;
       case RetailerApprovalStatus.waitingApproval:
-        return AuthStatus.pendingApproval;
+        return AuthStatus.approved;
       case RetailerApprovalStatus.rejected:
         return AuthStatus.rejected;
       case RetailerApprovalStatus.deactivated:
@@ -133,7 +336,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Step 1: Request OTP for a validated phone number (Mock Supabase + MSG91 flow).
+  /// Step 1: Request OTP for a validated phone number.
   Future<bool> requestOtp({
     required String countryCode,
     required String nationalNumber,
@@ -159,6 +362,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
         clearError: true,
       );
       return true;
+    } on sb.AuthException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: e.message.isNotEmpty
+            ? e.message
+            : 'Unable to send verification code. Please try again.',
+      );
+      return false;
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
@@ -187,6 +398,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
         isLoading: false,
       );
       return true;
+    } on sb.AuthException catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: e.message.isNotEmpty
+            ? e.message
+            : 'Failed to resend OTP. Please try again.',
+      );
+      return false;
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
@@ -227,6 +446,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         clearError: true,
         otpError: OtpVerificationError.none,
       );
+      final uid = _supabase?.auth.currentUser?.id;
+      if (uid != null) {
+        _subscribeRetailerRealtime(uid);
+      }
       return AuthStatus.profileIncomplete;
     }
 
@@ -239,7 +462,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
       clearError: true,
       otpError: OtpVerificationError.none,
     );
-    await MockStorageService.saveActiveRetailerId(existing.id);
+    final uid = _supabase?.auth.currentUser?.id;
+    if (uid != null) {
+      _subscribeRetailerRealtime(uid);
+    } else {
+      await MockStorageService.saveActiveRetailerId(existing.id);
+    }
     return resolvedStatus;
   }
 
@@ -254,7 +482,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
   }
 
-  /// QA / Stakeholder Mock Scenario Switcher (replaces legacy Mock Google Sheet).
+  /// Test-only helper used by existing mock unit/widget tests.
   void selectMockScenario(RetailerProfileEntity selectedAccount) {
     final resolvedStatus = _mapApprovalStatus(selectedAccount.approvalStatus);
     state = state.copyWith(
@@ -267,8 +495,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     MockStorageService.saveActiveRetailerId(selectedAccount.id);
   }
 
-  /// Register new retailer profile (always enters PENDING_APPROVAL).
-  Future<void> registerRetailer({
+  /// Register new retailer profile (immediately active).
+  Future<bool> registerRetailer({
     required String businessName,
     required String ownerName,
     required String phone,
@@ -285,32 +513,71 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
 
-    final verifiedPhone = state.verifiedPhoneE164 ?? phone;
-    final newProfile = await _repo.registerRetailer(
-      businessName: businessName,
-      ownerName: ownerName,
-      verifiedPhoneE164: verifiedPhone,
-      email: email,
-      businessType: businessType,
-      fssaiNumber: fssaiNumber,
-      shopAddress: shopAddress ?? deliveryAddress,
-      deliveryAddress: deliveryAddress,
-      city: city,
-      district: district,
-      state: stateName,
-      pincode: pincode,
-      area: area,
-    );
+    try {
+      final verifiedPhone = state.verifiedPhoneE164 ?? phone;
+      final newProfile = await _repo.registerRetailer(
+        businessName: businessName,
+        ownerName: ownerName,
+        verifiedPhoneE164: verifiedPhone,
+        email: email,
+        businessType: businessType,
+        fssaiNumber: fssaiNumber,
+        shopAddress: shopAddress ?? deliveryAddress,
+        deliveryAddress: deliveryAddress,
+        city: city,
+        district: district,
+        state: stateName,
+        pincode: pincode,
+        area: area,
+      );
 
-    state = state.copyWith(
-      status: AuthStatus.pendingApproval,
-      profile: newProfile,
-      isLoading: false,
-    );
-    await MockStorageService.saveActiveRetailerId(newProfile.id);
+      final resolvedStatus = _mapApprovalStatus(newProfile.approvalStatus);
+      state = state.copyWith(
+        status: resolvedStatus,
+        profile: newProfile,
+        isLoading: false,
+        clearError: true,
+      );
+      final uid = _supabase?.auth.currentUser?.id;
+      if (uid != null) {
+        _subscribeRetailerRealtime(uid);
+      } else {
+        await MockStorageService.saveActiveRetailerId(newProfile.id);
+      }
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'Unable to submit registration. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Update optional FSSAI license number (null/empty allowed).
+  Future<bool> updateFssaiNumber(String? fssaiNumber) async {
+    final current = state.profile;
+    if (current == null) return false;
+    try {
+      final updated = await _repo.updateFssaiNumber(
+        retailerId: current.id,
+        fssaiNumber: fssaiNumber,
+      );
+      state = state.copyWith(profile: updated, clearError: true);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> signOut() async {
+    _unsubscribeRetailerRealtime();
+    final client = _supabase;
+    if (client != null) {
+      await FcmService.instance.deactivateCurrentDeviceToken(
+        SupabaseNotificationRepository(client),
+      );
+    }
     await _repo.signOut();
     await MockStorageService.clearActiveRetailerId();
     state = const AuthState(
@@ -346,6 +613,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = state.copyWith(profile: updated);
     }
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    _unsubscribeRetailerRealtime();
+    super.dispose();
   }
 }
 

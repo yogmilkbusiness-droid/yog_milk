@@ -13,6 +13,7 @@ import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
+import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
@@ -32,24 +33,35 @@ class CartScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
+    final catalogState = ref.watch(catalogProvider);
     final scheduleState = ref.watch(scheduleProvider);
     final authState = ref.watch(authControllerProvider);
     final orders = ref.watch(ordersProvider);
     final ordersNotifier = ref.read(ordersProvider.notifier);
 
+    final unavailableItems = cartState.items.where((item) {
+      if (catalogState.products.isEmpty) return false;
+      final match = catalogState.findProduct(item.productId);
+      return match == null || !match.isAvailable;
+    }).toList();
+    final hasUnavailableItems = unavailableItems.isNotEmpty;
+
     final retailer = authState.profile;
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
-    final address = retailer?.deliveryAddress ?? 'Shop No. 4, Anand Nagar, Kothrud, Pune';
+    final address =
+        retailer?.deliveryAddress ?? 'Shop No. 4, Anand Nagar, Kothrud, Pune';
     final blockingOrder = orders.cast<OrderEntity?>().firstWhere(
-          (o) =>
-              o?.paymentStatus == PaymentLifecycleStatus.pending &&
-              o?.orderStatus != OrderLifecycleStatus.cancelled,
-          orElse: () => null,
-        );
+      (o) =>
+          o?.paymentStatus == PaymentLifecycleStatus.pending &&
+          o?.orderStatus != OrderLifecycleStatus.cancelled,
+      orElse: () => null,
+    );
     final hasPendingBlock =
-        (retailer?.hasPendingPaymentBlock ?? false) || ordersNotifier.hasPendingPaymentDebt;
+        (retailer?.hasPendingPaymentBlock ?? false) ||
+        ordersNotifier.hasPendingPaymentDebt;
 
-    final isOrderingAllowed = scheduleState.isWindowOpen && !hasPendingBlock;
+    final isOrderingAllowed =
+        scheduleState.isWindowOpen && !hasPendingBlock && !hasUnavailableItems;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -165,17 +177,56 @@ class CartScreen extends ConsumerWidget {
                   isOpen: scheduleState.isWindowOpen,
                   closesAtTime: scheduleState.closesAtDisplay,
                   nextOpenTime: scheduleState.nextOpenDisplay,
+                  closedReason:
+                      scheduleState.closureReason ?? scheduleState.errorMessage,
+                  exceptionName: scheduleState.exceptionName,
                 ),
                 const SizedBox(height: AppSpacing.sm),
+
+                if (hasUnavailableItems) ...[
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: AppColors.statusErrorContainer,
+                      borderRadius: AppRadius.radiusLg,
+                      border: Border.all(color: const Color(0xFFFECACA)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Unavailable Items in Basket',
+                          style: AppTypography.titleSmall.copyWith(
+                            color: AppColors.onStatusError,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Please remove unavailable items before checkout: ${unavailableItems.map((e) => e.productName).join(', ')}.',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.onStatusError,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
 
                 // 2. Pending Payment Restriction Notice (Rule 4.4)
                 if (hasPendingBlock) ...[
                   PendingPaymentAlertCard(
-                    orderCode: blockingOrder?.orderCode ?? mockActiveOrder.orderCode,
-                    pendingAmount: blockingOrder?.totalPayable ?? mockActiveOrder.totalPayable,
+                    orderCode:
+                        blockingOrder?.orderCode ?? mockActiveOrder.orderCode,
+                    pendingAmount:
+                        blockingOrder?.totalPayable ??
+                        mockActiveOrder.totalPayable,
                     paymentMethod: 'Cash on Delivery (COD)',
                     onViewOrder: () {
-                      context.push('/orders/${blockingOrder?.id ?? mockActiveOrder.id}');
+                      context.push(
+                        '/orders/${blockingOrder?.id ?? mockActiveOrder.id}',
+                      );
                     },
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -185,15 +236,20 @@ class CartScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'RESERVED FRESH ITEMS (${cartState.itemCount})',
-                      style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
+                    Flexible(
+                      child: Text(
+                        'RESERVED FRESH ITEMS (${cartState.itemCount})',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
                           Icons.verified_rounded,
@@ -246,11 +302,14 @@ class CartScreen extends ConsumerWidget {
                           size: 20,
                         ),
                         const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          l10n.addMoreItems,
-                          style: AppTypography.labelMedium.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            l10n.addMoreItems,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelMedium.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -425,7 +484,10 @@ class CartScreen extends ConsumerWidget {
                           IconButton(
                             icon: const Icon(Icons.remove, size: 16),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                            constraints: const BoxConstraints(
+                              minWidth: 34,
+                              minHeight: 34,
+                            ),
                             onPressed: () {
                               cartNotifier.updateItemQuantity(
                                 item.productId,
@@ -446,7 +508,10 @@ class CartScreen extends ConsumerWidget {
                           IconButton(
                             icon: const Icon(Icons.add, size: 16),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                            constraints: const BoxConstraints(
+                              minWidth: 34,
+                              minHeight: 34,
+                            ),
                             onPressed: () {
                               cartNotifier.updateItemQuantity(
                                 item.productId,
@@ -522,11 +587,14 @@ class CartScreen extends ConsumerWidget {
                 color: AppColors.secondary,
               ),
               const SizedBox(width: 4),
-              Text(
-                'Scheduled Dawn Slot: 05:30 AM – 06:15 AM',
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.secondary,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  'Scheduled Dawn Slot: 05:30 AM – 06:15 AM',
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.secondary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -752,11 +820,23 @@ class CartScreen extends ConsumerWidget {
   Widget _buildTrustMarks() {
     return Row(
       children: [
-        _buildTrustItem(Icons.verified_user_rounded, '100% A2 Tested', 'Zero Oxytocin'),
+        _buildTrustItem(
+          Icons.verified_user_rounded,
+          '100% A2 Tested',
+          'Zero Oxytocin',
+        ),
         const SizedBox(width: AppSpacing.xs),
-        _buildTrustItem(Icons.thermostat_rounded, '4°C Cold Chain', 'Never Broken'),
+        _buildTrustItem(
+          Icons.thermostat_rounded,
+          '4°C Cold Chain',
+          'Never Broken',
+        ),
         const SizedBox(width: AppSpacing.xs),
-        _buildTrustItem(Icons.agriculture_rounded, 'Farm Fresh', 'Direct Supply'),
+        _buildTrustItem(
+          Icons.agriculture_rounded,
+          'Farm Fresh',
+          'Direct Supply',
+        ),
       ],
     );
   }
@@ -812,9 +892,7 @@ class CartScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: AppColors.borderSubtle),
-        ),
+        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         boxShadow: [
           BoxShadow(
             color: Color(0x10051256),
@@ -862,8 +940,8 @@ class CartScreen extends ConsumerWidget {
                 label: !isWindowOpen
                     ? 'Ordering Closed'
                     : hasPendingBlock
-                        ? 'Payment Due First'
-                        : '${l10n.checkout} · ₹${cart.totalPayable.toStringAsFixed(2)}',
+                    ? 'Payment Due First'
+                    : '${l10n.checkout} · ₹${cart.totalPayable.toStringAsFixed(2)}',
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 height: 50,
                 onPressed: !isOrderingAllowed

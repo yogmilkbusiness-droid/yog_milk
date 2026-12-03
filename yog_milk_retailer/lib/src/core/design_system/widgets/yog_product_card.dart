@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
@@ -18,6 +19,8 @@ class YogProductCard extends StatelessWidget {
   final int currentQuantity;
   final ValueChanged<int> onQuantityChanged;
   final bool isAvailable;
+  final bool isOrderingOpen;
+  final String? imageUrl;
   final VoidCallback? onQuickAdd;
   final VoidCallback? onTap;
 
@@ -32,6 +35,8 @@ class YogProductCard extends StatelessWidget {
     required this.currentQuantity,
     required this.onQuantityChanged,
     this.isAvailable = true,
+    this.isOrderingOpen = true,
+    this.imageUrl,
     this.onQuickAdd,
     this.onTap,
   });
@@ -111,41 +116,69 @@ class YogProductCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
 
-                // Product Title
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
+                // Product Title + Optional Thumbnail
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (imageUrl != null && imageUrl!.trim().isNotEmpty) ...[
+                      ClipRRect(
+                        borderRadius: AppRadius.radiusMd,
+                        child: CachedNetworkImage(
+                          imageUrl: imageUrl!.trim(),
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => _buildImageFallback(),
+                          errorWidget: (_, _, _) => _buildImageFallback(),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
 
-                // Fat & SNF badges (Dairy Industry Standard)
-                if (fatPercentage != null && snfPercentage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: Text(
-                      '${fatPercentage!.toStringAsFixed(1)}% FAT • ${snfPercentage!.toStringAsFixed(1)}% SNF',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.secondary,
-                        fontWeight: FontWeight.w600,
+                          // Fat & SNF badges (Dairy Industry Standard)
+                          if (fatPercentage != null && snfPercentage != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.xs,
+                              ),
+                              child: Text(
+                                '${fatPercentage!.toStringAsFixed(1)}% FAT • ${snfPercentage!.toStringAsFixed(1)}% SNF',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.secondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+
+                          // Crate rule subtitle
+                          Text(
+                            '1 Crate = $unitsPerCrate pkts (₹${cratePrice.toStringAsFixed(2)})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-
-                // Crate rule subtitle
-                Text(
-                  '1 Crate = $unitsPerCrate pkts (₹${cratePrice.toStringAsFixed(2)})',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  ],
                 ),
                 const Divider(height: AppSpacing.lg),
 
@@ -179,7 +212,7 @@ class YogProductCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    if (isAvailable) ...[
+                    if (isAvailable && isOrderingOpen) ...[
                       if (currentQuantity == 0)
                         SizedBox(
                           height: 36,
@@ -199,6 +232,24 @@ class YogProductCard extends StatelessWidget {
                           onChanged: onQuantityChanged,
                           unitsPerCrate: unitsPerCrate,
                         ),
+                    ] else if (isAvailable && !isOrderingOpen) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerHigh,
+                          borderRadius: AppRadius.radiusPill,
+                        ),
+                        child: Text(
+                          'Ordering Closed',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -206,6 +257,23 @@ class YogProductCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildImageFallback() {
+    return Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: AppRadius.radiusMd,
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: const Icon(
+        Icons.local_drink_rounded,
+        color: AppColors.primary,
+        size: 24,
       ),
     );
   }

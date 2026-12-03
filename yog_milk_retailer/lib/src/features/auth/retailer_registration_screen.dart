@@ -84,6 +84,11 @@ class _RetailerRegistrationScreenState
         setState(() => _stepError = 'Please enter your shop or dairy booth name.');
         return false;
       }
+      final fssai = _fssaiController.text.trim();
+      if (fssai.isNotEmpty && !RegExp(r'^\d{14}$').hasMatch(fssai)) {
+        setState(() => _stepError = 'FSSAI number must be 14 digits if provided.');
+        return false;
+      }
       return true;
     }
 
@@ -142,7 +147,7 @@ class _RetailerRegistrationScreenState
         ? fullShopAddress
         : '${_deliveryAddressController.text.trim()}, ${_cityController.text.trim()} ${_pincodeController.text.trim()}';
 
-    await ref.read(authControllerProvider.notifier).registerRetailer(
+    final ok = await ref.read(authControllerProvider.notifier).registerRetailer(
           businessName: _shopNameController.text.trim(),
           ownerName: _ownerNameController.text.trim(),
           phone: verifiedPhone,
@@ -164,7 +169,24 @@ class _RetailerRegistrationScreenState
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
-    context.go('/approval-pending');
+    if (!ok) {
+      final err = ref.read(authControllerProvider).errorMessage ??
+          'Unable to submit registration. Please try again.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AppColors.statusError,
+        ),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Registration complete! Welcome to YOG MILK.'),
+        backgroundColor: AppColors.statusSuccess,
+      ),
+    );
+    context.go('/home');
   }
 
   @override

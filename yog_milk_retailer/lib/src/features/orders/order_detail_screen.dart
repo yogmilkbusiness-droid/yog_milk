@@ -20,22 +20,72 @@ import '../../core/mock_engine/seed/mock_orders.dart';
 class OrderDetailScreen extends ConsumerWidget {
   final String orderId;
 
-  const OrderDetailScreen({
-    super.key,
-    required this.orderId,
-  });
+  const OrderDetailScreen({super.key, required this.orderId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(ordersProvider);
+    final ordersMeta = ref.watch(ordersMetaProvider);
     final ordersNotifier = ref.read(ordersProvider.notifier);
 
     final order = orders.cast<OrderEntity?>().firstWhere(
-          (o) => o?.id == orderId || o?.orderCode == orderId,
-          orElse: () => mockActiveOrder,
-        )!;
+      (o) => o?.id == orderId || o?.orderCode == orderId,
+      orElse: () => ordersNotifier.isLiveBacked ? null : mockActiveOrder,
+    );
 
-    final isPaymentPending = order.paymentStatus == PaymentLifecycleStatus.pending;
+    if (order == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => context.pop(),
+          ),
+          title: const Text('Order Details'),
+        ),
+        body: Center(
+          child: ordersMeta.isLoading
+              ? const CircularProgressIndicator(color: AppColors.primary)
+              : Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.receipt_long_outlined,
+                        size: 48,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        ordersMeta.errorMessage ?? 'Order not found.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      YogButton(
+                        label: 'Retry',
+                        isFullWidth: false,
+                        onPressed: () => ref
+                            .read(ordersProvider.notifier)
+                            .fetchOrderById(orderId),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
+
+    final isPaymentPending =
+        order.paymentStatus == PaymentLifecycleStatus.pending;
     final isCOD = order.paymentMethod.toUpperCase() == 'COD';
     final canCancel = order.isOrderActive;
 
@@ -57,7 +107,10 @@ class OrderDetailScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.textSecondary),
+            icon: const Icon(
+              Icons.share_outlined,
+              color: AppColors.textSecondary,
+            ),
             tooltip: 'Share Order',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -69,10 +122,11 @@ class OrderDetailScreen extends ConsumerWidget {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.download_rounded, color: AppColors.primary),
-            tooltip: 'View Non-GST Bill',
+            icon: const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+            tooltip: 'View Invoice',
             onPressed: () {
-              context.push('/invoices/${order.orderCode}/preview');
+              final refId = order.invoiceNumber ?? order.orderCode;
+              context.push('/invoices/$refId');
             },
           ),
         ],
@@ -81,9 +135,7 @@ class OrderDetailScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.base),
         decoration: const BoxDecoration(
           color: Colors.white,
-          border: Border(
-            top: BorderSide(color: AppColors.borderSubtle),
-          ),
+          border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         ),
         child: SafeArea(
           top: false,
@@ -103,19 +155,34 @@ class OrderDetailScreen extends ConsumerWidget {
                             'Are you sure you want to cancel ${order.orderCode}? This can only be done before morning batch dispatch.',
                         confirmLabel: 'Confirm Cancel',
                         isDestructive: true,
-                      ).then((confirmed) {
+                      ).then((confirmed) async {
                         if (confirmed == true && context.mounted) {
-                          final cancelled = ordersNotifier.cancelOrder(order.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                cancelled != null
-                                    ? 'Order ${order.orderCode} has been cancelled.'
-                                    : 'This order can no longer be cancelled.',
+                          try {
+                            final cancelled = await ordersNotifier
+                                .cancelOrderAsync(order.id);
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  cancelled != null ||
+                                          ordersNotifier.isLiveBacked
+                                      ? 'Order ${order.orderCode} has been cancelled.'
+                                      : 'This order can no longer be cancelled.',
+                                ),
+                                backgroundColor: AppColors.statusError,
                               ),
-                              backgroundColor: AppColors.statusError,
-                            ),
-                          );
+                            );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  e.toString().replaceFirst('Exception: ', ''),
+                                ),
+                                backgroundColor: AppColors.statusError,
+                              ),
+                            );
+                          }
                         }
                       });
                     },
@@ -374,7 +441,9 @@ class OrderDetailScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: AppColors.statusSuccessContainer.withValues(alpha: 0.6),
           borderRadius: AppRadius.radiusXl,
-          border: Border.all(color: AppColors.statusSuccess.withValues(alpha: 0.4)),
+          border: Border.all(
+            color: AppColors.statusSuccess.withValues(alpha: 0.4),
+          ),
         ),
         child: Row(
           children: [
@@ -612,7 +681,9 @@ class OrderDetailScreen extends ConsumerWidget {
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     onPressed: () {
-                      Clipboard.setData(ClipboardData(text: order.deliveryReference));
+                      Clipboard.setData(
+                        ClipboardData(text: order.deliveryReference),
+                      );
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
@@ -805,7 +876,9 @@ class OrderDetailScreen extends ConsumerWidget {
               Text('Items Total', style: AppTypography.bodySmall),
               Text(
                 '₹${order.subtotal.toStringAsFixed(2)}',
-                style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -832,7 +905,12 @@ class OrderDetailScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Chilled Packing', style: AppTypography.bodySmall),
-              Text('₹0.00', style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                '₹0.00',
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
           const Divider(height: AppSpacing.md),
@@ -858,7 +936,8 @@ class OrderDetailScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
           InkWell(
             onTap: () {
-              context.push('/invoices/${order.orderCode}/preview');
+              final refId = order.invoiceNumber ?? order.orderCode;
+              context.push('/invoices/$refId');
             },
             borderRadius: AppRadius.radiusMd,
             child: Container(
@@ -871,7 +950,11 @@ class OrderDetailScreen extends ConsumerWidget {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.description_outlined, size: 16, color: AppColors.primary),
+                  Icon(
+                    Icons.description_outlined,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'View Non-GST Commercial Bill (PDF)',
@@ -883,7 +966,11 @@ class OrderDetailScreen extends ConsumerWidget {
                     ),
                   ),
                   SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 11, color: AppColors.primary),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 11,
+                    color: AppColors.primary,
+                  ),
                 ],
               ),
             ),
@@ -909,7 +996,11 @@ class OrderDetailScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.payments_rounded, color: AppColors.primary, size: 18),
+                  const Icon(
+                    Icons.payments_rounded,
+                    color: AppColors.primary,
+                    size: 18,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Payment Details',
@@ -948,7 +1039,9 @@ class OrderDetailScreen extends ConsumerWidget {
               Text('Payment Mode', style: AppTypography.bodySmall),
               Text(
                 isCOD ? 'Cash on Delivery (COD)' : 'Razorpay Gateway (Online)',
-                style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+                style: AppTypography.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -956,7 +1049,10 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(isPending ? 'Amount Due' : 'Amount Paid', style: AppTypography.bodySmall),
+              Text(
+                isPending ? 'Amount Due' : 'Amount Paid',
+                style: AppTypography.bodySmall,
+              ),
               Text(
                 '₹${order.totalPayable.toStringAsFixed(2)}',
                 style: AppTypography.bodyMedium.copyWith(
@@ -972,7 +1068,9 @@ class OrderDetailScreen extends ConsumerWidget {
             children: [
               Text('Settlement Ref', style: AppTypography.bodySmall),
               Text(
-                isCOD ? 'COD-PENDING-${order.orderCode.split('-').last}' : 'RZP-SETTLED-${order.orderCode.split('-').last}',
+                isCOD
+                    ? 'COD-PENDING-${order.orderCode.split('-').last}'
+                    : 'RZP-SETTLED-${order.orderCode.split('-').last}',
                 style: AppTypography.labelSmall.copyWith(
                   fontFamily: 'monospace',
                   color: AppColors.textSecondary,
@@ -998,7 +1096,11 @@ class OrderDetailScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.timeline_rounded, color: AppColors.primary, size: 18),
+              const Icon(
+                Icons.timeline_rounded,
+                color: AppColors.primary,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Order Progression',
@@ -1022,7 +1124,9 @@ class OrderDetailScreen extends ConsumerWidget {
                     width: 22,
                     height: 22,
                     decoration: BoxDecoration(
-                      color: isDone ? AppColors.primary : AppColors.surfaceContainerHigh,
+                      color: isDone
+                          ? AppColors.primary
+                          : AppColors.surfaceContainerHigh,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -1042,7 +1146,9 @@ class OrderDetailScreen extends ConsumerWidget {
                             Text(
                               milestone.title,
                               style: AppTypography.titleSmall.copyWith(
-                                color: isDone ? AppColors.primary : AppColors.textSecondary,
+                                color: isDone
+                                    ? AppColors.primary
+                                    : AppColors.textSecondary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

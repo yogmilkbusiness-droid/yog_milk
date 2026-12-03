@@ -168,6 +168,29 @@ class AppLocalizations {
       'status_deactivated_title': 'Shop Account Closed',
       'status_deactivated_desc': 'This shop account is inactive. Contact support to reopen it.',
       'sign_out_use_another': 'Sign Out & Use Another Number',
+      'invoice_number': 'Invoice Number',
+      'invoice_date': 'Invoice Date',
+      'order_number': 'Order Number',
+      'invoice_total': 'Invoice Total',
+      'amount_paid': 'Amount Paid',
+      'outstanding_balance': 'Outstanding Balance',
+      'product': 'Product',
+      'quantity': 'Quantity',
+      'unit_price': 'Unit Price',
+      'subtotal': 'Subtotal',
+      'delivery_charges': 'Delivery Charges',
+      'payment_status': 'Payment Status',
+      'download_pdf': 'Download PDF',
+      'preview_invoice': 'Preview Invoice',
+      'share_invoice': 'Share Invoice',
+      'no_invoices_found': 'No Invoices Found',
+      'invoice_unavailable': 'Invoice Unavailable',
+      'something_went_wrong': 'Something Went Wrong',
+      'retry': 'Retry',
+      'view_invoice': 'View Invoice',
+      'non_gst_commercial_invoice': 'Commercial Invoice (Non-GST)',
+      'pdf_available': 'PDF Available',
+      'pdf_on_demand': 'On-Demand PDF',
     },
     'hi': {
       'app_title': 'योग मिल्क',
@@ -314,6 +337,29 @@ class AppLocalizations {
       'status_deactivated_title': 'रिटेलर खाता निष्क्रिय है',
       'status_deactivated_desc': 'यह डेयरी बूथ खाता वर्तमान में निष्क्रिय है। पुनः सक्रिय करने के लिए संपर्क करें।',
       'sign_out_use_another': 'लॉग आउट करें और दूसरा नंबर उपयोग करें',
+      'invoice_number': 'बिल क्रमांक',
+      'invoice_date': 'बिल दिनांक',
+      'order_number': 'ऑर्डर क्रमांक',
+      'invoice_total': 'कुल बिल राशि',
+      'amount_paid': 'भुगतान की गई राशि',
+      'outstanding_balance': 'बकाया राशि',
+      'product': 'उत्पाद',
+      'quantity': 'मात्रा',
+      'unit_price': 'इकाई मूल्य',
+      'subtotal': 'उप-योग',
+      'delivery_charges': 'डिलीवरी शुल्क',
+      'payment_status': 'भुगतान स्थिति',
+      'download_pdf': 'पीडीएफ डाउनलोड करें',
+      'preview_invoice': 'बिल पूर्वावलोकन',
+      'share_invoice': 'बिल साझा करें',
+      'no_invoices_found': 'कोई बिल नहीं मिला',
+      'invoice_unavailable': 'बिल उपलब्ध नहीं है',
+      'something_went_wrong': 'कुछ गलत हो गया',
+      'retry': 'पुनः प्रयास करें',
+      'view_invoice': 'बिल देखें',
+      'non_gst_commercial_invoice': 'वाणिज्यिक बिल (नॉन-जीएसटी)',
+      'pdf_available': 'पीडीएफ उपलब्ध',
+      'pdf_on_demand': 'ऑन-डिमांड पीडीएफ',
     },
     'mr': {
       'app_title': 'योग मिल्क',
@@ -460,6 +506,29 @@ class AppLocalizations {
       'status_deactivated_title': 'रिटेलर खाते निष्क्रिय आहे',
       'status_deactivated_desc': 'हे डेअरी बूथ खाते सध्या निष्क्रिय आहे. पुन्हा सुरू करण्यासाठी संपर्क साधा.',
       'sign_out_use_another': 'साइन आउट करा आणि दुसरा नंबर वापरा',
+      'invoice_number': 'बिल क्रमांक',
+      'invoice_date': 'बिल दिनांक',
+      'order_number': 'ऑर्डर क्रमांक',
+      'invoice_total': 'एकूण बिल रक्कम',
+      'amount_paid': 'भरलेली रक्कम',
+      'outstanding_balance': 'बाकी रक्कम',
+      'product': 'उत्पादन',
+      'quantity': 'प्रमाण',
+      'unit_price': 'युनिट दर',
+      'subtotal': 'उप-एकूण',
+      'delivery_charges': 'डिलिव्हरी शुल्क',
+      'payment_status': 'पेमेंट स्थिती',
+      'download_pdf': 'पीडीएफ डाउनलोड करा',
+      'preview_invoice': 'बिल प्रिव्ह्यू',
+      'share_invoice': 'बिल शेअर करा',
+      'no_invoices_found': 'कोणतेही बिल सापडले नाही',
+      'invoice_unavailable': 'बिल उपलब्ध नाही',
+      'something_went_wrong': 'काहीतरी चूक झाली',
+      'retry': 'पुन्हा प्रयत्न करा',
+      'view_invoice': 'बिल पहा',
+      'non_gst_commercial_invoice': 'व्यावसायिक बिल (नॉन-जीएसटी)',
+      'pdf_available': 'पीडीएफ उपलब्ध',
+      'pdf_on_demand': 'ऑन-डिमांड पीडीएफ',
     },
   };
 
@@ -604,6 +673,30 @@ class AppLocalizations {
   String get statusDeactivatedTitle => translate('status_deactivated_title');
   String get statusDeactivatedDesc => translate('status_deactivated_desc');
   String get signOutUseAnother => translate('sign_out_use_another');
+  String get invoiceNumberLabel => translate('invoice_number');
+  String get invoiceDateLabel => translate('invoice_date');
+  String get orderNumberLabel => translate('order_number');
+  String get invoiceTotalLabel => translate('invoice_total');
+  String get amountPaidLabel => translate('amount_paid');
+  String get outstandingBalanceLabel => translate('outstanding_balance');
+  String get productLabel => translate('product');
+  String get quantityLabel => translate('quantity');
+  String get unitPriceLabel => translate('unit_price');
+  String get subtotalLabel => translate('subtotal');
+  String get deliveryChargesLabel => translate('delivery_charges');
+  String get paymentStatusLabel => translate('payment_status');
+  String get downloadPdfLabel => translate('download_pdf');
+  String get previewInvoiceLabel => translate('preview_invoice');
+  String get shareInvoiceLabel => translate('share_invoice');
+  String get noInvoicesFoundLabel => translate('no_invoices_found');
+  String get invoiceUnavailableLabel => translate('invoice_unavailable');
+  String get somethingWentWrongLabel => translate('something_went_wrong');
+  String get retryLabel => translate('retry');
+  String get viewInvoiceLabel => translate('view_invoice');
+  String get nonGstCommercialInvoiceLabel =>
+      translate('non_gst_commercial_invoice');
+  String get pdfAvailableLabel => translate('pdf_available');
+  String get pdfOnDemandLabel => translate('pdf_on_demand');
 }
 
 class _AppLocalizationsDelegate

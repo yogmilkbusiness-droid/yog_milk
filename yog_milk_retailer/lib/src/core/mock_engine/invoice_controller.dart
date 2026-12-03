@@ -1,15 +1,248 @@
 library;
 
+import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../invoices/invoice_pdf_builder.dart';
+import '../invoices/supabase_invoice_repository.dart';
+import '../supabase/supabase_config.dart';
 import 'contracts/invoice_repository.dart';
 import 'contracts/order_repository.dart';
 import 'seed/mock_invoices.dart';
 
-/// StateNotifier for Non-GST Commercial Invoices.
-class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
-  InvoiceNotifier() : super(List<CommercialInvoiceEntity>.from(mockInitialInvoicesList));
+class InvoicesMetaState {
+  final bool isLiveBacked;
+  final bool isLoading;
+  final bool isLoadingMore;
+  final bool hasMore;
+  final String? errorMessage;
+  final bool isAuthError;
+  final String searchQuery;
+  final String statusFilter; // ALL | PAID | ISSUED | VOIDED
+  final String dateFilter; // ALL | TODAY | THIS_MONTH | LAST_30_DAYS
+  final int currentPage;
+  final InvoiceSummaryStats stats;
 
-  /// Creates and adds an invoice from an Order entity (idempotent per orderCode).
+  const InvoicesMetaState({
+    required this.isLiveBacked,
+    this.isLoading = false,
+    this.isLoadingMore = false,
+    this.hasMore = false,
+    this.errorMessage,
+    this.isAuthError = false,
+    this.searchQuery = '',
+    this.statusFilter = 'ALL',
+    this.dateFilter = 'ALL',
+    this.currentPage = 1,
+    this.stats = const InvoiceSummaryStats(),
+  });
+
+  InvoicesMetaState copyWith({
+    bool? isLiveBacked,
+    bool? isLoading,
+    bool? isLoadingMore,
+    bool? hasMore,
+    String? errorMessage,
+    bool clearError = false,
+    bool? isAuthError,
+    String? searchQuery,
+    String? statusFilter,
+    String? dateFilter,
+    int? currentPage,
+    InvoiceSummaryStats? stats,
+  }) {
+    return InvoicesMetaState(
+      isLiveBacked: isLiveBacked ?? this.isLiveBacked,
+      isLoading: isLoading ?? this.isLoading,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasMore: hasMore ?? this.hasMore,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      isAuthError: clearError ? false : (isAuthError ?? this.isAuthError),
+      searchQuery: searchQuery ?? this.searchQuery,
+      statusFilter: statusFilter ?? this.statusFilter,
+      dateFilter: dateFilter ?? this.dateFilter,
+      currentPage: currentPage ?? this.currentPage,
+      stats: stats ?? this.stats,
+    );
+  }
+}
+
+class InvoicesMetaNotifier extends StateNotifier<InvoicesMetaState> {
+  InvoicesMetaNotifier()
+      : super(InvoicesMetaState(isLiveBacked: SupabaseBootstrap.isInitialized));
+
+  void update(InvoicesMetaState Function(InvoicesMetaState current) fn) {
+    state = fn(state);
+  }
+}
+
+final invoiceMetaProvider =
+    StateNotifierProvider<InvoicesMetaNotifier, InvoicesMetaState>((ref) {
+  return InvoicesMetaNotifier();
+});
+
+final invoiceRepositoryProvider = Provider<SupabaseInvoiceRepository?>((ref) {
+  final client = SupabaseBootstrap.clientOrNull;
+  if (client == null) return null;
+  return SupabaseInvoiceRepository(client);
+});
+
+/// StateNotifier for Non-GST Commercial Invoices (live Supabase when
+/// initialized; deterministic mock seed ONLY for uninitialized unit/widget tests).
+class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
+  InvoiceNotifier(this._repo, this._metaNotifier)
+      : super(
+          _repo == null
+              ? List<CommercialInvoiceEntity>.from(mockInitialInvoicesList)
+              : const [],
+        ) {
+    if (_repo != null) {
+      _subscribeRealtime();
+      loadInvoices();
+    }
+  }
+
+  final SupabaseInvoiceRepository? _repo;
+  final InvoicesMetaNotifier _metaNotifier;
+  RealtimeChannel? _channel;
+  static const int _pageSize = 20;
+
+  void _subscribeRealtime() {
+    final repo = _repo;
+    if (repo == null) return;
+    _channel = repo.subscribeToInvoiceUpdates(() {
+      refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    final channel = _channel;
+    final client = SupabaseBootstrap.clientOrNull;
+    if (channel != null && client != null) {
+      client.removeChannel(channel);
+    }
+    super.dispose();
+  }
+
+  Future<void> loadInvoices({
+    String? searchQuery,
+    String? statusFilter,
+    String? dateFilter,
+    bool reset = true,
+  }) async {
+    final repo = _repo;
+    if (repo == null) return;
+
+    final nextSearch = searchQuery ?? _metaNotifier.state.searchQuery;
+    final nextStatus = statusFilter ?? _metaNotifier.state.statusFilter;
+    final nextDate = dateFilter ?? _metaNotifier.state.dateFilter;
+    final nextPage = reset ? 1 : _metaNotifier.state.currentPage + 1;
+
+    _metaNotifier.update(
+      (s) => s.copyWith(
+        isLoading: reset,
+        isLoadingMore: !reset,
+        clearError: true,
+        searchQuery: nextSearch,
+        statusFilter: nextStatus,
+        dateFilter: nextDate,
+        currentPage: nextPage,
+      ),
+    );
+
+    try {
+      final pageFuture = repo.getInvoicesPage(
+        searchQuery: nextSearch,
+        statusFilter: nextStatus,
+        dateFilter: nextDate,
+        page: nextPage,
+        pageSize: _pageSize,
+      );
+      final statsFuture = reset ? repo.getSummaryStats() : null;
+
+      final pageRes = await pageFuture;
+      final statsRes = statsFuture != null ? await statsFuture : null;
+
+      if (!mounted) return;
+      state = reset ? pageRes.invoices : [...state, ...pageRes.invoices];
+
+      _metaNotifier.update(
+        (s) => s.copyWith(
+          isLoading: false,
+          isLoadingMore: false,
+          hasMore: pageRes.hasMore,
+          stats: statsRes ?? s.stats,
+        ),
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      _metaNotifier.update(
+        (s) => s.copyWith(
+          isLoading: false,
+          isLoadingMore: false,
+          isAuthError: true,
+          errorMessage: e.message,
+        ),
+      );
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      final isAuth = e.code == '42501' || e.code == 'PGRST301';
+      _metaNotifier.update(
+        (s) => s.copyWith(
+          isLoading: false,
+          isLoadingMore: false,
+          isAuthError: isAuth,
+          errorMessage: e.message,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      _metaNotifier.update(
+        (s) => s.copyWith(
+          isLoading: false,
+          isLoadingMore: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> refresh() => loadInvoices(reset: true);
+
+  Future<void> loadMore() {
+    if (_metaNotifier.state.isLoadingMore || !_metaNotifier.state.hasMore) {
+      return Future.value();
+    }
+    return loadInvoices(reset: false);
+  }
+
+  Future<CommercialInvoiceEntity?> fetchInvoiceDetail(String idOrRef) async {
+    final repo = _repo;
+    if (repo == null) {
+      return state.cast<CommercialInvoiceEntity?>().firstWhere(
+            (inv) =>
+                inv?.invoiceNumber == idOrRef ||
+                inv?.id == idOrRef ||
+                inv?.orderCode == idOrRef,
+            orElse: () => null,
+          );
+    }
+    return repo.getInvoiceByIdOrRef(idOrRef);
+  }
+
+  /// Fetches real archived PDF bytes via a fresh short-lived signed URL when
+  /// [invoice.hasArchivedPdf] is true; otherwise builds an on-demand Non-GST
+  /// client PDF from historical [invoice] snapshots.
+  Future<Uint8List> loadPdfBytes(CommercialInvoiceEntity invoice) async {
+    final repo = _repo;
+    if (repo != null && invoice.hasArchivedPdf) {
+      return repo.downloadArchivedPdfBytes(invoice.id);
+    }
+    return InvoicePdfBuilder.buildPdfBytes(invoice);
+  }
+
+  /// Legacy mock helper preserved for offline/unit-test compatibility only.
   CommercialInvoiceEntity createInvoiceFromOrder({
     required OrderEntity order,
     required String retailerBusinessName,
@@ -22,7 +255,8 @@ class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
         );
     if (existing != null) return existing;
 
-    final invoiceNum = order.invoiceNumber ?? 'INV-2026-${1050 + state.length + 1}';
+    final invoiceNum =
+        order.invoiceNumber ?? 'INV-2026-${1050 + state.length + 1}';
     final lineItems = order.items
         .map(
           (item) => InvoiceLineItemEntity(
@@ -55,7 +289,9 @@ class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
       totalAmount: order.totalPayable,
       paymentMethod: order.paymentMethod,
       paymentStatus: order.paymentStatus,
-      paymentReference: isPaid ? 'RZP_PAY_${order.orderCode.replaceAll(RegExp(r'[^0-9]'), '')}' : null,
+      paymentReference: isPaid
+          ? 'RZP_PAY_${order.orderCode.replaceAll(RegExp(r'[^0-9]'), '')}'
+          : null,
       amountReceived: isPaid ? order.totalPayable : 0.00,
     );
 
@@ -63,8 +299,12 @@ class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
     return invoice;
   }
 
-  /// Updates payment status on invoice (e.g. after COD recording or cancellation).
-  void updateInvoicePaymentStatus(String invoiceNumber, PaymentLifecycleStatus status, {String? reference}) {
+  /// Updates payment status on invoice (mock/offline compatibility).
+  void updateInvoicePaymentStatus(
+    String invoiceNumber,
+    PaymentLifecycleStatus status, {
+    String? reference,
+  }) {
     final index = state.indexWhere(
       (inv) =>
           inv.invoiceNumber == invoiceNumber ||
@@ -81,40 +321,34 @@ class InvoiceNotifier extends StateNotifier<List<CommercialInvoiceEntity>> {
       amountReceived: isPaid ? target.totalAmount : 0.00,
     );
 
-    final updatedList = List<CommercialInvoiceEntity>.from(state);
-    updatedList[index] = updated;
-    state = updatedList;
+    final next = List<CommercialInvoiceEntity>.from(state);
+    next[index] = updated;
+    state = next;
   }
 
-  /// Finds an invoice by its invoiceNumber or ID.
-  CommercialInvoiceEntity? getInvoiceByNumber(String invoiceNumber) {
-    try {
-      return state.firstWhere(
-        (inv) => inv.invoiceNumber == invoiceNumber || inv.id == invoiceNumber || inv.orderCode == invoiceNumber,
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// Total sum of all invoices.
   double get totalBilledAmount {
-    return state.fold<double>(0.0, (sum, inv) => sum + inv.totalAmount);
+    if (_repo != null) return _metaNotifier.state.stats.totalBilled;
+    return state.fold(0.0, (sum, inv) => sum + inv.totalAmount);
   }
 
-  /// Count of paid invoices.
   int get paidCount {
-    return state.where((inv) => inv.paymentStatus == PaymentLifecycleStatus.paid).length;
+    if (_repo != null) return _metaNotifier.state.stats.paidCount;
+    return state
+        .where((inv) => inv.paymentStatus == PaymentLifecycleStatus.paid)
+        .length;
   }
 
-  /// Count of pending invoices.
   int get pendingCount {
-    return state.where((inv) => inv.paymentStatus == PaymentLifecycleStatus.pending).length;
+    if (_repo != null) return _metaNotifier.state.stats.issuedCount;
+    return state
+        .where((inv) => inv.paymentStatus == PaymentLifecycleStatus.pending)
+        .length;
   }
 }
 
-/// Global provider for Invoices.
-final invoicesProvider = StateNotifierProvider<InvoiceNotifier, List<CommercialInvoiceEntity>>((ref) {
-  return InvoiceNotifier();
+final invoicesProvider =
+    StateNotifierProvider<InvoiceNotifier, List<CommercialInvoiceEntity>>((ref) {
+  final repo = ref.watch(invoiceRepositoryProvider);
+  final meta = ref.read(invoiceMetaProvider.notifier);
+  return InvoiceNotifier(repo, meta);
 });
-

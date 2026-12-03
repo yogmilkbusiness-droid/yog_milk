@@ -242,22 +242,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Title & Bento summary
-      expect(find.text('Commercial Invoices'), findsOneWidget);
-      expect(find.text('Rule 4.5 Non-GST'), findsOneWidget);
-      expect(find.text('Total Billed Amount'), findsOneWidget);
-
-      // Filter chips
-      expect(find.text('All Invoices'), findsOneWidget);
-      expect(find.text('Paid & Settled'), findsAtLeastNWidgets(1));
-      expect(find.text('Pending COD'), findsAtLeastNWidgets(1));
-
-      // Non-GST indicator
-      expect(find.textContaining('Non-GST'), findsAtLeastNWidgets(1));
-
-      // Action buttons
-      expect(find.text('View Bill'), findsAtLeastNWidgets(1));
-      expect(find.text('Mock PDF'), findsAtLeastNWidgets(1));
+      expect(find.text('Invoices'), findsOneWidget);
+      expect(find.text('Commercial Invoice (Non-GST)'), findsOneWidget);
+      expect(find.text('Invoice Total'), findsAtLeastNWidgets(1));
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.textContaining('INV-'), findsWidgets);
     });
   });
 
@@ -274,9 +263,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Prototype notice
-      expect(find.textContaining('PROTOTYPE NOTICE'), findsOneWidget);
-
       // Supplier identity
       expect(find.text('YOG MILK DAIRY PRODUCTS PVT. LTD.'), findsOneWidget);
       expect(find.textContaining('11519036000281'), findsOneWidget);
@@ -288,19 +274,21 @@ void main() {
       expect(find.text('Gir Cow Full Cream Milk 1L'), findsOneWidget);
 
       // Financial breakdown & Rule 4.5 compliance
-      final subtotalFinder = find.text('Items Total');
+      final subtotalFinder = find.text('Subtotal');
       await tester.scrollUntilVisible(subtotalFinder, 100);
       expect(subtotalFinder, findsOneWidget);
-      expect(find.text('Delivery Charge'), findsOneWidget);
-      expect(find.text('Total Amount'), findsOneWidget);
-      expect(find.text('Amount Received'), findsOneWidget);
-      expect(find.text('Balance Due'), findsOneWidget);
-      expect(find.text('Pure Agricultural Produce · Exempt from GST'), findsOneWidget);
+      expect(find.text('Delivery Charges'), findsOneWidget);
+      expect(find.text('Invoice Total'), findsOneWidget);
+      expect(find.text('Amount Paid'), findsOneWidget);
+      expect(find.text('Outstanding Balance'), findsOneWidget);
+      final exemptFinder = find.textContaining('Exempt from GST');
+      await tester.scrollUntilVisible(exemptFinder, 100);
+      expect(exemptFinder, findsOneWidget);
     });
   });
 
-  group('Invoice Preview (Mock PDF Paper) Screen Widget Tests', () {
-    testWidgets('Renders authentic paper-styled Non-GST Commercial Farm Bill with watermark', (tester) async {
+  group('Invoice Preview Screen Widget Tests', () {
+    testWidgets('Renders Non-GST PDF Preview screen with download and share actions', (tester) async {
       await tester.binding.setSurfaceSize(const Size(450, 1000));
 
       await tester.pumpWidget(
@@ -310,26 +298,13 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-      // Watermark & Prototype indicators
-      expect(find.textContaining('DEVELOPMENT PROTOTYPE'), findsOneWidget);
-      expect(find.textContaining('MOCK GENERATED INVOICE PREVIEW'), findsOneWidget);
-
-      // Document title
-      expect(find.text('COMMERCIAL INVOICE / FARM BILL'), findsOneWidget);
-
-      // Supplier details
-      expect(find.text('YOG MILK DAIRY PRODUCTS PVT. LTD.'), findsOneWidget);
-      expect(find.textContaining('11519036000281'), findsOneWidget);
-
-      // Bill details
-      expect(find.text('INV-2026-1049'), findsOneWidget);
-      expect(find.text('YM-2026-8841'), findsOneWidget);
-
-      // Action buttons
-      expect(find.text('Download PDF'), findsOneWidget);
-      expect(find.text('Share Document'), findsOneWidget);
+      expect(find.text('Preview Invoice'), findsOneWidget);
+      expect(find.textContaining('INV-2026-1049.pdf'), findsOneWidget);
+      expect(find.byIcon(Icons.download_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.share_outlined), findsOneWidget);
     });
   });
 

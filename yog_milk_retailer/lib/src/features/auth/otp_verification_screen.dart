@@ -11,7 +11,6 @@ import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
-import '../../core/mock_engine/mock_auth_repository.dart';
 
 /// Screen 2: 6-Digit OTP Verification (Phase 4 Mock Phone Auth).
 /// Features auto-focus, backspace navigation, paste support, resend countdown,
@@ -31,7 +30,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   late final List<FocusNode> _focusNodes;
 
   Timer? _resendTimer;
-  int _secondsRemaining = MockAuthRepository.defaultResendCooldownSeconds;
+  int _secondsRemaining = 30;
   bool _isCheckingProfile = false;
   bool _isVerifiedSuccess = false;
 
@@ -127,11 +126,10 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
     switch (resolvedStatus) {
       case AuthStatus.approved:
+      case AuthStatus.pendingApproval:
         context.go('/home');
       case AuthStatus.profileIncomplete:
         context.go('/complete-profile');
-      case AuthStatus.pendingApproval:
-        context.go('/approval-pending');
       case AuthStatus.suspended:
       case AuthStatus.rejected:
       case AuthStatus.deactivated:

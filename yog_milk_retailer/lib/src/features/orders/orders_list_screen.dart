@@ -36,6 +36,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
   @override
   Widget build(BuildContext context) {
     final allOrders = ref.watch(ordersProvider);
+    final ordersMeta = ref.watch(ordersMetaProvider);
     final cartState = ref.watch(cartProvider);
 
     final activeCount = allOrders.where((o) => o.isOrderActive).length;
@@ -63,8 +64,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
       if (_searchQuery.trim().isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         final matchesCode = o.orderCode.toLowerCase().contains(q);
-        final matchesItem =
-            o.items.any((item) => item.productName.toLowerCase().contains(q));
+        final matchesItem = o.items.any(
+          (item) => item.productName.toLowerCase().contains(q),
+        );
         if (!matchesCode && !matchesItem) return false;
       }
 
@@ -175,7 +177,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                               )
                             : null,
                         border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -200,26 +204,60 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
 
             // 2. Orders List
             Expanded(
-              child: filteredOrders.isEmpty
-                  ? Center(
-                      child: YogEmptyState(
-                        title: 'No Orders Found',
-                        message: _searchQuery.isNotEmpty
-                            ? 'No orders match "$_searchQuery".'
-                            : 'You have no $_selectedTab orders currently.',
-                        icon: Icons.receipt_long_outlined,
-                        actionLabel: 'Browse Morning Catalog',
-                        onAction: () => context.go('/catalog'),
+              child: RefreshIndicator(
+                onRefresh: () => ref.read(ordersProvider.notifier).loadOrders(),
+                child: ordersMeta.isLoading && allOrders.isEmpty
+                    ? ListView.builder(
+                        padding: const EdgeInsets.all(AppSpacing.base),
+                        itemCount: 3,
+                        itemBuilder: (_, _) => Container(
+                          height: 132,
+                          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: AppRadius.radiusXl,
+                            border: Border.all(color: AppColors.borderSubtle),
+                          ),
+                        ),
+                      )
+                    : ordersMeta.errorMessage != null && allOrders.isEmpty
+                    ? ListView(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        children: [
+                          YogEmptyState(
+                            title: 'Unable to Load Orders',
+                            message: ordersMeta.errorMessage!,
+                            icon: Icons.cloud_off_rounded,
+                            actionLabel: 'Retry',
+                            onAction: () =>
+                                ref.read(ordersProvider.notifier).loadOrders(),
+                          ),
+                        ],
+                      )
+                    : filteredOrders.isEmpty
+                    ? ListView(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        children: [
+                          YogEmptyState(
+                            title: 'No Orders Found',
+                            message: _searchQuery.isNotEmpty
+                                ? 'No orders match "$_searchQuery".'
+                                : 'You have no $_selectedTab orders currently.',
+                            icon: Icons.receipt_long_outlined,
+                            actionLabel: 'Browse Morning Catalog',
+                            onAction: () => context.go('/catalog'),
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(AppSpacing.base),
+                        itemCount: filteredOrders.length,
+                        itemBuilder: (context, index) {
+                          final order = filteredOrders[index];
+                          return _buildOrderCard(context, order);
+                        },
                       ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(AppSpacing.base),
-                      itemCount: filteredOrders.length,
-                      itemBuilder: (context, index) {
-                        final order = filteredOrders[index];
-                        return _buildOrderCard(context, order);
-                      },
-                    ),
+              ),
             ),
           ],
         ),
@@ -327,27 +365,29 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.content_copy_rounded,
-                      size: 15,
-                      color: AppColors.textMuted,
+                    const SizedBox(width: 4),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.content_copy_rounded,
+                        size: 15,
+                        color: AppColors.textMuted,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: order.orderCode));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Order code ${order.orderCode} copied!',
+                            ),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      },
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: order.orderCode));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Order code ${order.orderCode} copied!'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
+                  ],
+                ),
               ),
               Row(
                 children: [
@@ -571,7 +611,10 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                     height: 36,
                     child: YogButton(
                       label: 'Track',
-                      icon: const Icon(Icons.location_searching_rounded, size: 14),
+                      icon: const Icon(
+                        Icons.location_searching_rounded,
+                        size: 14,
+                      ),
                       height: 36,
                       isFullWidth: false,
                       onPressed: () {

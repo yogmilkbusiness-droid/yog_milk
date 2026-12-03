@@ -18,7 +18,7 @@
 
 | Priority | Decision ID | Area | Current Default / State | Owner Confirmation Needed |
 |---|---|---|---|---|
-| **P0** | **OD-001** | **Ordering Hours, Days & Holidays** | `ordering_schedules`: `07:00–17:00 IST`, Mon–Sat (`{1..6}`) | Confirm final daily cutoff times, Sunday policy, and holiday list. |
+| **P0** | **OD-001** | **Ordering Hours, Days & Holidays** | `ordering_schedules`: `07:00–17:00 IST`, Mon–Sat (`{1..6}`), `cutoff_buffer_minutes = 30`, no manual master switch (Rule 4.1) | Confirm final daily cutoff times, Sunday policy, holiday list, and whether custom holiday hours (partial-day closures) or `cutoff_buffer_minutes` enforcement are ever needed. |
 | **P0** | **OD-003 / OD-006** | **Razorpay & COD Policy** | `cod_max_order_amount = 10000.00`; `receipt_number` required, `receipt_image_path` nullable | Provide Razorpay keys (`KEY_ID`, `KEY_SECRET`, `WEBHOOK_SECRET`), confirm COD cap/eligibility, and whether receipt image upload is mandatory. |
 | **P0** | **OD-004 / OD-010** | **Order Cancellation & Refunds** | Retailer can cancel `PLACED`/`CONFIRMED` (`NOT_ASSIGNED`); `record_payment_refund()` exists | Confirm cancellation cutoff and whether paid order refunds use manual bank transfer or automated Razorpay refund API. |
 | **P0** | **OD-005** | **Partial Payments** | Enum/DB supports `PARTIALLY_PAID` if flagged; `DECISIONS_LOG.md` recommends full settlement only | Confirm whether partial COD collections are permitted or full order settlement only. |

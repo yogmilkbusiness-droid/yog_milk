@@ -29,6 +29,7 @@ class InvoiceLineItemEntity {
 class CommercialInvoiceEntity {
   final String id;
   final String invoiceNumber;
+  final String orderId;
   final String orderCode;
   final String deliveryReference;
   final DateTime invoiceDate;
@@ -49,12 +50,18 @@ class CommercialInvoiceEntity {
   final double totalAmount;
   final String paymentMethod;
   final PaymentLifecycleStatus paymentStatus;
+  final String invoiceStatus; // ISSUED | PAID | VOIDED
   final String? paymentReference;
   final double amountReceived;
+  final double? backendBalanceDue;
+  final String? pdfStoragePath;
+  final String? returnMemo;
+  final bool isGstExempt;
 
   const CommercialInvoiceEntity({
     required this.id,
     required this.invoiceNumber,
+    this.orderId = '',
     required this.orderCode,
     required this.deliveryReference,
     required this.invoiceDate,
@@ -76,13 +83,23 @@ class CommercialInvoiceEntity {
     required this.totalAmount,
     required this.paymentMethod,
     required this.paymentStatus,
+    this.invoiceStatus = 'ISSUED',
     this.paymentReference,
     required this.amountReceived,
+    this.backendBalanceDue,
+    this.pdfStoragePath,
+    this.returnMemo,
+    this.isGstExempt = true,
   });
 
-  double get amountDue => (totalAmount - amountReceived).clamp(0.0, double.infinity);
-  bool get isSettled => paymentStatus == PaymentLifecycleStatus.paid;
-  bool get isPending => paymentStatus == PaymentLifecycleStatus.pending;
+  double get amountDue =>
+      backendBalanceDue ?? (totalAmount - amountReceived).clamp(0.0, double.infinity);
+  bool get isSettled =>
+      invoiceStatus == 'PAID' || paymentStatus == PaymentLifecycleStatus.paid;
+  bool get isVoided => invoiceStatus == 'VOIDED';
+  bool get isPending => !isSettled && !isVoided;
+  bool get hasArchivedPdf =>
+      pdfStoragePath != null && pdfStoragePath!.trim().isNotEmpty;
 
   CommercialInvoiceEntity copyWith({
     String? id,

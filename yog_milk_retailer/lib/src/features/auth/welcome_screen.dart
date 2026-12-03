@@ -11,9 +11,8 @@ import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_text_field.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/localization/locale_controller.dart';
+import '../../core/auth/phone_utils.dart';
 import '../../core/mock_engine/auth_controller.dart';
-import '../../core/mock_engine/mock_auth_repository.dart';
-import 'mock_phone_scenarios_sheet.dart';
 
 /// Screen 1: Phone Number Login (Phase 4 Mock Phone + OTP Auth).
 /// Replaces legacy Google Sign-In UI with Indian mobile number verification.
@@ -40,7 +39,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   bool get _isValidInput =>
       _countryCode == '+91'
-          ? MockAuthRepository.isValidIndianMobile(_cleanDigits)
+          ? PhoneUtils.isValidIndianMobile(_cleanDigits)
           : _cleanDigits.length >= 8;
 
   Future<void> _handleContinue() async {
@@ -181,36 +180,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     (_isValidInput && !auth.isLoading) ? _handleContinue : null,
               ),
               const SizedBox(height: AppSpacing.xl),
-
-              // Dev-Only Quick Scenario Helper (No Google Branding)
-              Center(
-                child: TextButton.icon(
-                  onPressed: () {
-                    MockPhoneScenariosSheet.show(
-                      context,
-                      onFillPhone: (digits) {
-                        setState(() {
-                          _phoneController.text = digits;
-                          _phoneError = null;
-                        });
-                      },
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.science_outlined,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
-                  label: Text(
-                    'Test Retailer Scenarios (Dev Mock)',
-                    style: AppTypography.labelMedium.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
 
               // Terms & Privacy Policy Notice
               Center(

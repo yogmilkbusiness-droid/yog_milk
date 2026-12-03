@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+import '../orders/supabase_order_repository.dart';
+import '../supabase/supabase_config.dart';
 import 'auth_controller.dart';
 import 'cart_controller.dart';
 import 'catalog_controller.dart';
@@ -12,13 +15,56 @@ import 'payment_controller.dart';
 import 'persistence/mock_storage_service.dart';
 import 'seed/mock_orders.dart';
 
-/// StateNotifier managing mutable order collection in-memory.
+class OrdersMetaState {
+  final bool isLoading;
+  final String? errorMessage;
+  final bool isLiveBacked;
+
+  const OrdersMetaState({
+    this.isLoading = false,
+    this.errorMessage,
+    this.isLiveBacked = false,
+  });
+}
+
+final ordersMetaProvider = StateProvider<OrdersMetaState>((ref) {
+  return OrdersMetaState(isLiveBacked: SupabaseBootstrap.isInitialized);
+});
+
+final orderRepositoryProvider = Provider<SupabaseOrderRepository?>((ref) {
+  final client = SupabaseBootstrap.clientOrNull;
+  if (client != null) {
+    return SupabaseOrderRepository(client);
+  }
+  return null;
+});
+
+/// StateNotifier managing retailer orders (live Supabase when initialized,
+/// deterministic mock store in isolated widget tests).
 class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
   final Ref? _ref;
+  final SupabaseOrderRepository? _repo;
+  sb.RealtimeChannel? _ordersChannel;
+  String? _subscribedRetailerId;
 
-  OrdersNotifier([this._ref]) : super(List<OrderEntity>.from(mockInitialOrdersList)) {
-    _loadSaved();
+  OrdersNotifier([this._ref, this._repo])
+    : super(
+        _repo != null
+            ? const []
+            : List<OrderEntity>.from(mockInitialOrdersList),
+      ) {
+    if (_repo != null) {
+      final auth = _ref?.read(authControllerProvider);
+      if (auth != null && auth.isAuthenticated && auth.profile != null) {
+        loadOrders();
+        _subscribeRealtime(auth.profile!.id);
+      }
+    } else {
+      _loadSaved();
+    }
   }
+
+  bool get isLiveBacked => _repo != null;
 
   Future<void> _loadSaved() async {
     final saved = await MockStorageService.getOrders();
@@ -28,10 +74,114 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
   }
 
   void _persist() {
-    MockStorageService.saveOrders(state);
+    if (_repo == null) {
+      MockStorageService.saveOrders(state);
+    }
   }
 
-  /// Creates a new order from cart contents and appends to in-memory state.
+  void _subscribeRealtime(String retailerId) {
+    final repo = _repo;
+    if (repo == null) return;
+    if (_subscribedRetailerId == retailerId && _ordersChannel != null) return;
+
+    if (_ordersChannel != null) {
+      repo.unsubscribeChannel(_ordersChannel!);
+      _ordersChannel = null;
+    }
+    _subscribedRetailerId = retailerId;
+    _ordersChannel = repo.subscribeToRetailerOrders(
+      retailerId: retailerId,
+      onChanged: () {
+        loadOrders();
+      },
+    );
+  }
+
+  Future<void> loadOrders() async {
+    final repo = _repo;
+    if (repo == null) return;
+
+    _ref?.read(ordersMetaProvider.notifier).state = const OrdersMetaState(
+      isLoading: true,
+      errorMessage: null,
+      isLiveBacked: true,
+    );
+    try {
+      final fetched = await repo.getOrders();
+      state = fetched;
+      _ref?.read(ordersMetaProvider.notifier).state = const OrdersMetaState(
+        isLoading: false,
+        errorMessage: null,
+        isLiveBacked: true,
+      );
+    } catch (_) {
+      _ref?.read(ordersMetaProvider.notifier).state = const OrdersMetaState(
+        isLoading: false,
+        errorMessage: 'Unable to load your orders. Please tap Retry.',
+        isLiveBacked: true,
+      );
+    }
+  }
+
+  Future<OrderEntity?> fetchOrderById(String idOrCode) async {
+    final existing = getOrderById(idOrCode);
+    final repo = _repo;
+    if (repo == null) return existing;
+
+    try {
+      final fetched = await repo.getOrderById(idOrCode);
+      if (fetched != null) {
+        final idx = state.indexWhere((o) => o.id == fetched.id);
+        final updated = List<OrderEntity>.from(state);
+        if (idx >= 0) {
+          updated[idx] = fetched;
+        } else {
+          updated.insert(0, fetched);
+        }
+        state = updated;
+      }
+      return fetched ?? existing;
+    } catch (_) {
+      return existing;
+    }
+  }
+
+  /// Places an atomic, idempotent live order via `place_retailer_order`.
+  Future<OrderEntity> placeLiveOrder({
+    required List<CartItemEntity> cartItems,
+    required String paymentMethod,
+    required String idempotencyKey,
+    String? addressId,
+    String? specialInstructions,
+  }) async {
+    final repo = _repo;
+    if (repo == null) {
+      throw StateError('Supabase order repository is not initialized.');
+    }
+
+    final created = await repo.placeCartOrder(
+      items: cartItems,
+      paymentMethod: paymentMethod,
+      idempotencyKey: idempotencyKey,
+      addressId: addressId,
+      specialInstructions: specialInstructions,
+    );
+
+    final idx = state.indexWhere((o) => o.id == created.id);
+    if (idx >= 0) {
+      final updated = List<OrderEntity>.from(state);
+      updated[idx] = created;
+      state = updated;
+    } else {
+      state = [created, ...state];
+    }
+
+    await _ref?.read(authControllerProvider.notifier).refreshProfileStatus();
+    _ref?.read(cartProvider.notifier).clearCart();
+    return created;
+  }
+
+  /// Mock-only synchronous order creator for isolated widget tests.
   OrderEntity createOrder({
     required List<CartItemEntity> cartItems,
     required String paymentMethod, // "COD" | "RAZORPAY_ONLINE"
@@ -72,7 +222,6 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
     );
     final deliveryFee = subtotal >= 3000.0 ? 0.00 : 50.00;
     final totalPayable = subtotal + deliveryFee;
-
     final now = DateTime.now();
 
     final newOrder = OrderEntity(
@@ -91,7 +240,8 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
       totalPayable: totalPayable,
       deliveryAddress: deliveryAddress,
       deliveryReference: deliveryRef,
-      specialInstructions: specialInstructions ?? 'Insulated drop crate outside store shutter.',
+      specialInstructions:
+          specialInstructions ?? 'Insulated drop crate outside store shutter.',
       invoiceNumber: invoiceNum,
       statusHistory: [
         OrderStatusHistoryEntry(
@@ -102,30 +252,6 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
               : 'Morning order placed · Cash on Delivery at drop.',
           isCompleted: true,
         ),
-        OrderStatusHistoryEntry(
-          timestamp: now.add(const Duration(minutes: 5)),
-          title: 'Stock Reserved',
-          description: 'Items reserved in cold room at depot.',
-          isCompleted: false,
-        ),
-        OrderStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 4)),
-          title: 'Fresh Milk Packed',
-          description: 'Packed chilled at 4°C.',
-          isCompleted: false,
-        ),
-        OrderStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 8)),
-          title: 'Out for Morning Delivery',
-          description: 'Scheduled for early morning 5:30 AM drop.',
-          isCompleted: false,
-        ),
-        OrderStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 10)),
-          title: 'Delivered',
-          description: 'Doorstep drop-off at store.',
-          isCompleted: false,
-        ),
       ],
       deliveryHistory: [
         DeliveryStatusHistoryEntry(
@@ -135,47 +261,38 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
           description: 'Order received and queued for driver assignment.',
           isCompleted: true,
         ),
-        DeliveryStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 2)),
-          status: DeliveryLifecycleStatus.assigned,
-          title: 'Assigned',
-          description: 'Delivery driver will be assigned prior to dawn dispatch.',
-          isCompleted: false,
-        ),
-        DeliveryStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 6)),
-          status: DeliveryLifecycleStatus.pickedUp,
-          title: 'Picked up',
-          description: 'Crates picked up for morning delivery.',
-          isCompleted: false,
-        ),
-        DeliveryStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 8)),
-          status: DeliveryLifecycleStatus.outForDelivery,
-          title: 'Out for delivery',
-          description: 'En-route to drop point.',
-          note: 'Chilled at 4°C in insulated dairy crate.',
-          isCompleted: false,
-        ),
-        DeliveryStatusHistoryEntry(
-          timestamp: now.add(const Duration(hours: 10)),
-          status: DeliveryLifecycleStatus.delivered,
-          title: 'Delivered',
-          description: 'Drop confirmation and crate inspection.',
-          isCompleted: false,
-        ),
       ],
     );
 
-    // Prepend to top of list
     state = [newOrder, ...state];
     _persist();
     return newOrder;
   }
 
-  /// Cancels an active order before delivery dispatch and syncs payment/invoice/block state.
-  OrderEntity? cancelOrder(String orderId) {
-    final index = state.indexWhere((o) => o.id == orderId || o.orderCode == orderId);
+  /// Cancels an active order asynchronously (live RPC when Supabase is active;
+  /// delegates to synchronous mock cancellation in tests).
+  Future<OrderEntity?> cancelOrderAsync(
+    String orderId, {
+    String reason = 'Cancelled by shopkeeper before morning delivery.',
+  }) async {
+    final repo = _repo;
+    if (repo != null) {
+      await repo.cancelOrder(orderId, reason: reason);
+      await loadOrders();
+      await _ref?.read(authControllerProvider.notifier).refreshProfileStatus();
+      return getOrderById(orderId);
+    }
+    return cancelOrder(orderId, reason: reason);
+  }
+
+  /// Synchronous mock cancellation preserved for existing unit/widget tests.
+  OrderEntity? cancelOrder(
+    String orderId, {
+    String reason = 'Cancelled by shopkeeper before morning delivery.',
+  }) {
+    final index = state.indexWhere(
+      (o) => o.id == orderId || o.orderCode == orderId,
+    );
     if (index < 0) return null;
 
     final target = state[index];
@@ -194,7 +311,7 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
         OrderStatusHistoryEntry(
           timestamp: DateTime.now(),
           title: 'Order Cancelled',
-          description: 'Cancelled by shopkeeper before morning delivery.',
+          description: reason,
           isCompleted: true,
         ),
       ],
@@ -208,16 +325,23 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
     if (_ref != null) {
       if (target.paymentStatus == PaymentLifecycleStatus.pending) {
         _ref.read(paymentsProvider.notifier).markCancelledForOrder(target.id);
-        _ref.read(invoicesProvider.notifier).updateInvoicePaymentStatus(
+        _ref
+            .read(invoicesProvider.notifier)
+            .updateInvoicePaymentStatus(
               target.invoiceNumber ?? target.orderCode,
               PaymentLifecycleStatus.failed,
               reference: 'ORDER-CANCELLED',
             );
       }
-      _ref.read(authControllerProvider.notifier).setPendingPaymentBlock(hasPendingPaymentDebt);
-      _ref.read(notificationsProvider.notifier).addNotification(
+      _ref
+          .read(authControllerProvider.notifier)
+          .setPendingPaymentBlock(hasPendingPaymentDebt);
+      _ref
+          .read(notificationsProvider.notifier)
+          .addNotification(
             title: 'Order Cancelled · ${target.orderCode}',
-            body: 'Order ${target.orderCode} has been cancelled before dispatch.',
+            body:
+                'Order ${target.orderCode} has been cancelled before dispatch.',
             category: NotificationCategory.ordersAndDelivery,
             relatedOrderCode: target.orderCode,
             actionRoute: '/orders/${target.id}',
@@ -228,9 +352,11 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
     return updated;
   }
 
-  /// Updates payment status for an order (e.g. admin manual recording or gateway verification).
   void updatePaymentStatus(String orderId, PaymentLifecycleStatus newStatus) {
-    final index = state.indexWhere((o) => o.id == orderId || o.orderCode == orderId);
+    if (_repo != null) return;
+    final index = state.indexWhere(
+      (o) => o.id == orderId || o.orderCode == orderId,
+    );
     if (index < 0) return;
     final target = state[index];
     final updated = target.copyWith(paymentStatus: newStatus);
@@ -240,7 +366,6 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
     _persist();
   }
 
-  /// Finds an order by its ID or order code.
   OrderEntity? getOrderById(String orderId) {
     try {
       return state.firstWhere((o) => o.id == orderId || o.orderCode == orderId);
@@ -249,7 +374,6 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
     }
   }
 
-  /// Returns true if any active order has an unresolved pending payment.
   bool get hasPendingPaymentDebt {
     return state.any(
       (o) =>
@@ -257,16 +381,26 @@ class OrdersNotifier extends StateNotifier<List<OrderEntity>> {
           o.orderStatus != OrderLifecycleStatus.cancelled,
     );
   }
+
+  @override
+  void dispose() {
+    if (_ordersChannel != null && _repo != null) {
+      _repo.unsubscribeChannel(_ordersChannel!);
+    }
+    super.dispose();
+  }
 }
 
 /// Global provider for Orders.
-final ordersProvider =
-    StateNotifierProvider<OrdersNotifier, List<OrderEntity>>((ref) {
-  return OrdersNotifier(ref);
-});
+final ordersProvider = StateNotifierProvider<OrdersNotifier, List<OrderEntity>>(
+  (ref) {
+    final repo = ref.watch(orderRepositoryProvider);
+    ref.watch(authControllerProvider.select((a) => a.isAuthenticated));
+    return OrdersNotifier(ref, repo);
+  },
+);
 
-/// Coordinated checkout helper creating Order, Payment Transaction, Commercial
-/// Non-GST Invoice, and In-App Notification atomically while clearing cart.
+/// Mock checkout helper preserved for isolated mock widget tests.
 OrderEntity? completeMockOrderCheckout(
   WidgetRef ref, {
   required List<CartItemEntity> cartItems,
@@ -279,9 +413,9 @@ OrderEntity? completeMockOrderCheckout(
   final validItems = cartItems.where((item) {
     if (item.quantity <= 0) return false;
     final match = catalogProducts.cast<ProductEntity?>().firstWhere(
-          (p) => p?.id == item.productId,
-          orElse: () => null,
-        );
+      (p) => p?.id == item.productId,
+      orElse: () => null,
+    );
     return match == null || match.isAvailable;
   }).toList();
 
@@ -302,13 +436,16 @@ OrderEntity? completeMockOrderCheckout(
       ? 'RZP_PAY_${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}'
       : 'COD-PENDING-$cleanNum';
 
-  ref.read(paymentsProvider.notifier).recordTransaction(
+  ref
+      .read(paymentsProvider.notifier)
+      .recordTransaction(
         orderId: newOrder.id,
         orderCode: newOrder.orderCode,
         invoiceNumber: newOrder.invoiceNumber ?? 'INV-$cleanNum',
         amount: newOrder.totalPayable,
-        methodType:
-            isOnlinePaid ? PaymentMethodType.razorpayUpi : PaymentMethodType.cod,
+        methodType: isOnlinePaid
+            ? PaymentMethodType.razorpayUpi
+            : PaymentMethodType.cod,
         status: isOnlinePaid
             ? PaymentLifecycleStatus.paid
             : PaymentLifecycleStatus.pending,
@@ -318,14 +455,18 @@ OrderEntity? completeMockOrderCheckout(
             : 'Cash payment pending at delivery. New orders are paused until paid.',
       );
 
-  ref.read(invoicesProvider.notifier).createInvoiceFromOrder(
+  ref
+      .read(invoicesProvider.notifier)
+      .createInvoiceFromOrder(
         order: newOrder,
         retailerBusinessName: profile?.businessName ?? 'Om Sai Dairy & Sweets',
         retailerOwnerName: profile?.ownerName ?? 'Ramesh Patil',
         retailerPhone: profile?.phone ?? '+91 98220 12345',
       );
 
-  ref.read(notificationsProvider.notifier).addNotification(
+  ref
+      .read(notificationsProvider.notifier)
+      .addNotification(
         title: isOnlinePaid
             ? 'Order Confirmed · ${newOrder.orderCode}'
             : 'COD Order Placed · ${newOrder.orderCode}',

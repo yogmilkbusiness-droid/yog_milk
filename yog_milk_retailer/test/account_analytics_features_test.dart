@@ -329,8 +329,8 @@ void main() {
 
       expect(find.text('Shop & FSSAI Details'), findsOneWidget);
       expect(find.text('Om Sai Dairy & Sweets'), findsOneWidget);
-      expect(find.text('FSSAI Verified Retailer'), findsOneWidget);
-      expect(find.text('21522026000412'), findsOneWidget);
+      expect(find.text('Active Retailer'), findsOneWidget);
+      expect(find.text('Not Provided'), findsOneWidget);
       expect(find.text('MH-PN-RET-2024-9912'), findsOneWidget);
       expect(find.text('Non-GST Agricultural Exemption'), findsOneWidget);
     });

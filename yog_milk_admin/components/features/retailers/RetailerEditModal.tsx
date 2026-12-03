@@ -10,6 +10,7 @@ export interface RetailerEditModalTarget {
   ownerName: string;
   phone: string;
   email?: string | null;
+  fssaiNumber?: string | null;
   deliveryAddress: string;
   area: string;
   city: string;
@@ -22,6 +23,7 @@ export interface RetailerEditFormPayload {
   ownerName: string;
   phone: string;
   email: string | null;
+  fssaiNumber: string | null;
   deliveryAddress: string;
   area: string;
   city: string;
@@ -54,6 +56,7 @@ export function RetailerEditModal({
   const [ownerName, setOwnerName] = useState(retailer.ownerName);
   const [phone, setPhone] = useState(retailer.phone);
   const [email, setEmail] = useState(retailer.email || "");
+  const [fssaiNumber, setFssaiNumber] = useState(retailer.fssaiNumber || "");
   const [deliveryAddress, setDeliveryAddress] = useState(
     retailer.deliveryAddress
   );
@@ -71,6 +74,7 @@ export function RetailerEditModal({
       setOwnerName(retailer.ownerName);
       setPhone(retailer.phone);
       setEmail(retailer.email || "");
+      setFssaiNumber(retailer.fssaiNumber || "");
       setDeliveryAddress(retailer.deliveryAddress);
       setArea(retailer.area);
       setCity(retailer.city);
@@ -99,6 +103,7 @@ export function RetailerEditModal({
       ownerName: ownerName.trim(),
       phone: phone.trim(),
       email: email.trim() === "" ? null : email.trim(),
+      fssaiNumber: fssaiNumber.trim() === "" ? null : fssaiNumber.trim(),
       deliveryAddress: deliveryAddress.trim(),
       area: area.trim(),
       city: city.trim(),
@@ -245,6 +250,25 @@ export function RetailerEditModal({
                 </p>
               )}
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-dairy-dark mb-1">
+              FSSAI Number (Optional)
+            </label>
+            <input
+              type="text"
+              value={fssaiNumber}
+              onChange={(e) => setFssaiNumber(e.target.value)}
+              placeholder="14-digit FSSAI number (leave blank if not provided)"
+              disabled={isSubmitting}
+              className="w-full text-xs rounded-xl px-3 py-2.5 bg-dairy-surface-low border border-dairy-subtle focus:bg-white focus:border-primary outline-none font-mono"
+            />
+            {fieldErrors.fssaiNumber && (
+              <p className="text-[11px] text-rose-600 mt-1">
+                {fieldErrors.fssaiNumber}
+              </p>
+            )}
           </div>
 
           <div>

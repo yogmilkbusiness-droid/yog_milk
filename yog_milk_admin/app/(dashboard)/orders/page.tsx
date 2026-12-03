@@ -1,224 +1,196 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Search,
-  Filter,
   Download,
   CheckCircle2,
-  Clock,
   Truck,
   Eye,
   ChevronRight,
   ChevronLeft,
-  Calendar,
-  AlertTriangle,
   Package,
-  Layers,
-  ArrowUpDown,
   X,
-  PlusCircle,
-  FileText,
-  BadgeAlert,
+  RefreshCw,
+  AlertCircle,
 } from "lucide-react";
-import { PageHeading } from "@/components/layout/PageHeading";
+import { useAdminAuth } from "@/components/auth/AuthContext";
 import { Order, OrderStatus, DeliveryStatus, PaymentStatus } from "@/lib/contracts/order";
-import {
-  getMockOrders,
-  updateMockOrderStatus,
-  updateMockDeliveryStatus,
-  assignMockOrderDriver,
-} from "@/lib/mock/admin-orders-repo";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { OrderTabCounts } from "@/lib/repositories/orders-repository";
+import { OrdersService } from "@/lib/services/orders-service";
 import { OrderDetailStatusDialog } from "@/components/features/orders/OrderDetailStatusDialog";
-import { DeliveryAssignModal } from "@/components/features/deliveries/DeliveryAssignModal";
-import { downloadCsvFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
-import { formatCurrency, cn } from "@/lib/utils";
+import { downloadCsvFile } from "@/lib/mock/store-sync";
+import { cn } from "@/lib/utils";
+
+const STATUS_TAB_MAP: Record<string, OrderStatus | "all"> = {
+  all: "all",
+  placed: "PLACED",
+  confirmed: "CONFIRMED",
+  processing: "PROCESSING",
+  ready: "READY_FOR_DELIVERY",
+  out: "OUT_FOR_DELIVERY",
+  delivered: "DELIVERED",
+  cancelled: "CANCELLED",
+  failed: "DELIVERY_FAILED",
+};
+
+const EMPTY_COUNTS: OrderTabCounts = {
+  all: 0,
+  placed: 0,
+  confirmed: 0,
+  processing: 0,
+  ready: 0,
+  out: 0,
+  delivered: 0,
+  cancelled: 0,
+  failed: 0,
+};
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const { role } = useAdminAuth();
+  const supabase = useMemo(() => createSupabaseBrowserClient(), []);
+  const ordersService = useMemo(() => new OrdersService(supabase), [supabase]);
 
-  // Search & Filters
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [tabCounts, setTabCounts] = useState<OrderTabCounts>(EMPTY_COUNTS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isMutating, setIsMutating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Search, Filters & Sorting
   const [searchQuery, setSearchQuery] = useState("");
   const [statusTab, setStatusTab] = useState<string>("all");
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
   const [deliveryFilter, setDeliveryFilter] = useState<string>("all");
-  const [dateFilter, setDateFilter] = useState<string>("all");
+  const [dateFilter, setDateFilter] = useState<"all" | "today" | "yesterday">("all");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "amount_desc" | "amount_asc">("newest");
 
-  // Pagination
+  // Server-side Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 8;
 
   // Selected Order for Modal Dialog
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [assigningOrder, setAssigningOrder] = useState<Order | null>(null);
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const sync = () => {
-      const loaded = getMockOrders();
-      setOrders(loaded);
-      setIsClientLoaded(true);
-      if (typeof window !== "undefined") {
-        const paramId = new URLSearchParams(window.location.search).get("id");
-        if (paramId) {
-          const found = loaded.find((o) => o.id === paramId || o.orderCode === paramId);
-          if (found) setSelectedOrder(found);
-        }
-      }
-    };
-    sync();
-    return subscribeMockStoreUpdate(sync);
-  }, []);
-
-  const refreshOrders = () => {
-    const updated = getMockOrders();
-    setOrders(updated);
-    if (selectedOrder) {
-      const refreshedSelected = updated.find((o) => o.id === selectedOrder.id);
-      if (refreshedSelected) setSelectedOrder(refreshedSelected);
-    }
-  };
-
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage(null);
     }, 3500);
-  };
+  }, []);
 
-  // Status Tab Counts
-  const tabCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: orders.length,
-      placed: 0,
-      confirmed: 0,
-      processing: 0,
-      ready: 0,
-      out: 0,
-      delivered: 0,
-      cancelled: 0,
-      failed: 0,
-    };
-    orders.forEach((o) => {
-      if (o.orderStatus === "PLACED") counts.placed++;
-      if (o.orderStatus === "CONFIRMED") counts.confirmed++;
-      if (o.orderStatus === "PROCESSING") counts.processing++;
-      if (o.orderStatus === "READY_FOR_DELIVERY") counts.ready++;
-      if (o.orderStatus === "OUT_FOR_DELIVERY") counts.out++;
-      if (o.orderStatus === "DELIVERED") counts.delivered++;
-      if (o.orderStatus === "CANCELLED") counts.cancelled++;
-      if (o.orderStatus === "DELIVERY_FAILED") counts.failed++;
-    });
-    return counts;
-  }, [orders]);
+  const fetchOrders = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      const result = await ordersService.listOrders({
+        page: currentPage,
+        pageSize,
+        search: searchQuery,
+        status: STATUS_TAB_MAP[statusTab] ?? "all",
+        paymentStatus: paymentFilter as PaymentStatus | "all",
+        deliveryStatus: deliveryFilter as DeliveryStatus | "all",
+        dateFilter,
+        sortOrder,
+      });
+      setOrders(result.orders);
+      setTotalCount(result.totalCount);
+      setTabCounts(result.tabCounts);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Unable to load orders from Supabase."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [
+    ordersService,
+    currentPage,
+    pageSize,
+    searchQuery,
+    statusTab,
+    paymentFilter,
+    deliveryFilter,
+    dateFilter,
+    sortOrder,
+  ]);
 
-  // Filtered & Sorted Orders
-  const filteredOrders = useMemo(() => {
-    return orders.filter((o) => {
-      // Search
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchCode = o.orderCode.toLowerCase().includes(q);
-        const matchRetailer = o.retailerBusinessName.toLowerCase().includes(q);
-        const matchOwner = o.retailerOwnerName?.toLowerCase().includes(q);
-        const matchPhone = o.retailerPhone.toLowerCase().includes(q);
-        const matchArea = o.retailerArea.toLowerCase().includes(q);
-        const matchItem = o.items.some((i) => i.productName.toLowerCase().includes(q));
-        if (!matchCode && !matchRetailer && !matchOwner && !matchPhone && !matchArea && !matchItem) {
-          return false;
-        }
+  const openOrderDetail = useCallback(
+    async (idOrCode: string, fallbackOrder?: Order) => {
+      if (fallbackOrder) {
+        setSelectedOrder(fallbackOrder);
       }
+      try {
+        const detailed = await ordersService.getOrderDetails(idOrCode);
+        if (detailed) {
+          setSelectedOrder(detailed);
+        }
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : "Could not load full order timeline."
+        );
+      }
+    },
+    [ordersService, showToast]
+  );
 
-      // Status Tab
-      if (statusTab === "placed" && o.orderStatus !== "PLACED") return false;
-      if (statusTab === "confirmed" && o.orderStatus !== "CONFIRMED") return false;
-      if (statusTab === "processing" && o.orderStatus !== "PROCESSING") return false;
-      if (statusTab === "ready" && o.orderStatus !== "READY_FOR_DELIVERY") return false;
-      if (statusTab === "out" && o.orderStatus !== "OUT_FOR_DELIVERY") return false;
-      if (statusTab === "delivered" && o.orderStatus !== "DELIVERED") return false;
-      if (statusTab === "cancelled" && o.orderStatus !== "CANCELLED") return false;
-      if (statusTab === "failed" && o.orderStatus !== "DELIVERY_FAILED") return false;
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
-      // Payment Filter
-      if (paymentFilter !== "all" && o.paymentStatus !== paymentFilter) return false;
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const paramId = new URLSearchParams(window.location.search).get("id");
+      if (paramId) {
+        openOrderDetail(paramId);
+      }
+    }
+  }, [openOrderDetail]);
 
-      // Delivery Filter
-      if (deliveryFilter !== "all" && o.deliveryStatus !== deliveryFilter) return false;
-
-      // Date Filter
-      if (dateFilter === "today" && o.dateKey !== "today") return false;
-      if (dateFilter === "yesterday" && o.dateKey !== "yesterday") return false;
-
-      return true;
+  useEffect(() => {
+    const unsubscribe = ordersService.subscribeToOrders(() => {
+      fetchOrders();
     });
-  }, [orders, searchQuery, statusTab, paymentFilter, deliveryFilter, dateFilter]);
-
-  // Pagination
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
-  const paginatedOrders = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredOrders.slice(start, start + pageSize);
-  }, [filteredOrders, currentPage, pageSize]);
+    return unsubscribe;
+  }, [ordersService, fetchOrders]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusTab, paymentFilter, deliveryFilter, dateFilter]);
+  }, [searchQuery, statusTab, paymentFilter, deliveryFilter, dateFilter, sortOrder]);
 
-  // Handlers
-  const handleUpdateOrderStatus = (orderId: string, newStatus: OrderStatus, reason?: string) => {
-    const updated = updateMockOrderStatus(
-      orderId,
-      newStatus,
-      "Vikram Mehta (Operations Lead)",
-      reason
-    );
-    if (updated) {
-      refreshOrders();
-      showToast(`Order ${updated.orderCode} updated to ${newStatus.replace(/_/g, " ")}`);
-    } else {
-      showToast("This order status change is not allowed.");
-    }
-  };
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
-  const handleUpdateDeliveryStatus = (
+  const handleUpdateOrderStatus = async (
     orderId: string,
-    newDeliveryStatus: DeliveryStatus,
+    newStatus: OrderStatus,
     reason?: string
   ) => {
-    const updated = updateMockDeliveryStatus(
-      orderId,
-      newDeliveryStatus,
-      "Vikram Mehta (Operations Lead)",
-      { failureReason: reason }
-    );
-    if (updated) {
-      refreshOrders();
-      showToast(`Delivery for ${updated.orderCode} updated to ${newDeliveryStatus.replace(/_/g, " ")}`);
-    } else {
-      showToast("This delivery status change is not allowed.");
+    setIsMutating(true);
+    try {
+      if (newStatus === "CANCELLED") {
+        await ordersService.cancelOrder(orderId, reason ?? "Cancelled by administrator");
+      } else {
+        await ordersService.advanceOrderStatus(orderId, newStatus, reason);
+      }
+      await fetchOrders();
+      await openOrderDetail(orderId);
+      showToast(`Order updated to ${newStatus.replace(/_/g, " ")}.`);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "This order status change is not allowed."
+      );
+    } finally {
+      setIsMutating(false);
     }
   };
 
-  const handleAssignDriver = (
-    orderId: string,
-    driverName: string,
-    driverPhone: string,
-    commonVanInfo: string
-  ) => {
-    const updated = assignMockOrderDriver(
-      orderId,
-      driverName,
-      driverPhone,
-      commonVanInfo,
-      "Vikram Mehta (Operations Lead)"
-    );
-    if (updated) {
-      refreshOrders();
-      showToast(`Order ${updated.orderCode} assigned to ${driverName} (${driverPhone})`);
-    }
+  const handleUpdateDeliveryStatus = () => {
+    showToast("Delivery status transitions are managed in Delivery Dispatch (YM-012).");
   };
 
   const exportCsv = () => {
@@ -238,7 +210,7 @@ export default function OrdersPage() {
         "Driver Phone",
         "Total Amount (Non-GST)",
       ],
-      filteredOrders.map((o) => [
+      orders.map((o) => [
         o.orderCode,
         o.orderDate,
         o.retailerBusinessName,
@@ -253,7 +225,7 @@ export default function OrdersPage() {
         o.totalPayable.toFixed(2),
       ])
     );
-    showToast(`Downloaded CSV with ${filteredOrders.length} orders.`);
+    showToast(`Downloaded CSV with ${orders.length} orders from current view.`);
   };
 
   const clearAllFilters = () => {
@@ -262,6 +234,7 @@ export default function OrdersPage() {
     setPaymentFilter("all");
     setDeliveryFilter("all");
     setDateFilter("all");
+    setSortOrder("newest");
   };
 
   const hasActiveFilters =
@@ -281,7 +254,7 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {/* Page Header matching Stitch Reference */}
+      {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-dairy-subtle">
         <div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
@@ -293,11 +266,19 @@ export default function OrdersPage() {
             Live Orders Management
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Track daily dairy orders, payment status, and driver deliveries.
+            Track daily dairy orders, payment status, and preparation milestones.
           </p>
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5 shrink-0">
+          <button
+            onClick={() => fetchOrders()}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-all disabled:opacity-50"
+          >
+            <RefreshCw className={cn("h-4 w-4 text-muted-foreground", isLoading && "animate-spin")} />
+            <span>Refresh</span>
+          </button>
           <button
             onClick={exportCsv}
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-all"
@@ -308,7 +289,23 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Status Filter Tabs (Stitch Reference) */}
+      {/* Error Banner */}
+      {errorMessage && (
+        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+            <span className="font-semibold">{errorMessage}</span>
+          </div>
+          <button
+            onClick={() => fetchOrders()}
+            className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Status Filter Tabs */}
       <div className="flex items-center justify-between border-b border-dairy-subtle pb-2 overflow-x-auto gap-3">
         <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto py-1">
           {[
@@ -349,26 +346,24 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {/* Comprehensive Filter Controls Bar (Stitch Reference) */}
+      {/* Filter Controls Bar */}
       <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 items-center text-xs">
-          {/* Omnisearch (4 cols) */}
           <div className="md:col-span-4 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search code (YM-2026-...), shop name, phone, area, item..."
+              placeholder="Search order code (YM-...), shop name, phone, area..."
               className="w-full pl-9 pr-3 py-2 bg-dairy-surface-low/50 border border-dairy-subtle rounded-xl text-xs text-dairy-dark placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
 
-          {/* Date Filter Picker (2 cols) */}
           <div className="md:col-span-2">
             <select
               value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
+              onChange={(e) => setDateFilter(e.target.value as "all" | "today" | "yesterday")}
               className="w-full px-3 py-2 bg-dairy-surface-low/50 border border-dairy-subtle rounded-xl text-xs font-semibold text-dairy-dark focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="all">Date: All Runs</option>
@@ -377,40 +372,54 @@ export default function OrdersPage() {
             </select>
           </div>
 
-          {/* Payment Status Dropdown (3 cols) */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
               className="w-full px-3 py-2 bg-dairy-surface-low/50 border border-dairy-subtle rounded-xl text-xs font-semibold text-dairy-dark focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
-              <option value="all">Payment: All Statuses</option>
-              <option value="PAID">PAID (Settled)</option>
-              <option value="PENDING">PENDING (COD / Webhook)</option>
-              <option value="PROCESSING">PROCESSING (Online)</option>
+              <option value="all">Payment: All</option>
+              <option value="PAID">PAID</option>
+              <option value="PENDING">PENDING</option>
+              <option value="PROCESSING">PROCESSING</option>
               <option value="REFUNDED">REFUNDED</option>
             </select>
           </div>
 
-          {/* Delivery Status Dropdown (3 cols) */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <select
               value={deliveryFilter}
               onChange={(e) => setDeliveryFilter(e.target.value)}
               className="w-full px-3 py-2 bg-dairy-surface-low/50 border border-dairy-subtle rounded-xl text-xs font-semibold text-dairy-dark focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
-              <option value="all">Delivery: All Consignments</option>
-              <option value="NOT_ASSIGNED">Not Assigned / Needs Prep</option>
-              <option value="ASSIGNED">Assigned to Route Van</option>
-              <option value="PICKED_UP">Van Loaded / Picked Up</option>
+              <option value="all">Delivery: All</option>
+              <option value="NOT_ASSIGNED">Not Assigned</option>
+              <option value="ASSIGNED">Assigned</option>
+              <option value="PICKED_UP">Picked Up</option>
               <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-              <option value="DELIVERED">Delivered (Completed)</option>
-              <option value="DELIVERY_FAILED">Delivery Failed / Incident</option>
+              <option value="DELIVERED">Delivered</option>
+              <option value="DELIVERY_FAILED">Failed</option>
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <select
+              value={sortOrder}
+              onChange={(e) =>
+                setSortOrder(
+                  e.target.value as "newest" | "oldest" | "amount_desc" | "amount_asc"
+                )
+              }
+              className="w-full px-3 py-2 bg-dairy-surface-low/50 border border-dairy-subtle rounded-xl text-xs font-semibold text-dairy-dark focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            >
+              <option value="newest">Sort: Newest</option>
+              <option value="oldest">Sort: Oldest</option>
+              <option value="amount_desc">Amount: High-Low</option>
+              <option value="amount_asc">Amount: Low-High</option>
             </select>
           </div>
         </div>
 
-        {/* Applied Filters Strip & Clear All */}
         {hasActiveFilters && (
           <div className="flex items-center justify-between pt-2 border-t border-dairy-subtle/60 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
@@ -475,7 +484,15 @@ export default function OrdersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-dairy-subtle">
-              {paginatedOrders.length === 0 ? (
+              {isLoading ? (
+                Array.from({ length: 4 }).map((_, idx) => (
+                  <tr key={idx}>
+                    <td colSpan={8} className="py-4 px-6">
+                      <div className="h-8 rounded-lg bg-dairy-surface-low animate-pulse" />
+                    </td>
+                  </tr>
+                ))
+              ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-muted-foreground">
                     <Package className="h-10 w-10 text-muted-foreground/40 mx-auto mb-2" />
@@ -486,7 +503,7 @@ export default function OrdersPage() {
                   </td>
                 </tr>
               ) : (
-                paginatedOrders.map((order) => {
+                orders.map((order) => {
                   const itemsSummary = order.items
                     .map((it) => `${it.productName} (${it.quantity})`)
                     .join(", ");
@@ -495,14 +512,13 @@ export default function OrdersPage() {
                   return (
                     <tr
                       key={order.id}
-                      onClick={() => setSelectedOrder(order)}
+                      onClick={() => openOrderDetail(order.id, order)}
                       className={cn(
                         "hover:bg-dairy-surface-low/60 transition-colors cursor-pointer group",
                         order.orderStatus === "DELIVERY_FAILED" && "bg-red-50/20",
                         order.orderStatus === "CANCELLED" && "bg-zinc-50 opacity-75"
                       )}
                     >
-                      {/* Order Code & Time */}
                       <td className="py-3.5 px-6">
                         <div className="font-mono font-bold text-primary group-hover:underline">
                           {order.orderCode}
@@ -517,23 +533,20 @@ export default function OrdersPage() {
                         )}
                       </td>
 
-                      {/* Retailer Outlet */}
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-dairy-dark">{order.retailerBusinessName}</div>
                         <div className="text-[11px] text-muted-foreground">{order.retailerArea}</div>
                       </td>
 
-                      {/* Allocated Items */}
                       <td className="py-3.5 px-4 max-w-xs">
                         <div className="truncate font-medium text-dairy-dark text-[11px]">
-                          {itemsSummary}
+                          {itemsSummary || "—"}
                         </div>
                         <div className="text-[10px] text-muted-foreground">
-                          {totalUnits} Units · {order.crateCount || 3} Crates
+                          {totalUnits} Units · {order.crateCount || 1} Crates
                         </div>
                       </td>
 
-                      {/* Amount */}
                       <td className="py-3.5 px-4 font-mono">
                         <div className="font-bold text-dairy-dark">
                           ₹{order.totalPayable.toFixed(2)}
@@ -543,7 +556,6 @@ export default function OrdersPage() {
                         </div>
                       </td>
 
-                      {/* Order Status Triad Chip 1 */}
                       <td className="py-3.5 px-4">
                         <span
                           className={cn(
@@ -562,7 +574,6 @@ export default function OrdersPage() {
                         </span>
                       </td>
 
-                      {/* Payment Status Triad Chip 2 */}
                       <td className="py-3.5 px-4">
                         <span
                           className={cn(
@@ -572,11 +583,10 @@ export default function OrdersPage() {
                               : "bg-amber-50 text-amber-800 border border-amber-200"
                           )}
                         >
-                          {order.paymentStatus === "PAID" ? "✓ Paid" : "⏳ Pending"}
+                          {order.paymentStatus === "PAID" ? "✓ Paid" : `⏳ ${order.paymentStatus}`}
                         </span>
                       </td>
 
-                      {/* Delivery Status Triad Chip 3 */}
                       <td className="py-3.5 px-4">
                         <div>
                           <span
@@ -601,20 +611,10 @@ export default function OrdersPage() {
                         </div>
                       </td>
 
-                      {/* Actions */}
                       <td className="py-3.5 px-6 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1.5">
-                          {order.deliveryStatus === "NOT_ASSIGNED" && (
-                            <button
-                              onClick={() => setAssigningOrder(order)}
-                              className="px-2 py-1 rounded-lg bg-secondary/10 hover:bg-secondary/20 text-secondary font-bold text-[10px] transition-colors"
-                              title="Assign Delivery Route"
-                            >
-                              Assign
-                            </button>
-                          )}
                           <button
-                            onClick={() => setSelectedOrder(order)}
+                            onClick={() => openOrderDetail(order.id, order)}
                             className="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors"
                             title="View Full Detail & Status"
                           >
@@ -630,11 +630,11 @@ export default function OrdersPage() {
           </table>
         </div>
 
-        {/* Table Pagination Footer */}
+        {/* Server-Side Pagination Footer */}
         <div className="px-6 py-4 border-t border-dairy-subtle flex flex-col sm:flex-row items-center justify-between gap-3 bg-white text-xs text-muted-foreground">
           <div>
-            Showing <strong className="text-dairy-dark">{paginatedOrders.length}</strong> of{" "}
-            <strong className="text-dairy-dark">{filteredOrders.length}</strong> daily consignment orders
+            Showing <strong className="text-dairy-dark">{orders.length}</strong> of{" "}
+            <strong className="text-dairy-dark">{totalCount}</strong> daily consignment orders
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -671,17 +671,10 @@ export default function OrdersPage() {
           onClose={() => setSelectedOrder(null)}
           onUpdateOrderStatus={handleUpdateOrderStatus}
           onUpdateDeliveryStatus={handleUpdateDeliveryStatus}
-          onOpenAssignRoute={(ord) => setAssigningOrder(ord)}
-        />
-      )}
-
-      {/* Assign Route Modal */}
-      {assigningOrder && (
-        <DeliveryAssignModal
-          order={assigningOrder}
-          isOpen={!!assigningOrder}
-          onClose={() => setAssigningOrder(null)}
-          onAssign={handleAssignDriver}
+          canTransition={(fromStatus, toStatus) =>
+            ordersService.canRolePerformTransition(role, fromStatus, toStatus)
+          }
+          isMutating={isMutating}
         />
       )}
     </div>

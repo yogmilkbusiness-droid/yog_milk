@@ -16,18 +16,69 @@ import '../../core/mock_engine/seed/mock_orders.dart';
 class DeliveryTrackingScreen extends ConsumerWidget {
   final String orderId;
 
-  const DeliveryTrackingScreen({
-    super.key,
-    required this.orderId,
-  });
+  const DeliveryTrackingScreen({super.key, required this.orderId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(ordersProvider);
+    final ordersMeta = ref.watch(ordersMetaProvider);
+    final isLive = ref.read(ordersProvider.notifier).isLiveBacked;
     final order = orders.cast<OrderEntity?>().firstWhere(
-          (o) => o?.id == orderId || o?.orderCode == orderId,
-          orElse: () => mockActiveOrder,
-        )!;
+      (o) => o?.id == orderId || o?.orderCode == orderId,
+      orElse: () => isLive ? null : mockActiveOrder,
+    );
+
+    if (order == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => context.pop(),
+          ),
+          title: const Text('Dawn Delivery Tracking'),
+        ),
+        body: Center(
+          child: ordersMeta.isLoading
+              ? const CircularProgressIndicator(color: AppColors.primary)
+              : Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.local_shipping_outlined,
+                        size: 48,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        ordersMeta.errorMessage ??
+                            'Delivery tracking details are unavailable.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      YogButton(
+                        label: 'Retry',
+                        isFullWidth: false,
+                        onPressed: () => ref
+                            .read(ordersProvider.notifier)
+                            .fetchOrderById(orderId),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
 
     final isOutForDelivery =
         order.deliveryStatus == DeliveryLifecycleStatus.outForDelivery;
@@ -64,6 +115,12 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            tooltip: 'Refresh Delivery Status',
+            onPressed: () =>
+                ref.read(ordersProvider.notifier).fetchOrderById(orderId),
+          ),
           Container(
             margin: const EdgeInsets.only(right: AppSpacing.base),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -92,39 +149,43 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        children: [
-          // 0. If delivery failed, display unsuccessful attempt banner
-          if (order.deliveryStatus == DeliveryLifecycleStatus.failed) ...[
-            _buildFailedDeliveryAlert(context, order),
+      body: RefreshIndicator(
+        onRefresh: () =>
+            ref.read(ordersProvider.notifier).fetchOrderById(orderId),
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.base),
+          children: [
+            // 0. If delivery failed, display unsuccessful attempt banner
+            if (order.deliveryStatus == DeliveryLifecycleStatus.failed) ...[
+              _buildFailedDeliveryAlert(context, order),
+              const SizedBox(height: AppSpacing.md),
+            ],
+
+            // 1. Header Card: Tracking Ref Code, Status Pill, Destination & Driver Info
+            _buildTrackingHeaderCard(context, order, isOutForDelivery),
             const SizedBox(height: AppSpacing.md),
+
+            // 1B. Assigned Driver Card (Driver Name & Phone Number only)
+            _buildDriverInfoCard(context, order),
+            const SizedBox(height: AppSpacing.md),
+
+            // 2. 5-Stage Doorstep Delivery Timeline Stepper
+            _buildDeliveryTimelineStepper(order),
+            const SizedBox(height: AppSpacing.md),
+
+            // 3. Special Delivery Instructions Card
+            _buildSpecialInstructionsCard(order),
+            const SizedBox(height: AppSpacing.md),
+
+            // 4. Operations Team & Support Actions
+            _buildOperationsContactButtons(context),
+            const SizedBox(height: AppSpacing.lg),
+
+            // 5. Sacred Dairy Assurance Footer
+            _buildVedicFooter(),
+            const SizedBox(height: AppSpacing.xl),
           ],
-
-          // 1. Header Card: Tracking Ref Code, Status Pill, Destination & Driver Info
-          _buildTrackingHeaderCard(context, order, isOutForDelivery),
-          const SizedBox(height: AppSpacing.md),
-
-          // 1B. Assigned Driver Card (Driver Name & Phone Number only)
-          _buildDriverInfoCard(context, order),
-          const SizedBox(height: AppSpacing.md),
-
-          // 2. 5-Stage Doorstep Delivery Timeline Stepper
-          _buildDeliveryTimelineStepper(order),
-          const SizedBox(height: AppSpacing.md),
-
-          // 3. Special Delivery Instructions Card
-          _buildSpecialInstructionsCard(order),
-          const SizedBox(height: AppSpacing.md),
-
-          // 4. Operations Team & Support Actions
-          _buildOperationsContactButtons(context),
-          const SizedBox(height: AppSpacing.lg),
-
-          // 5. Sacred Dairy Assurance Footer
-          _buildVedicFooter(),
-          const SizedBox(height: AppSpacing.xl),
-        ],
+        ),
       ),
     );
   }
@@ -149,8 +210,11 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                   color: AppColors.error.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.error_outline_rounded,
-                    color: AppColors.error, size: 20),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -191,8 +255,11 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.door_front_door_outlined,
-                        size: 16, color: AppColors.secondary),
+                    const Icon(
+                      Icons.door_front_door_outlined,
+                      size: 16,
+                      color: AppColors.secondary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Drop Issue Noted',
@@ -297,7 +364,10 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isOutForDelivery
                       ? AppColors.secondaryContainer.withValues(alpha: 0.15)
@@ -377,9 +447,18 @@ class DeliveryTrackingScreen extends ConsumerWidget {
 
   /// Displays ONLY the assigned Driver Name and Driver Phone Number to the retailer.
   Widget _buildDriverInfoCard(BuildContext context, OrderEntity order) {
-    final isAssigned = order.deliveryStatus != DeliveryLifecycleStatus.notAssigned;
-    final driverName = isAssigned ? (order.driverName ?? 'Santosh Jadhav') : 'Pending Assignment';
-    final driverPhone = isAssigned ? (order.driverPhone ?? '+91 98230 11223') : 'Will be shared once assigned';
+    final isAssigned =
+        order.deliveryStatus != DeliveryLifecycleStatus.notAssigned;
+    final driverName = isAssigned
+        ? (order.driverName?.isNotEmpty == true
+              ? order.driverName!
+              : 'Yog Milk Delivery Van')
+        : 'Pending Assignment';
+    final driverPhone = isAssigned
+        ? (order.driverPhone?.isNotEmpty == true
+              ? order.driverPhone!
+              : 'Contact Operations')
+        : 'Will be shared once assigned';
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -437,11 +516,16 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           ),
           if (isAssigned)
             IconButton(
-              icon: const Icon(Icons.phone_in_talk_rounded, color: AppColors.secondary),
+              icon: const Icon(
+                Icons.phone_in_talk_rounded,
+                color: AppColors.secondary,
+              ),
               tooltip: 'Call Driver',
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Calling $driverName ($driverPhone)...')),
+                  SnackBar(
+                    content: Text('Calling $driverName ($driverPhone)...'),
+                  ),
                 );
               },
             ),
@@ -486,11 +570,20 @@ class DeliveryTrackingScreen extends ConsumerWidget {
       ),
     ];
 
-    // Determine current index based on deliveryStatus
-    final currentStatusIndex = stages.indexWhere(
+    // Determine current index based on deliveryStatus (or last reached non-failed stage)
+    var currentStatusIndex = stages.indexWhere(
       (s) => s.$1 == order.deliveryStatus,
     );
-    final activeIndex = currentStatusIndex >= 0 ? currentStatusIndex : 1;
+    if (currentStatusIndex < 0 && order.deliveryHistory.isNotEmpty) {
+      for (final h in order.deliveryHistory.reversed) {
+        final idx = stages.indexWhere((s) => s.$1 == h.status);
+        if (idx >= 0) {
+          currentStatusIndex = idx;
+          break;
+        }
+      }
+    }
+    final activeIndex = currentStatusIndex >= 0 ? currentStatusIndex : 0;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -565,8 +658,8 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                             color: isCurrent
                                 ? AppColors.secondary
                                 : isCompleted
-                                    ? AppColors.primary
-                                    : AppColors.surfaceContainerLow,
+                                ? AppColors.primary
+                                : AppColors.surfaceContainerLow,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: isCompleted
@@ -605,7 +698,8 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                                 color: AppColors.surfaceContainerLow,
                                 borderRadius: AppRadius.radiusMd,
                                 border: Border.all(
-                                  color: AppColors.secondaryContainer.withValues(alpha: 0.4),
+                                  color: AppColors.secondaryContainer
+                                      .withValues(alpha: 0.4),
                                 ),
                               )
                             : null,
@@ -770,7 +864,9 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Calling YOG MILK Pune Operations Desk (+91 20 2500 0000)...'),
+                content: Text(
+                  'Calling YOG MILK Pune Operations Desk (+91 20 2500 0000)...',
+                ),
               ),
             );
           },
@@ -783,7 +879,9 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Opening WhatsApp support channel (+91 98765 43210)...'),
+                content: Text(
+                  'Opening WhatsApp support channel (+91 98765 43210)...',
+                ),
               ),
             );
           },
@@ -823,4 +921,3 @@ class DeliveryTrackingScreen extends ConsumerWidget {
     );
   }
 }
-

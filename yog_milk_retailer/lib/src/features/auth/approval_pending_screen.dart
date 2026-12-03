@@ -8,7 +8,6 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/auth_controller.dart';
-import 'mock_phone_scenarios_sheet.dart';
 
 /// Approval Pending Screen matching Stitch: yog_milk_approval_pending.
 class ApprovalPendingScreen extends ConsumerWidget {
@@ -25,9 +24,13 @@ class ApprovalPendingScreen extends ConsumerWidget {
         title: const Text('Application Status'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.swap_horiz_rounded),
-            tooltip: 'Switch Mock Scenario',
-            onPressed: () => MockPhoneScenariosSheet.show(context),
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh Approval Status',
+            onPressed: auth.isLoading
+                ? null
+                : () => ref
+                    .read(authControllerProvider.notifier)
+                    .refreshProfileStatus(),
           ),
         ],
       ),
@@ -203,8 +206,14 @@ class ApprovalPendingScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   YogButton.text(
-                    label: 'Switch Mock Scenario (Dev)',
-                    onPressed: () => MockPhoneScenariosSheet.show(context),
+                    label: auth.isLoading
+                        ? 'Checking Status...'
+                        : 'Refresh Approval Status',
+                    onPressed: auth.isLoading
+                        ? null
+                        : () => ref
+                            .read(authControllerProvider.notifier)
+                            .refreshProfileStatus(),
                   ),
                 ],
               ),

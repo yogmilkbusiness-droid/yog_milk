@@ -9,7 +9,6 @@ import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
-import '../auth/mock_phone_scenarios_sheet.dart';
 
 /// Unified Account Restriction & Status Screen for SUSPENDED, REJECTED, and DEACTIVATED retailers.
 class AccountStatusScreen extends ConsumerWidget {
@@ -66,9 +65,13 @@ class AccountStatusScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
-            tooltip: 'Switch Mock Scenario',
-            onPressed: () => MockPhoneScenariosSheet.show(context),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            tooltip: 'Refresh Account Status',
+            onPressed: authState.isLoading
+                ? null
+                : () => ref
+                    .read(authControllerProvider.notifier)
+                    .refreshProfileStatus(),
           ),
         ],
       ),

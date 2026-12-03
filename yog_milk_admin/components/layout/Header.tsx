@@ -15,13 +15,21 @@ import {
 } from "lucide-react";
 import { NotificationPanel } from "./NotificationPanel";
 import { ProfileMenu } from "./ProfileMenu";
-import { calculateGateStatus, getMockScheduleConfig } from "@/lib/mock/admin-schedule-repo";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { SupabaseScheduleRepository } from "@/lib/repositories/schedule-repository";
+import {
+  calculateLiveGateStatus,
+  ScheduleService,
+  subscribeScheduleUpdated,
+} from "@/lib/services/schedule-service";
 import { getMockOrders } from "@/lib/mock/admin-orders-repo";
 import { getMockRetailers } from "@/lib/mock/admin-retailers";
 import { getMockProducts } from "@/lib/mock/admin-catalog";
 import { getMockInvoices } from "@/lib/mock/admin-billing-repo";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
-import { GateCalculationResult } from "@/lib/contracts/schedule";
+import {
+  GateCalculationResult,
+  OrderingScheduleConfig,
+} from "@/lib/contracts/schedule";
 import { cn, formatCurrency } from "@/lib/utils";
 
 interface HeaderProps {
@@ -39,14 +47,51 @@ interface SearchHit {
 export function Header({ onToggleMobileSidebar }: HeaderProps) {
   const router = useRouter();
   const [time, setTime] = useState<string>("");
-  const [gateStatus, setGateStatus] = useState<GateCalculationResult | null>(null);
+  const [liveSchedule, setLiveSchedule] =
+    useState<OrderingScheduleConfig | null>(null);
+  const [scheduleLoadFailed, setScheduleLoadFailed] = useState(false);
+  const [gateStatus, setGateStatus] = useState<GateCalculationResult | null>(
+    null
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
 
+  const scheduleService = useMemo(
+    () =>
+      new ScheduleService(
+        new SupabaseScheduleRepository(createSupabaseBrowserClient())
+      ),
+    []
+  );
+
   useEffect(() => {
-    const syncClockAndGate = () => {
+    let active = true;
+    const fetchLiveSchedule = async () => {
+      try {
+        const cfg = await scheduleService.getSchedule();
+        if (!active) return;
+        setLiveSchedule(cfg);
+        setScheduleLoadFailed(false);
+        setGateStatus(calculateLiveGateStatus(cfg, new Date()));
+      } catch {
+        if (!active) return;
+        setScheduleLoadFailed(true);
+      }
+    };
+    void fetchLiveSchedule();
+    const unsub = subscribeScheduleUpdated(() => {
+      void fetchLiveSchedule();
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [scheduleService]);
+
+  useEffect(() => {
+    const syncClock = () => {
       const now = new Date();
       setTime(
         now.toLocaleTimeString("en-IN", {
@@ -57,16 +102,16 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
           hour12: true,
         })
       );
-      setGateStatus(calculateGateStatus(getMockScheduleConfig(), now));
+      if (liveSchedule) {
+        setGateStatus(calculateLiveGateStatus(liveSchedule, now));
+      }
     };
-    syncClockAndGate();
-    const interval = setInterval(syncClockAndGate, 1000);
-    const unsub = subscribeMockStoreUpdate(syncClockAndGate);
+    syncClock();
+    const interval = setInterval(syncClock, 1000);
     return () => {
       clearInterval(interval);
-      unsub();
     };
-  }, []);
+  }, [liveSchedule]);
 
   // Global ⌘K / Ctrl+K keyboard shortcut + click outside
   useEffect(() => {
@@ -300,9 +345,13 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
             />
           </span>
           <span>
-            {isGateOpen
-              ? `Ordering Open · Closes ${gateStatus?.nextClosingFormatted || "5:00 PM"}`
-              : `Ordering Closed · ${gateStatus?.activeClosureReason ? "Holiday" : `Next ${gateStatus?.nextOpeningFormatted || "07:00 AM"}`}`}
+            {scheduleLoadFailed
+              ? "Schedule Unavailable"
+              : !gateStatus
+              ? "Checking Schedule..."
+              : isGateOpen
+              ? `Ordering Open · Closes ${gateStatus.nextClosingFormatted}`
+              : `Ordering Closed · ${gateStatus.isExceptionClosure ? "Holiday" : `Next ${gateStatus.nextOpeningFormatted}`}`}
           </span>
           <span className="text-[10px] font-bold underline pl-1 border-l border-current/30 opacity-80">
             Schedule

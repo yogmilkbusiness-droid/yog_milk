@@ -260,7 +260,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             _buildMenuTile(
               icon: Icons.storefront_outlined,
               title: businessName,
-              subtitle: 'FSSAI Lic. 21522026000412 · Non-GST Certified',
+              subtitle: (profile?.fssaiNumber?.trim().isNotEmpty ?? false)
+                  ? 'FSSAI Lic. ${profile!.fssaiNumber!.trim()} · Non-GST Certified'
+                  : 'FSSAI: Not Provided · Non-GST Certified',
               onTap: () => context.push('/account/business'),
             ),
           ]),

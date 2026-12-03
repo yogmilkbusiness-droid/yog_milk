@@ -90,7 +90,7 @@ void main() {
       expect(newVerify.existingProfile, isNull);
     });
 
-    test('Registration assigns PENDING_APPROVAL and prevents duplicate profiles', () async {
+    test('Registration immediately activates APPROVED and prevents duplicate profiles', () async {
       final repo = MockAuthRepository();
       final created = await repo.registerRetailer(
         businessName: 'Nanda Dairy Booth',
@@ -105,8 +105,8 @@ void main() {
         pincode: '411045',
         area: 'Wakad / Hinjewadi',
       );
-      expect(created.approvalStatus, equals(RetailerApprovalStatus.waitingApproval));
-      expect(created.isPendingApproval, isTrue);
+      expect(created.approvalStatus, equals(RetailerApprovalStatus.approved));
+      expect(created.isActive, isTrue);
 
       // Second call for same verified phone returns same profile (no duplicate)
       final second = await repo.registerRetailer(
@@ -134,8 +134,8 @@ void main() {
       final notifier = container.read(authControllerProvider.notifier);
 
       notifier.selectMockScenario(mockRetailerPendingApproval);
-      expect(container.read(authControllerProvider).status, equals(AuthStatus.pendingApproval));
-      expect(container.read(authControllerProvider).isAuthenticated, isFalse);
+      expect(container.read(authControllerProvider).status, equals(AuthStatus.approved));
+      expect(container.read(authControllerProvider).isAuthenticated, isTrue);
 
       notifier.selectMockScenario(mockRetailerOnHold);
       expect(container.read(authControllerProvider).status, equals(AuthStatus.suspended));

@@ -190,12 +190,49 @@ class MockAuthRepository implements AuthRepository {
       pincode: pincode,
       area: area,
       deliveryAddress: deliveryAddress,
-      approvalStatus: RetailerApprovalStatus.waitingApproval,
+      approvalStatus: RetailerApprovalStatus.approved,
       hasPendingPaymentBlock: false,
     );
 
     _retailers.add(newProfile);
     return newProfile;
+  }
+
+  @override
+  Future<RetailerProfileEntity> updateFssaiNumber({
+    required String retailerId,
+    String? fssaiNumber,
+  }) async {
+    await mockLatency(minMs: 200, maxMs: 350);
+    final idx = _retailers.indexWhere((r) => r.id == retailerId);
+    final clean = fssaiNumber?.trim();
+    final nextVal = (clean == null || clean.isEmpty) ? null : clean;
+    if (idx >= 0) {
+      final r = _retailers[idx];
+      final updated = RetailerProfileEntity(
+        id: r.id,
+        accountCode: r.accountCode,
+        businessName: r.businessName,
+        ownerName: r.ownerName,
+        phone: r.phone,
+        email: r.email,
+        businessType: r.businessType,
+        fssaiNumber: nextVal,
+        shopAddress: r.shopAddress,
+        city: r.city,
+        district: r.district,
+        state: r.state,
+        pincode: r.pincode,
+        area: r.area,
+        deliveryAddress: r.deliveryAddress,
+        approvalStatus: r.approvalStatus,
+        hasPendingPaymentBlock: r.hasPendingPaymentBlock,
+        holdReason: r.holdReason,
+      );
+      _retailers[idx] = updated;
+      return updated;
+    }
+    return _retailers.first;
   }
 
   @override

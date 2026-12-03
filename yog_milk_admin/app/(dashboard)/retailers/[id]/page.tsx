@@ -770,30 +770,6 @@ export default function Retailer360Page() {
                   <span>Edit Account</span>
                 </button>
 
-                {isPending && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setIsApprovalOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-colors"
-                    >
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span>Approve Shop</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActionError(null);
-                        setActionTarget("REJECT");
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-rose-700 hover:bg-rose-50 border border-rose-200 text-xs font-bold transition-colors"
-                    >
-                      <AlertCircle className="h-4 w-4" />
-                      <span>Reject</span>
-                    </button>
-                  </>
-                )}
-
                 {isApproved && (
                   <button
                     type="button"
@@ -1096,7 +1072,7 @@ export default function Retailer360Page() {
                   FSSAI License Registration
                 </span>
                 <p className="font-mono font-bold text-dairy-dark">
-                  {retailer.fssaiNumber || "Not provided"}
+                  {retailer.fssaiNumber || "Not Provided"}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
                   Food business operator registration

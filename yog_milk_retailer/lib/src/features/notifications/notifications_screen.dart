@@ -22,13 +22,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final notifications = ref.watch(notificationsProvider);
+    final meta = ref.watch(notificationMetaProvider);
     final notifier = ref.read(notificationsProvider.notifier);
 
-    // Filter by selected category
-    final filteredNotifications = notifications.where((n) {
-      if (_selectedCategory == NotificationCategory.all) return true;
-      return n.category == _selectedCategory;
-    }).toList();
+    // Filter by selected category (live mode uses backend category filter;
+    // offline/test mode filters local list)
+    final filteredNotifications = meta.isLiveBacked
+        ? notifications
+        : notifications.where((n) {
+            if (_selectedCategory == NotificationCategory.all) return true;
+            return n.category == _selectedCategory;
+          }).toList();
 
     // Group into Today and Earlier this week
     final now = DateTime.now();
@@ -89,56 +93,141 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Daily Dawn Insight Sub-Banner
-            _buildDailyInsightBanner(),
+      body: RefreshIndicator(
+        onRefresh: () => notifier.refresh(),
+        color: AppColors.primaryNavy,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Daily Dawn Insight Sub-Banner
+              _buildDailyInsightBanner(),
 
-            // Filter Chips Horizontal Row
-            _buildFilterChipRow(notifications),
+              // Filter Chips Horizontal Row
+              _buildFilterChipRow(notifications),
 
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
 
-            // Notification stream
-            if (filteredNotifications.isEmpty)
-              _buildEmptyState()
-            else ...[
-              if (todayNotifications.isNotEmpty) ...[
-                _buildGroupHeader(
-                  title: 'Today',
-                  indicatorColor: AppColors.secondary,
-                  subtext: '${todayNotifications.where((n) => !n.isRead).length} new alerts',
-                ),
+              // Notification stream
+              if (meta.isLoading && filteredNotifications.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
-                    children: todayNotifications
-                        .map((n) => _buildNotificationCard(n, notifier))
-                        .toList(),
+                    children: List.generate(
+                      4,
+                      (_) => Container(
+                        height: 84,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (earlierNotifications.isNotEmpty) ...[
-                _buildGroupHeader(
-                  title: 'Earlier this week',
-                  indicatorColor: AppColors.outlineVariant,
-                  subtext: '${earlierNotifications.where((n) => n.isRead).length} read',
-                ),
+                )
+              else if (meta.errorMessage != null && filteredNotifications.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: earlierNotifications
-                        .map((n) => _buildNotificationCard(n, notifier))
-                        .toList(),
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        Icon(
+                          meta.isAuthError
+                              ? Icons.lock_outline_rounded
+                              : Icons.wifi_off_rounded,
+                          size: 40,
+                          color: AppColors.statusError,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          meta.isAuthError
+                              ? 'Session expired. Please sign in again.'
+                              : 'Unable to load notifications',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryNavy,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          meta.errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (meta.isAuthError) {
+                              context.go('/welcome');
+                            } else {
+                              notifier.refresh();
+                            }
+                          },
+                          child: Text(meta.isAuthError ? 'Sign In' : 'Retry'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                )
+              else if (filteredNotifications.isEmpty)
+                _buildEmptyState()
+              else ...[
+                if (todayNotifications.isNotEmpty) ...[
+                  _buildGroupHeader(
+                    title: 'Today',
+                    indicatorColor: AppColors.secondary,
+                    subtext: '${todayNotifications.where((n) => !n.isRead).length} new alerts',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: todayNotifications
+                          .map((n) => _buildNotificationCard(n, notifier))
+                          .toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (earlierNotifications.isNotEmpty) ...[
+                  _buildGroupHeader(
+                    title: 'Earlier',
+                    indicatorColor: AppColors.outlineVariant,
+                    subtext: '${earlierNotifications.where((n) => n.isRead).length} read',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: earlierNotifications
+                          .map((n) => _buildNotificationCard(n, notifier))
+                          .toList(),
+                    ),
+                  ),
+                ],
+                if (meta.hasMore)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: meta.isLoadingMore
+                            ? null
+                            : () => notifier.loadMore(),
+                        child: Text(
+                          meta.isLoadingMore ? 'Loading...' : 'Load More',
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 32),
               ],
-              const SizedBox(height: 32),
             ],
-          ],
+          ),
         ),
       ),
     );

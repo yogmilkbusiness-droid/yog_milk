@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "424337246654",
+    "project_id": "yog-milk-development",
+    "storage_bucket": "yog-milk-development.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:424337246654:android:af85f8f26774b7f77cd1ef",
+        "android_client_info": {
+          "package_name": "com.yogmilk.retailer.yog_milk_retailer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCONLE8baOrCUsefUelQV8GFhqTSdF3pKA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

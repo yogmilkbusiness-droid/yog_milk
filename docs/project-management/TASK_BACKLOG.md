@@ -31,34 +31,30 @@
 
 ### YM-010 — Admin Ordering Schedule Live Integration (`/schedule` & Header Gate)
 - **Phase:** 8 (Cart & Order Management)
-- **Priority:** `P0` | **Dependencies:** `YM-004`, `YM-006` | **Status:** `NOT_STARTED`
+- **Priority:** `P0` | **Dependencies:** `YM-004`, `YM-006` | **Status:** `COMPLETED` (2026-12-02; interactive browser QA pending)
 - **Description:** Connect `/schedule` and `Header` live ordering gate status to `ordering_schedules`, `ordering_schedule_exceptions`, and `is_ordering_window_open()`.
-- **Expected Files:** `lib/repositories/schedule-repository.ts`, `lib/services/schedule-service.ts`, `app/(dashboard)/schedule/page.tsx`, `components/layout/Header.tsx`.
-- **Acceptance Criteria:** `SUPER_ADMIN` & `DISPATCH_COORDINATOR` can update recurring hours/weekdays and exceptions; gate status matches `is_ordering_window_open()`.
+- **Expected Files:** `lib/contracts/schedule.ts`, `lib/repositories/schedule-repository.ts`, `lib/services/schedule-service.ts`, `app/(dashboard)/schedule/page.tsx`, `components/layout/Header.tsx`, `supabase/migrations/20261202002000_ordering_schedule_per_day_eval.sql`.
+- **Acceptance Criteria:** `SUPER_ADMIN` & `DISPATCH_COORDINATOR` can update recurring hours/weekdays and add/edit/delete exceptions; `is_ordering_window_open()` honors per-day hours and exceptions server-side; `Header.tsx` reflects live schedule.
 
 ### YM-011 — Admin Order Management Live Integration (`/orders`)
-- **Phase:** 8 | **Priority:** `P0` | **Dependencies:** `YM-009`, `YM-010` | **Status:** `NOT_STARTED`
-- **Description:** Connect `/orders` to `orders`, `order_items`, `order_status_history`, `admin_advance_order_status()`, and `cancel_order_atomic()`.
-- **Expected Files:** `lib/repositories/orders-repository.ts`, `lib/services/orders-service.ts`, `app/(dashboard)/orders/page.tsx`, `components/features/orders/*`.
-- **Acceptance Criteria:** Per-transition RBAC enforced (`PLACED->CONFIRMED` Dispatch/Super Admin; `CONFIRMED->PROCESSING->READY_FOR_DELIVERY` Warehouse/Super Admin); no mock fallback.
+- **Phase:** 8 | **Priority:** `P0` | **Dependencies:** `YM-009`, `YM-010` | **Status:** `COMPLETED` (2026-12-02; interactive browser QA pending)
+- **Description:** Connected `/orders` and `OrderDetailStatusDialog` to live Supabase (`OrdersService`, `SupabaseOrdersRepository`) with server-side pagination/filtering/sorting, `admin_advance_order_status()`, `cancel_order_atomic()`, per-transition RBAC checks, and Realtime `orders` updates.
 
 ### YM-012 — Admin Delivery Dispatch Live Integration (`/deliveries`)
-- **Phase:** 10 | **Priority:** `P0` | **Dependencies:** `YM-011` | **Status:** `NOT_STARTED`
-- **Description:** Connect `/deliveries` to `deliveries`, `delivery_status_history`, `assign_delivery_driver()`, and `update_delivery_status()` (simplified ADR-013 driver + van model).
-- **Expected Files:** `lib/repositories/deliveries-repository.ts`, `lib/services/deliveries-service.ts`, `app/(dashboard)/deliveries/page.tsx`.
-- **Acceptance Criteria:** `WAREHOUSE_SUPERVISOR` limited to `ASSIGNED -> PICKED_UP`; `DISPATCH_COORDINATOR` / `SUPER_ADMIN` can assign drivers and progress deliveries.
+- **Phase:** 10 | **Priority:** `P0` | **Dependencies:** `YM-011` | **Status:** `COMPLETED` (2026-12-02; interactive browser/device QA pending)
+- **Description:** Connected Admin `/deliveries`, `DeliveryUpdateDrawer`, and Flutter `DeliveryTrackingScreen` to existing `deliveries`, `delivery_status_history`, `assign_delivery_driver()`, `update_delivery_status()`, and `supabase_realtime` (`orders`, `deliveries`) with zero new migrations.
 
 ### YM-013 — Admin Manual COD & Payment Ledger Live Integration (`/payments`)
-- **Phase:** 9 | **Priority:** `P0` | **Dependencies:** `YM-011`, `OD-005` / `OD-006` | **Status:** `NOT_STARTED`
-- **Description:** Connect `/payments` to `payments`, `payment_transactions`, `payment-receipts` bucket, `record_manual_payment()`, and `record_payment_refund()`.
-- **Expected Files:** `lib/repositories/payments-repository.ts`, `lib/services/payments-service.ts`, `app/(dashboard)/payments/page.tsx`.
-- **Acceptance Criteria:** Only `SUPER_ADMIN` / `ACCOUNTS_EXECUTIVE` can record COD collections; recording payment clears `has_pending_payment_block`.
+- **Phase:** 9 | **Priority:** `P0` | **Dependencies:** `YM-011`, `OD-005` / `OD-006` | **Status:** `COMPLETED` (2026-12-02; interactive browser QA pending)
+- **Description:** Connected `/payments` to `payments`, `payment_transactions`, `orders`, `retailers`, and `record_manual_payment()` via `PaymentsService`, `SupabasePaymentsRepository`, `RecordPaymentModal`, and `PaymentDetailDrawer`.
+- **Expected Files:** `lib/repositories/payments-repository.ts`, `lib/services/payments-service.ts`, `components/features/payments/RecordPaymentModal.tsx`, `components/features/payments/PaymentDetailDrawer.tsx`, `app/(dashboard)/payments/page.tsx`.
+- **Acceptance Criteria:** Only `SUPER_ADMIN` / `ACCOUNTS_EXECUTIVE` can record COD collections; recording full settlement clears `has_pending_payment_block`.
 
 ### YM-014 — Admin Non-GST Invoices Live Integration (`/invoices`)
-- **Phase:** 11 | **Priority:** `P1` | **Dependencies:** `YM-011`, `YM-013` | **Status:** `NOT_STARTED`
-- **Description:** Connect `/invoices` to `invoices`, `invoice_items`, and `invoices` private Storage bucket (`is_gst_exempt = TRUE`).
-- **Expected Files:** `lib/repositories/invoices-repository.ts`, `lib/services/invoices-service.ts`, `app/(dashboard)/invoices/page.tsx`.
-- **Acceptance Criteria:** Non-GST commercial bills render from live DB rows; zero GST fields.
+- **Phase:** 11 | **Priority:** `P1` | **Dependencies:** `YM-011`, `YM-013` | **Status:** `COMPLETED` (2026-12-02; `SUPER_ADMIN` browser QA passed, multi-role `TD-004` pending)
+- **Description:** Connected `/invoices` to `invoices`, `invoice_items`, `payment_transactions`, and private `invoices` Storage bucket (`is_gst_exempt = TRUE`) with vector `jspdf` PDF generation, signed URLs, and `admin_generate_invoice_for_order` / `admin_attach_invoice_pdf` RPCs (`20261202002200`).
+- **Expected Files:** `lib/repositories/invoices-repository.ts`, `lib/services/invoices-service.ts`, `lib/utils/invoice-pdf.ts`, `components/features/invoices/GenerateInvoiceModal.tsx`, `components/features/invoices/InvoicePreviewModal.tsx`, `app/(dashboard)/invoices/page.tsx`.
+- **Acceptance Criteria:** Non-GST commercial bills render from live DB rows; zero GST fields; PDFs stored privately and accessed via signed URLs.
 
 ### YM-015 — Admin Dashboard KPIs, Notifications, Audit & Reports (`/`, `/notifications`, `/audit`, `/reports`, Shell Badges)
 - **Phase:** 12–13 | **Priority:** `P1` | **Dependencies:** `YM-011`–`YM-014` | **Status:** `NOT_STARTED`
@@ -78,16 +74,16 @@
 - **Description:** Implement Deno Edge Functions for FCM push delivery (`device_tokens`) and Supabase Auth Send SMS Hook via MSG91.
 
 ### YM-019 — Flutter `supabase_flutter` Core & Phone+OTP Auth Integration
-- **Phase:** 6 | **Priority:** `P0` | **Dependencies:** `YM-018` (or Supabase dev test OTPs), `YM-007` | **Status:** `NOT_STARTED`
-- **Description:** Add `supabase_flutter`, initialize client, replace `MockAuthRepository` & `RetailerRepository` with live Supabase implementations.
+- **Phase:** 6 | **Priority:** `P0` | **Dependencies:** `YM-018` (or Supabase dev test OTPs), `YM-007` | **Status:** `COMPLETED` (2026-12-02; live SMS OTP device QA pending MSG91/test OTP config)
+- **Description:** Added `supabase_flutter`, `SupabaseBootstrap`, `PhoneUtils`, `SupabaseAuthRepository` (Phone+OTP, session restore, `profiles` + `retailers` registration), Realtime `retailers` status listener, lifecycle/manual refresh, and removed mock scenario helpers from production auth screens.
 
 ### YM-020 — Flutter Live Catalog, Schedule Gate & Home Integration
-- **Phase:** 7–8 | **Priority:** `P0` | **Dependencies:** `YM-009`, `YM-010`, `YM-019` | **Status:** `NOT_STARTED`
-- **Description:** Wire Flutter Home, Catalog, Quick Add, and `OperationalGateBanner` to `categories`, `products`, `ordering_schedules`, `get_public_business_info()`.
+- **Phase:** 7–8 | **Priority:** `P0` | **Dependencies:** `YM-009`, `YM-010`, `YM-019` | **Status:** `COMPLETED` (2026-12-02; physical-device QA pending OTP config)
+- **Description:** Resolved `TD-009` Android build (`id("org.jetbrains.kotlin.android")` + `kotlin.incremental=false`); implemented `SupabaseCatalogRepository` & `SupabaseScheduleRepository` (`is_ordering_window_open()` + IST evaluation + fail-closed error handling) and connected `HomeScreen`, `CatalogScreen`, `ProductDetailScreen`, `OperationalGateBanner`, `YogProductCard`, and app-resume refresh.
 
 ### YM-021 — Flutter Live Addresses, Cart, Order Placement & Delivery Tracking
-- **Phase:** 8 & 10 | **Priority:** `P0` | **Dependencies:** `YM-011`, `YM-012`, `YM-020` | **Status:** `NOT_STARTED`
-- **Description:** Wire `retailer_addresses`, `place_retailer_order()`, `cancel_order_atomic()`, and Supabase Realtime order/delivery updates.
+- **Phase:** 8 & 10 | **Priority:** `P0` | **Dependencies:** `YM-011`, `YM-012`, `YM-020` | **Status:** `COMPLETED` (2026-12-02 for Cart, COD Checkout, Order History & Details; Delivery Tracking dispatch live-wiring awaits `YM-012`)
+- **Description:** Implemented `SupabaseOrderRepository`, migration `20261202002100_order_idempotency_key.sql` (`place_retailer_order` idempotency + category visibility), live cart validation (`CartNotifier.validateAgainstCatalog`), idempotent COD checkout, live `OrdersListScreen`, `OrderDetailScreen`, `OrderSuccessScreen`, and Realtime `orders` sync.
 
 ### YM-022 — Flutter Live Razorpay Checkout, Payments & Invoices
 - **Phase:** 9 & 11 | **Priority:** `P0` | **Dependencies:** `YM-013`, `YM-014`, `YM-017`, `YM-021` | **Status:** `NOT_STARTED`

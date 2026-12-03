@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,16 +10,14 @@ import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/catalog_repository.dart';
+import '../../core/mock_engine/mock_schedule_repository.dart';
 
 /// Product Detail Screen matching Stitch reference:
 /// `yog_milk_product_detail`
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
 
-  const ProductDetailScreen({
-    super.key,
-    required this.productId,
-  });
+  const ProductDetailScreen({super.key, required this.productId});
 
   @override
   ConsumerState<ProductDetailScreen> createState() =>
@@ -30,12 +29,65 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final catalogProducts = ref.watch(catalogProvider).products;
-    // Find product or fallback to first product
+    final catalogState = ref.watch(catalogProvider);
+    final scheduleState = ref.watch(scheduleProvider);
+    final catalogProducts = catalogState.products;
     final product = catalogProducts.cast<ProductEntity?>().firstWhere(
-          (p) => p?.id == widget.productId,
-          orElse: () => catalogProducts.first,
-        )!;
+      (p) => p?.id == widget.productId,
+      orElse: () => null,
+    );
+
+    if (product == null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0.5,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => context.pop(),
+          ),
+          title: const Text('Product Details'),
+        ),
+        body: Center(
+          child: catalogState.isLoading
+              ? const CircularProgressIndicator(color: AppColors.primary)
+              : Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.inventory_2_outlined,
+                        size: 48,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        catalogState.errorMessage ??
+                            'This product is currently unavailable.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      YogButton(
+                        label: 'Retry',
+                        isFullWidth: false,
+                        onPressed: () => ref
+                            .read(catalogProvider.notifier)
+                            .fetchProductById(widget.productId),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    }
 
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
@@ -66,7 +118,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined, color: AppColors.textSecondary),
+            icon: const Icon(
+              Icons.share_outlined,
+              color: AppColors.textSecondary,
+            ),
             tooltip: 'Share Product',
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -125,6 +180,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         totalUnitsToAdd,
         totalCratesCost,
         existingQty,
+        scheduleState.isWindowOpen,
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
@@ -236,31 +292,26 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               ],
             ),
           ),
-          // Product Silhouette / Centerpiece
+          // Product Silhouette / Image Centerpiece
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 90,
-                  height: 90,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.08),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.water_drop_rounded,
-                    color: AppColors.primary,
-                    size: 52,
-                  ),
-                ),
+                if (product.imageUrl != null &&
+                    product.imageUrl!.trim().isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: CachedNetworkImage(
+                      imageUrl: product.imageUrl!.trim(),
+                      width: 112,
+                      height: 112,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => _buildHeroFallbackIcon(),
+                      errorWidget: (_, _, _) => _buildHeroFallbackIcon(),
+                    ),
+                  )
+                else
+                  _buildHeroFallbackIcon(),
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -419,10 +470,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           child: Text(
                             '/ unit',
                             overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
                         ),
                       ],
                     ),
@@ -579,8 +630,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final rows = [
       ('Pack Size', product.packSize),
       ('Wholesale Crate', '1 Crate = ${product.unitsPerCrate} units'),
-      ('Fat Content', '${product.fatPercentage.toStringAsFixed(1)}% Standardized'),
-      ('SNF Content', '${product.snfPercentage.toStringAsFixed(1)}% Solids-not-fat'),
+      (
+        'Fat Content',
+        '${product.fatPercentage.toStringAsFixed(1)}% Standardized',
+      ),
+      (
+        'SNF Content',
+        '${product.snfPercentage.toStringAsFixed(1)}% Solids-not-fat',
+      ),
       ('Minimum Order', 'Min 1 crate (${product.unitsPerCrate} pkts)'),
       ('Storage Temperature', 'Chilled 2°C - 4°C (Do not freeze)'),
       ('Shelf Life', '48 Hours from Dawn Dispatch'),
@@ -598,7 +655,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -749,6 +808,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
+  Widget _buildHeroFallbackIcon() {
+    return Container(
+      width: 90,
+      height: 90,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: const Icon(
+        Icons.water_drop_rounded,
+        color: AppColors.primary,
+        size: 52,
+      ),
+    );
+  }
+
   Widget _buildStickyBottomBar(
     BuildContext context,
     ProductEntity product,
@@ -756,14 +838,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     int totalUnitsToAdd,
     double totalCratesCost,
     int existingQty,
+    bool isOrderingOpen,
   ) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: AppColors.borderSubtle),
-        ),
+        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         boxShadow: [
           BoxShadow(
             color: Color(0x10051256),
@@ -843,14 +924,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 // Add to Cart CTA
                 Expanded(
                   child: YogButton(
-                    label: !product.isAvailable
+                    label: !isOrderingOpen
+                        ? 'Ordering Window Closed'
+                        : !product.isAvailable
                         ? 'Currently Out of Stock'
                         : existingQty > 0
-                            ? 'Update Basket · ₹${totalCratesCost.toStringAsFixed(2)}'
-                            : 'Add to Basket · ₹${totalCratesCost.toStringAsFixed(2)}',
+                        ? 'Update Basket · ₹${totalCratesCost.toStringAsFixed(2)}'
+                        : 'Add to Basket · ₹${totalCratesCost.toStringAsFixed(2)}',
                     icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
                     height: 48,
-                    onPressed: !product.isAvailable
+                    onPressed: (!product.isAvailable || !isOrderingOpen)
                         ? null
                         : () {
                             cartNotifier.setQuantity(product, totalUnitsToAdd);

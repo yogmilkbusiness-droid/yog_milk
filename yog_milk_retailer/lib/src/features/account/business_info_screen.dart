@@ -23,7 +23,10 @@ class BusinessInfoScreen extends ConsumerWidget {
     final ownerName = profile?.ownerName ?? 'Ramesh Patil';
     final phone = profile?.phone ?? '+91 98220 12345';
     final email = profile?.email ?? 'ramesh.patil.dairy@gmail.com';
-    const fssaiLicense = '21522026000412';
+    final fssaiLicense = (profile?.fssaiNumber?.trim().isNotEmpty ?? false)
+        ? profile!.fssaiNumber!.trim()
+        : 'Not Provided';
+    final hasFssai = fssaiLicense != 'Not Provided';
     const tradeLicense = 'MH-PN-RET-2024-9912';
     final registeredAddress = profile?.deliveryAddress ??
         'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune 411038';
@@ -116,7 +119,9 @@ class BusinessInfoScreen extends ConsumerWidget {
                                 const SizedBox(width: 3),
                                 Flexible(
                                   child: Text(
-                                    'FSSAI Verified Retailer',
+                                    hasFssai
+                                        ? 'Active Retailer · FSSAI Provided'
+                                        : 'Active Retailer',
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelSmall.copyWith(
                                       color: const Color(0xFF2E7D32),
@@ -166,11 +171,26 @@ class BusinessInfoScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow(
-                  context,
-                  label: l10n.fssaiLicNumber,
-                  value: fssaiLicense,
-                  isCopyable: true,
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildInfoRow(
+                        context,
+                        label: l10n.fssaiLicNumber,
+                        value: fssaiLicense,
+                        isCopyable: hasFssai,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _showEditFssaiDialog(
+                        context,
+                        ref,
+                        profile?.fssaiNumber,
+                      ),
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: Text(hasFssai ? 'Edit' : 'Add'),
+                    ),
+                  ],
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
@@ -331,5 +351,95 @@ class BusinessInfoScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _showEditFssaiDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String? currentFssai,
+  ) async {
+    final controller = TextEditingController(text: currentFssai ?? '');
+    String? errorText;
+    var saving = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('FSSAI Number (Optional)'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Enter your 14-digit FSSAI license number, or leave blank to remove it.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                maxLength: 14,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(14),
+                ],
+                decoration: InputDecoration(
+                  labelText: 'FSSAI Number (Optional)',
+                  hintText: '14-digit FSSAI number',
+                  errorText: errorText,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: saving ? null : () => Navigator.of(dialogCtx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: saving
+                  ? null
+                  : () async {
+                      final trimmed = controller.text.trim();
+                      if (trimmed.isNotEmpty &&
+                          !RegExp(r'^\d{14}$').hasMatch(trimmed)) {
+                        setDialogState(
+                          () => errorText =
+                              'FSSAI number must be 14 digits if provided.',
+                        );
+                        return;
+                      }
+                      setDialogState(() {
+                        saving = true;
+                        errorText = null;
+                      });
+                      final ok = await ref
+                          .read(authControllerProvider.notifier)
+                          .updateFssaiNumber(trimmed.isEmpty ? null : trimmed);
+                      if (!dialogCtx.mounted) return;
+                      Navigator.of(dialogCtx).pop();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              ok
+                                  ? (trimmed.isEmpty
+                                      ? 'FSSAI number cleared.'
+                                      : 'FSSAI number updated.')
+                                  : 'Unable to update FSSAI number.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+              child: Text(saving ? 'Saving...' : 'Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
   }
 }

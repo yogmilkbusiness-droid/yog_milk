@@ -14,6 +14,7 @@ import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
+import '../../core/orders/supabase_order_repository.dart';
 import 'widgets/mid_checkout_closed_dialog.dart';
 
 /// Checkout Screen matching Stitch reference:
@@ -26,13 +27,21 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 }
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
-  String _selectedPaymentMethod = 'ONLINE'; // 'ONLINE' | 'COD'
+  String _selectedPaymentMethod = 'COD'; // 'COD' | 'ONLINE'
   bool _isSummaryExpanded = true;
   bool _isSubmitting = false;
   String? _customDeliveryAddress;
+  String? _idempotencyKey;
   final TextEditingController _instructionsController = TextEditingController(
     text: 'Insulated drop crate outside store shutter.',
   );
+
+  @override
+  void initState() {
+    super.initState();
+    final isLive = ref.read(ordersProvider.notifier).isLiveBacked;
+    _selectedPaymentMethod = isLive ? 'COD' : 'ONLINE';
+  }
 
   @override
   void dispose() {
@@ -52,17 +61,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
     final ownerName = retailer?.ownerName ?? 'Ramesh Patil';
     final phone = retailer?.phone ?? '+91 98220 12345';
-    final address = _customDeliveryAddress ??
+    final address =
+        _customDeliveryAddress ??
         retailer?.deliveryAddress ??
         'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune - 411038';
     final pendingOrder = orders.cast<OrderEntity?>().firstWhere(
-          (o) =>
-              o?.paymentStatus == PaymentLifecycleStatus.pending &&
-              o?.orderStatus != OrderLifecycleStatus.cancelled,
-          orElse: () => null,
-        );
+      (o) =>
+          o?.paymentStatus == PaymentLifecycleStatus.pending &&
+          o?.orderStatus != OrderLifecycleStatus.cancelled,
+      orElse: () => null,
+    );
     final hasPendingBlock =
-        (retailer?.hasPendingPaymentBlock ?? false) || ordersNotifier.hasPendingPaymentDebt;
+        (retailer?.hasPendingPaymentBlock ?? false) ||
+        ordersNotifier.hasPendingPaymentDebt;
 
     final isOrderingAllowed =
         scheduleState.isWindowOpen && !hasPendingBlock && cartState.isNotEmpty;
@@ -89,11 +100,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
         title: Row(
           children: [
-            const Icon(
-              Icons.spa_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
+            const Icon(Icons.spa_rounded, color: AppColors.primary, size: 20),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
@@ -172,10 +179,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           if (hasPendingBlock) ...[
             PendingPaymentAlertCard(
               orderCode: pendingOrder?.orderCode ?? mockActiveOrder.orderCode,
-              pendingAmount: pendingOrder?.totalPayable ?? mockActiveOrder.totalPayable,
+              pendingAmount:
+                  pendingOrder?.totalPayable ?? mockActiveOrder.totalPayable,
               paymentMethod: 'Cash on Delivery (COD)',
               onViewOrder: () {
-                context.push('/orders/${pendingOrder?.id ?? mockActiveOrder.id}');
+                context.push(
+                  '/orders/${pendingOrder?.id ?? mockActiveOrder.id}',
+                );
               },
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -229,9 +239,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               width: 5,
               decoration: const BoxDecoration(
                 color: AppColors.secondary,
-                borderRadius: BorderRadius.horizontal(
-                  left: Radius.circular(8),
-                ),
+                borderRadius: BorderRadius.horizontal(left: Radius.circular(8)),
               ),
             ),
           ),
@@ -941,9 +949,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: AppColors.borderSubtle),
-        ),
+        border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         boxShadow: [
           BoxShadow(
             color: Color(0x10051256),
@@ -1017,67 +1023,129 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               label: !isWindowOpen
                   ? 'Ordering Closed'
                   : hasPendingBlock
-                      ? 'Pending Payment Blocked'
-                      : cart.isEmpty
-                          ? 'Basket is Empty'
-                          : _selectedPaymentMethod == 'ONLINE'
-                              ? 'Pay & Confirm · ₹${cart.totalPayable.toStringAsFixed(2)}'
-                              : 'Place COD Order · ₹${cart.totalPayable.toStringAsFixed(2)}',
+                  ? 'Pending Payment Blocked'
+                  : cart.isEmpty
+                  ? 'Basket is Empty'
+                  : _selectedPaymentMethod == 'ONLINE'
+                  ? 'Pay & Confirm · ₹${cart.totalPayable.toStringAsFixed(2)}'
+                  : 'Place COD Order · ₹${cart.totalPayable.toStringAsFixed(2)}',
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               height: 50,
               isLoading: _isSubmitting,
               onPressed: _isSubmitting
                   ? null
                   : !isWindowOpen
-                      ? () {
-                          MidCheckoutClosedDialog.show(
-                            context,
-                            savedItemsCount: cart.totalUnits,
-                            nextOpeningDisplay: nextOpenDisplay,
+                  ? () {
+                      MidCheckoutClosedDialog.show(
+                        context,
+                        savedItemsCount: cart.totalUnits,
+                        nextOpeningDisplay: nextOpenDisplay,
+                      );
+                    }
+                  : !isOrderingAllowed
+                  ? null
+                  : () async {
+                      final isLive = ref
+                          .read(ordersProvider.notifier)
+                          .isLiveBacked;
+                      if (_selectedPaymentMethod == 'ONLINE') {
+                        if (isLive) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Online Razorpay checkout is pending activation (YM-017 / YM-022). Please select Cash on Delivery (COD).',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        context.push(
+                          '/checkout/verifying',
+                          extra: {
+                            'cartItems': cart.items,
+                            'deliveryAddress': address,
+                            'specialInstructions': _instructionsController.text
+                                .trim(),
+                            'totalAmount': cart.totalPayable,
+                          },
+                        );
+                        return;
+                      }
+
+                      if (isLive) {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final router = GoRouter.of(context);
+                        setState(() => _isSubmitting = true);
+                        try {
+                          await ref
+                              .read(scheduleProvider.notifier)
+                              .refreshSchedule();
+                          if (!mounted) return;
+                          final latestSchedule = ref.read(scheduleProvider);
+                          if (!latestSchedule.isWindowOpen) {
+                            setState(() => _isSubmitting = false);
+                            MidCheckoutClosedDialog.show(
+                              this.context,
+                              savedItemsCount: cart.totalUnits,
+                              nextOpeningDisplay:
+                                  latestSchedule.nextOpenDisplay,
+                            );
+                            return;
+                          }
+
+                          _idempotencyKey ??=
+                              SupabaseOrderRepository.generateIdempotencyKey();
+                          final created = await ref
+                              .read(ordersProvider.notifier)
+                              .placeLiveOrder(
+                                cartItems: cart.items,
+                                paymentMethod: 'COD',
+                                idempotencyKey: _idempotencyKey!,
+                                specialInstructions: _instructionsController
+                                    .text
+                                    .trim(),
+                              );
+                          if (!mounted) return;
+                          _idempotencyKey = null;
+                          setState(() => _isSubmitting = false);
+                          router.go('/orders/${created.id}/success');
+                        } catch (e) {
+                          if (!mounted) return;
+                          setState(() => _isSubmitting = false);
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                e.toString().replaceFirst('Exception: ', ''),
+                              ),
+                              backgroundColor: AppColors.statusError,
+                            ),
                           );
                         }
-                      : !isOrderingAllowed
-                          ? null
-                          : () {
-                              if (_selectedPaymentMethod == 'ONLINE') {
-                                // Navigate to Verifying Payment screen for simulated gateway verification
-                                context.push(
-                                  '/checkout/verifying',
-                                  extra: {
-                                    'cartItems': cart.items,
-                                    'deliveryAddress': address,
-                                    'specialInstructions':
-                                        _instructionsController.text.trim(),
-                                    'totalAmount': cart.totalPayable,
-                                  },
-                                );
-                              } else {
-                                setState(() => _isSubmitting = true);
-                                final newOrder = completeMockOrderCheckout(
-                                  ref,
-                                  cartItems: cart.items,
-                                  paymentMethod: 'COD',
-                                  deliveryAddress: address,
-                                  specialInstructions:
-                                      _instructionsController.text.trim(),
-                                  isOnlinePaid: false,
-                                );
-                                if (newOrder == null) {
-                                  setState(() => _isSubmitting = false);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Some items in your basket are currently unavailable. Please review your cart.',
-                                      ),
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                // Navigate to Order Success Screen
-                                context.go('/orders/${newOrder.id}/success');
-                              }
-                            },
+                      } else {
+                        setState(() => _isSubmitting = true);
+                        final newOrder = completeMockOrderCheckout(
+                          ref,
+                          cartItems: cart.items,
+                          paymentMethod: 'COD',
+                          deliveryAddress: address,
+                          specialInstructions: _instructionsController.text
+                              .trim(),
+                          isOnlinePaid: false,
+                        );
+                        if (newOrder == null) {
+                          setState(() => _isSubmitting = false);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Some items in your basket are currently unavailable. Please review your cart.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        context.go('/orders/${newOrder.id}/success');
+                      }
+                    },
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(

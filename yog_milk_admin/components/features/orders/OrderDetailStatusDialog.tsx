@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   X,
   Package,
@@ -32,6 +33,8 @@ interface OrderDetailStatusDialogProps {
   onUpdateOrderStatus: (orderId: string, newStatus: OrderStatus, reason?: string) => void;
   onUpdateDeliveryStatus: (orderId: string, newDeliveryStatus: DeliveryStatus, reason?: string) => void;
   onOpenAssignRoute?: (order: Order) => void;
+  canTransition?: (fromStatus: OrderStatus, toStatus: OrderStatus) => boolean;
+  isMutating?: boolean;
 }
 
 export function OrderDetailStatusDialog({
@@ -41,6 +44,8 @@ export function OrderDetailStatusDialog({
   onUpdateOrderStatus,
   onUpdateDeliveryStatus,
   onOpenAssignRoute,
+  canTransition,
+  isMutating = false,
 }: OrderDetailStatusDialogProps) {
   // Sensitive action confirmation state
   const [confirmModal, setConfirmModal] = useState<{
@@ -102,11 +107,6 @@ export function OrderDetailStatusDialog({
       case "READY_FOR_DELIVERY":
         return [
           {
-            label: "Dispatch Van (Out for Delivery)",
-            status: "OUT_FOR_DELIVERY" as OrderStatus,
-            className: "bg-indigo-700 text-white hover:bg-indigo-800",
-          },
-          {
             label: "Cancel Order",
             status: "CANCELLED" as OrderStatus,
             isSensitive: true,
@@ -114,27 +114,9 @@ export function OrderDetailStatusDialog({
           },
         ];
       case "OUT_FOR_DELIVERY":
-        return [
-          {
-            label: "Mark Delivered (Drop Complete)",
-            status: "DELIVERED" as OrderStatus,
-            isSensitive: true,
-            className: "bg-emerald-700 text-white hover:bg-emerald-800",
-          },
-          {
-            label: "Delivery Exception / Failed",
-            status: "DELIVERY_FAILED" as OrderStatus,
-            isSensitive: true,
-            className: "border border-red-200 text-red-600 hover:bg-red-50",
-          },
-        ];
+        return [];
       case "DELIVERY_FAILED":
         return [
-          {
-            label: "Retry Dispatch (Re-queue)",
-            status: "READY_FOR_DELIVERY" as OrderStatus,
-            className: "bg-primary text-white hover:bg-primary-container",
-          },
           {
             label: "Cancel & Restock Inventory",
             status: "CANCELLED" as OrderStatus,
@@ -209,7 +191,9 @@ export function OrderDetailStatusDialog({
     setReasonInput("");
   };
 
-  const orderTransitions = getNextOrderTransitions(order.orderStatus);
+  const orderTransitions = getNextOrderTransitions(order.orderStatus).filter(
+    (t) => !canTransition || canTransition(order.orderStatus, t.status)
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-primary/50 backdrop-blur-xs animate-in fade-in">
@@ -222,9 +206,19 @@ export function OrderDetailStatusDialog({
                 Order Code: {order.orderCode}
               </span>
               <span className="text-xs text-muted-foreground">·</span>
-              <span className="text-xs text-muted-foreground font-mono">
-                {order.invoiceNumber || "INV-2026-NON-GST"}
-              </span>
+              {order.invoiceNumber ? (
+                <Link
+                  href={`/invoices?search=${encodeURIComponent(order.invoiceNumber)}`}
+                  className="text-xs text-primary font-mono font-semibold hover:underline"
+                  title="Open Commercial Invoice"
+                >
+                  {order.invoiceNumber}
+                </Link>
+              ) : (
+                <span className="text-xs text-muted-foreground font-mono">
+                  Invoice Pending
+                </span>
+              )}
               <span className="text-xs text-muted-foreground">·</span>
               <span className="text-xs text-muted-foreground">{order.orderDate}</span>
             </div>
