@@ -134,10 +134,13 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                           color: AppColors.surfaceContainerLow,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
-                          Icons.eco_rounded,
-                          color: AppColors.primary,
-                          size: 20,
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/yog_milk_logo.png',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ],
