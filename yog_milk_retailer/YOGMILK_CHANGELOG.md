@@ -601,3 +601,68 @@ This document serves as the mandatory central record for all build, architectura
 3. Clearly state files modified, problem identified, solution implemented, and test results.
 4. Update this file in the same task step as the source code changes.
 5. Report status honestly, recording any pending or failing items.
+
+---
+
+### Step 14: Two-Stage White Native Splash Screen & Minimal Official Logo Flutter Splash Screen
+- **Date**: 2026-12-12
+- **Problem Identified**:
+  - The Android native launch screen used theme-dependent `?android:colorBackground` on API 21+ (black in dark mode) and defaulted to showing the launcher icon on Android 12+ (API 31+) without a ~2-second hold before Flutter's first frame.
+  - The Flutter `SplashScreen` rendered on a navy background (`AppColors.primary`) with a circular border container, brand title, tagline, loading spinner, and bottom version pill.
+- **Changes Implemented**:
+  - **Native Launch Screen (Pure White `#FFFFFF`, ~2s hold, no logo/text/icon/animation)**:
+    - Updated `android/app/src/main/res/drawable-v21/launch_background.xml` to `@android:color/white` (`#FFFFFF`).
+    - Updated `android/app/src/main/res/values/styles.xml` (`NormalTheme` `android:windowBackground` set to `@android:color/white`) and `android/app/src/main/res/values-night/styles.xml` (`LaunchTheme` and `NormalTheme` set to light theme with `@drawable/launch_background` / `@android:color/white`).
+    - Added `android/app/src/main/res/drawable/transparent_splash_icon.xml`, `android/app/src/main/res/values-v31/styles.xml`, and `android/app/src/main/res/values-night-v31/styles.xml` configuring Android 12+ `android:windowSplashScreenBackground` (`#FFFFFF`) and `android:windowSplashScreenAnimatedIcon` (`@drawable/transparent_splash_icon`) so no icon or animation appears on the native launch screen.
+    - Updated `lib/main.dart` with a `Stopwatch` around `SupabaseBootstrap.initialize()` to hold the native launch screen for ~2 seconds (`2000 ms` total) before invoking `runApp(...)`.
+  - **Custom Flutter Splash Screen (Pure White `#FFFFFF` + Centered Official Logo)**:
+    - Updated `lib/src/features/splash/splash_screen.dart` to use `Colors.white` (`#FFFFFF`), a smooth `550 ms` `FadeTransition`, and the centered official Yog Milk logo (`assets/images/yog_milk_logo.png`) constrained to `240x240` with `48 dp` padding and `BoxFit.contain` (preserving original aspect ratio and colors), removing all extra text, tagline, spinner, and decorative badges while keeping the `1600 ms` bootstrap delay and existing GoRouter navigation intact.
+    - Updated `test/widget_test.dart` (`Splash screen smoke test`) to assert the pure white `Scaffold`, single `Image`, and absence of extra `Text` widgets.
+- **Exact File Paths Modified / Added**:
+  - `android/app/src/main/res/drawable/transparent_splash_icon.xml` (added)
+  - `android/app/src/main/res/drawable-v21/launch_background.xml`
+  - `android/app/src/main/res/values/styles.xml`
+  - `android/app/src/main/res/values-night/styles.xml`
+  - `android/app/src/main/res/values-v31/styles.xml` (added)
+  - `android/app/src/main/res/values-night-v31/styles.xml` (added)
+  - `lib/main.dart`
+  - `lib/src/features/splash/splash_screen.dart`
+  - `test/widget_test.dart`
+  - `YOGMILK_CHANGELOG.md`
+- **Existing Functionality Preserved**:
+  - No dependencies were added or upgraded (`pubspec.yaml` and `pubspec.lock` unchanged for this step), `assets/images/yog_milk_logo.png` was left untouched, and all authentication, routing, Firebase/Supabase initialization, and other screens remain intact.
+- **Verification**:
+  - Static analysis (`dart analyze lib/main.dart lib/src/features/splash/splash_screen.dart test/widget_test.dart`) verified after completion; runtime device launch remains to be verified on Android emulator/hardware.
+
+---
+
+### Step 15: Exact 2s + 2s Splash Timing & Transparent-Background Logo Asset
+- **Date**: 2026-12-12
+- **Clarification Addressed**:
+  - Enforced two separate 2-second splash stages (**4 seconds total**):
+    1. Pure white (`#FFFFFF`) Android native launch screen for **exactly 2 seconds** (`2000 ms` hold in `lib/main.dart`, no logo/icon/text/animation).
+    2. Pure white (`#FFFFFF`) custom Flutter `SplashScreen` for **exactly 2 seconds** (`2000 ms` delay in `lib/src/features/splash/splash_screen.dart`) before navigating to the app's starting route.
+  - Removed the `#F4F3F8` background from the splash logo by generating a dedicated transparent-background PNG (`assets/images/yog_milk_logo_transparent.png`, `696x798` RGBA with preserved cream/orange/navy artwork and transparent outer/letter-counter regions) so only the logo artwork appears directly on `#FFFFFF`.
+- **Exact File Paths Modified / Added**:
+  - `assets/images/yog_milk_logo_transparent.png` (added)
+  - `pubspec.yaml` (registered `assets/images/yog_milk_logo_transparent.png`)
+  - `lib/src/features/splash/splash_screen.dart` (updated duration to `2000 ms`, `450 ms` fade-in, and `assets/images/yog_milk_logo_transparent.png`)
+  - `test/widget_test.dart` (updated splash smoke test timer pump to `2100 ms`)
+  - `YOGMILK_CHANGELOG.md`
+- **Existing Functionality Preserved**:
+  - Previous logo placements (`assets/images/yog_milk_logo.png` in Welcome, Catalog, Orders, Account, and Android `ic_launcher.png` icons) and all existing changelog entries were preserved verbatim.
+  - No dependencies were added or upgraded (`pubspec.lock` unchanged).
+- **Verification**:
+  - Verified transparent PNG alpha channels (`Alpha = 0` outer/counter background, `Alpha = 255` artwork fill) and ran `dart analyze lib/src/features/splash/splash_screen.dart test/widget_test.dart` (`No issues found!`).
+
+---
+
+### Step 16: Android App Display Name Updated to `YogMilk`
+- **Date**: 2026-12-12
+- **Changes Implemented**:
+  - Updated `android:label` in `android/app/src/main/AndroidManifest.xml` from `yog_milk_retailer` to `YogMilk` so the Android launcher displays `YogMilk` beneath the app icon.
+- **Exact File Paths Modified**:
+  - `android/app/src/main/AndroidManifest.xml`
+  - `YOGMILK_CHANGELOG.md`
+- **Existing Functionality Preserved**:
+  - Application ID (`com.yogmilk.retailer.yog_milk_retailer`), Kotlin package name, `google-services.json`, launcher icon, splash screens, UI, dependencies, and all prior changelog entries remain unchanged.

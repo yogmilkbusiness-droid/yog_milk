@@ -94,11 +94,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.eco_rounded,
-                          size: 38,
-                          color: AppColors.secondaryContainer,
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/images/yog_milk_logo.png',
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),

@@ -80,10 +80,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             color: AppColors.primary,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
-            Icons.spa_rounded,
-            color: Colors.white,
-            size: 18,
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/yog_milk_logo.png',
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         title: Column(
@@ -402,6 +403,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
             _buildMenuTile(
               icon: Icons.eco_rounded,
+              leadingOverride: ClipRRect(
+                borderRadius: AppRadius.radiusMd,
+                child: Image.asset(
+                  'assets/images/yog_milk_logo.png',
+                  width: 36,
+                  height: 36,
+                  fit: BoxFit.cover,
+                ),
+              ),
               title: l10n.aboutYogMilk,
               subtitle: 'Ahimsa Gaushala & Cold-chain standards',
               onTap: () => _showAboutDialog(context),
@@ -506,15 +516,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       right: 0,
                       bottom: 0,
                       child: Container(
-                        padding: const EdgeInsets.all(3),
+                        width: 17,
+                        height: 17,
                         decoration: const BoxDecoration(
                           color: AppColors.secondary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
-                          Icons.spa_rounded,
-                          size: 11,
-                          color: Colors.white,
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/yog_milk_logo.png',
+                            width: 17,
+                            height: 17,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),
@@ -711,6 +725,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
   Widget _buildMenuTile({
     required IconData icon,
+    Widget? leadingOverride,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -730,7 +745,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 color: AppColors.surfaceContainerHigh,
                 borderRadius: AppRadius.radiusMd,
               ),
-              child: Icon(icon, color: AppColors.primary, size: 20),
+              child:
+                  leadingOverride ?? Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
