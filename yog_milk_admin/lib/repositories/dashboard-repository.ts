@@ -97,8 +97,10 @@ function getRangeBounds(range: DashboardDateRange): {
   return { fromIso: null, toIso: null };
 }
 
+let dashboardRealtimeChannelSeq = 0;
+
 export class SupabaseDashboardRepository {
-  constructor(private readonly supabase: SupabaseClient) {}
+  constructor(private readonly supabase: SupabaseClient) { }
 
   async getOverview(range: DashboardDateRange): Promise<{
     metrics: LiveDashboardMetrics;
@@ -150,9 +152,9 @@ export class SupabaseDashboardRepository {
       placed_at: string;
       delivery_slot: string;
       retailers:
-        | { area: string; business_name: string }
-        | Array<{ area: string; business_name: string }>
-        | null;
+      | { area: string; business_name: string }
+      | Array<{ area: string; business_name: string }>
+      | null;
     }>;
 
     const nonCancelled = orders.filter((o) => o.order_status !== "CANCELLED");
@@ -235,10 +237,10 @@ export class SupabaseDashboardRepository {
           range === "TODAY"
             ? "Today (IST)"
             : range === "YESTERDAY"
-            ? "Yesterday (IST)"
-            : range === "LAST_7_DAYS"
-            ? "Last 7 Days"
-            : "All Recorded",
+              ? "Yesterday (IST)"
+              : range === "LAST_7_DAYS"
+                ? "Last 7 Days"
+                : "All Recorded",
         awaitingActionCount: nonCancelled.filter(
           (o) => o.order_status === "PLACED"
         ).length,
@@ -337,44 +339,44 @@ export class SupabaseDashboardRepository {
       colorClass: string;
       badgeVariant: string;
     }> = [
-      {
-        key: "DELIVERED",
-        label: "Delivered",
-        colorClass: "bg-emerald-600",
-        badgeVariant: "delivered",
-      },
-      {
-        key: "OUT_FOR_DELIVERY",
-        label: "On the Way",
-        colorClass: "bg-secondary",
-        badgeVariant: "outForDelivery",
-      },
-      {
-        key: "PROCESSING",
-        label: "Packing",
-        colorClass: "bg-primary",
-        badgeVariant: "processing",
-      },
-      {
-        key: "PLACED",
-        label: "Needs Action",
-        colorClass: "bg-amber-500",
-        badgeVariant: "placed",
-      },
-      {
-        key: "CANCELLED",
-        label: "Cancelled",
-        colorClass: "bg-rose-500",
-        badgeVariant: "cancelled",
-      },
-    ];
+        {
+          key: "DELIVERED",
+          label: "Delivered",
+          colorClass: "bg-emerald-600",
+          badgeVariant: "delivered",
+        },
+        {
+          key: "OUT_FOR_DELIVERY",
+          label: "On the Way",
+          colorClass: "bg-secondary",
+          badgeVariant: "outForDelivery",
+        },
+        {
+          key: "PROCESSING",
+          label: "Packing",
+          colorClass: "bg-primary",
+          badgeVariant: "processing",
+        },
+        {
+          key: "PLACED",
+          label: "Needs Action",
+          colorClass: "bg-amber-500",
+          badgeVariant: "placed",
+        },
+        {
+          key: "CANCELLED",
+          label: "Cancelled",
+          colorClass: "bg-rose-500",
+          badgeVariant: "cancelled",
+        },
+      ];
 
     const statusDist: LiveStatusSegment[] = defs.map((d) => {
       const count =
         d.key === "PROCESSING"
           ? statusCounts.CONFIRMED +
-            statusCounts.PROCESSING +
-            statusCounts.READY_FOR_DELIVERY
+          statusCounts.PROCESSING +
+          statusCounts.READY_FOR_DELIVERY
           : statusCounts[d.key] ?? 0;
       return {
         name: d.label,
@@ -540,9 +542,8 @@ export class SupabaseDashboardRepository {
       hits.push({
         type: "Order",
         id: String(r.id),
-        title: `${r.order_code} · ${
-          (ret as { business_name?: string } | null)?.business_name ?? "Retailer"
-        }`,
+        title: `${r.order_code} · ${(ret as { business_name?: string } | null)?.business_name ?? "Retailer"
+          }`,
         subtitle: `${String(r.order_status).replace(/_/g, " ")} · ₹${Number(
           r.total_payable ?? 0
         ).toFixed(2)}`,
@@ -587,8 +588,9 @@ export class SupabaseDashboardRepository {
   }
 
   subscribeRealtime(onChange: () => void): () => void {
+    dashboardRealtimeChannelSeq += 1;
     const channel = this.supabase
-      .channel(`admin-dashboard-live-${Date.now()}`)
+      .channel(`admin-dashboard-live-${dashboardRealtimeChannelSeq}-${Date.now()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "orders" },
