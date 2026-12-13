@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -11,17 +11,31 @@ import {
   ShoppingCart,
   CheckCircle2,
 } from "lucide-react";
-import { AdminActivity, getLiveAdminActivities } from "@/lib/mock/admin-activities";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  LiveAdminActivity,
+  SupabaseDashboardRepository,
+} from "@/lib/repositories/dashboard-repository";
 
 export function RecentActivitiesWidget() {
-  const [activities, setActivities] = useState<AdminActivity[]>([]);
+  const [activities, setActivities] = useState<LiveAdminActivity[]>([]);
+
+  const loadActivities = useCallback(async () => {
+    try {
+      const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+      setActivities(await repo.getRecentActivities());
+    } catch {
+      // Ignore transient error
+    }
+  }, []);
 
   useEffect(() => {
-    const sync = () => setActivities(getLiveAdminActivities());
-    sync();
-    return subscribeMockStoreUpdate(sync);
-  }, []);
+    void loadActivities();
+    const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+    return repo.subscribeRealtime(() => {
+      void loadActivities();
+    });
+  }, [loadActivities]);
 
   return (
     <div className="bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">

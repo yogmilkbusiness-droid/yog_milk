@@ -30,7 +30,7 @@ import {
 import { PaymentsService } from "@/lib/services/payments-service";
 import { RecordPaymentModal } from "@/components/features/payments/RecordPaymentModal";
 import { PaymentDetailDrawer } from "@/components/features/payments/PaymentDetailDrawer";
-import { downloadCsvFile } from "@/lib/mock/store-sync";
+import { downloadCsvFile } from "@/lib/utils/export";
 import { cn } from "@/lib/utils";
 
 const INITIAL_STATS: PaymentDashboardStats = {

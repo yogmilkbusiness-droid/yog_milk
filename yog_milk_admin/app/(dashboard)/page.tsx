@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -18,46 +18,87 @@ import { OperationalAlertsWidget } from "@/components/features/dashboard/Operati
 import { RecentOrdersWidget } from "@/components/features/dashboard/RecentOrdersWidget";
 import { RecentActivitiesWidget } from "@/components/features/dashboard/RecentActivitiesWidget";
 import { QuickActionsWidget } from "@/components/features/dashboard/QuickActionsWidget";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
-  DashboardMetricsData,
-  getLiveDashboardMetrics,
-  MOCK_DASHBOARD_METRICS,
-} from "@/lib/mock/admin-metrics";
-import { generateOperationsCsv, getOperationsAnalytics } from "@/lib/mock/admin-reports-repo";
-import { downloadTextFile, subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+  DashboardDateRange,
+  LiveDashboardMetrics,
+  SupabaseDashboardRepository,
+} from "@/lib/repositories/dashboard-repository";
+import { downloadCsvFile } from "@/lib/utils/export";
 import { formatCurrency, cn } from "@/lib/utils";
+
+const EMPTY_METRICS: LiveDashboardMetrics = {
+  hubName: "Central Hub",
+  ordersInRange: 0,
+  ordersDeltaLabel: "Today (IST)",
+  awaitingActionCount: 0,
+  processingCount: 0,
+  deliveriesDueCount: 0,
+  deliveriesDueAreas: 0,
+  deliveredCount: 0,
+  cancelledCount: 0,
+  activeRetailersCount: 0,
+  suspendedRetailersCount: 0,
+  totalOrderValue: 0,
+  avgBasketValue: 0,
+  paymentsCollected: 0,
+  paymentsCollectedPercent: 0,
+  onlineCollected: 0,
+  codCollected: 0,
+  pendingPayments: 0,
+  codPendingOrdersCount: 0,
+  onlineVerifyingOrdersCount: 0,
+};
 
 export default function DashboardOverviewPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [selectedDate, setSelectedDate] = useState("Today · 29 Oct 2026");
-  const [metrics, setMetrics] = useState<DashboardMetricsData>(MOCK_DASHBOARD_METRICS);
+  const [selectedRange, setSelectedRange] = useState<DashboardDateRange>("ALL_ORDERS");
+  const [metrics, setMetrics] = useState<LiveDashboardMetrics>(EMPTY_METRICS);
+  const [exportRows, setExportRows] = useState<(string | number | null)[][]>([]);
   const [lastSyncedLabel, setLastSyncedLabel] = useState("Live");
 
-  useEffect(() => {
-    const sync = () => setMetrics(getLiveDashboardMetrics(selectedDate));
-    sync();
-    return subscribeMockStoreUpdate(sync);
-  }, [selectedDate]);
+  const loadDashboard = useCallback(async () => {
+    try {
+      const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+      const res = await repo.getOverview(selectedRange);
+      setMetrics(res.metrics);
+      setExportRows(res.exportRows);
+      setLastSyncedLabel("Live");
+    } catch {
+      setLastSyncedLabel("Sync error");
+    }
+  }, [selectedRange]);
 
-  const handleRefresh = () => {
+  useEffect(() => {
+    void loadDashboard();
+    const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+    return repo.subscribeRealtime(() => {
+      void loadDashboard();
+    });
+  }, [loadDashboard]);
+
+  const handleRefresh = async () => {
     setIsRefreshing(true);
-    setMetrics(getLiveDashboardMetrics(selectedDate));
+    await loadDashboard();
     setLastSyncedLabel("Just now");
-    setTimeout(() => setIsRefreshing(false), 450);
+    setIsRefreshing(false);
   };
 
   const handleExportSummary = () => {
-    const range = selectedDate.toLowerCase().includes("today")
-      ? "TODAY"
-      : selectedDate.toLowerCase().includes("7 days")
-      ? "LAST_7_DAYS"
-      : "ALL_TIME";
-    const summary = getOperationsAnalytics(range);
-    const csv = generateOperationsCsv(summary);
-    downloadTextFile(
-      `yog-milk-dashboard-${range.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`,
-      csv,
-      "text/csv;charset=utf-8"
+    downloadCsvFile(
+      `yog-milk-dashboard-${selectedRange.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "Order Code",
+        "Retailer",
+        "Area",
+        "Order Status",
+        "Payment Method",
+        "Payment Status",
+        "Total Payable (INR)",
+        "Amount Paid (INR)",
+        "Placed At",
+      ],
+      exportRows
     );
   };
 
@@ -76,11 +117,11 @@ export default function DashboardOverviewPage() {
               Daily Dashboard
             </h1>
             <span className="px-2.5 py-1 rounded-full bg-secondary/10 border border-secondary/20 text-secondary text-xs font-bold">
-              Morning Batch #29A
+              Live Operations
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Today&apos;s morning orders &amp; delivery summary · Nashik Hub
+            Orders, payments &amp; delivery summary · {metrics.hubName}
           </p>
         </div>
 
@@ -89,7 +130,7 @@ export default function DashboardOverviewPage() {
           {/* Refresh Counter */}
           <button
             type="button"
-            onClick={handleRefresh}
+            onClick={() => void handleRefresh()}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-dairy-subtle text-xs font-mono text-muted-foreground hover:text-dairy-dark transition-colors shadow-2xs"
           >
             <RotateCw
@@ -100,21 +141,22 @@ export default function DashboardOverviewPage() {
 
           {/* Date Selector */}
           <select
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
+            value={selectedRange}
+            onChange={(e) => setSelectedRange(e.target.value as DashboardDateRange)}
             className="appearance-none bg-white border border-dairy-subtle text-dairy-dark text-xs font-semibold rounded-xl py-2 pl-3.5 pr-8 hover:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs"
           >
-            <option>Today · 29 Oct 2026</option>
-            <option>Yesterday · 28 Oct 2026</option>
-            <option>Last 7 Days</option>
-            <option>All Orders</option>
+            <option value="TODAY">Today (IST)</option>
+            <option value="YESTERDAY">Yesterday (IST)</option>
+            <option value="LAST_7_DAYS">Last 7 Days</option>
+            <option value="ALL_ORDERS">All Orders</option>
           </select>
 
           {/* Export Non-GST Report Button (Rule 4.5) */}
           <button
             type="button"
             onClick={handleExportSummary}
-            className="flex items-center gap-2 px-3.5 py-2 bg-primary hover:bg-primary-container text-white rounded-xl transition-all text-xs font-bold shadow-sm active:scale-95"
+            disabled={exportRows.length === 0}
+            className="flex items-center gap-2 px-3.5 py-2 bg-primary hover:bg-primary-container text-white rounded-xl transition-all text-xs font-bold shadow-sm active:scale-95 disabled:opacity-50"
           >
             <FileText className="h-3.5 w-3.5 text-secondary-container" />
             <span>Export Non-GST Report</span>
@@ -122,7 +164,7 @@ export default function DashboardOverviewPage() {
         </div>
       </div>
 
-      {/* Governance Banner: Verifying Absolute Precedence of v2.0 Master Plan */}
+      {/* Governance Banner */}
       <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-2xs">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -131,16 +173,16 @@ export default function DashboardOverviewPage() {
               Daily Store Rules &amp; Billing Active
             </span>
             <Badge variant="delivered" showDot>
-              v2.0 Rules
+              Live Supabase
             </Badge>
           </div>
           <p className="text-[11px] text-muted-foreground max-w-2xl leading-relaxed">
-            No Credit Allowed • Separate Order, Payment &amp; Delivery Status • Auto Ordering Hours (07:00 – 17:00 IST) • Non-GST Farm Bills.
+            No Credit Allowed • Separate Order, Payment &amp; Delivery Status • Scheduled Ordering Windows (IST) • Non-GST Farm Bills.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
           <span className="bg-white border border-dairy-subtle px-2 py-0.5 rounded-md text-dairy-dark">
-            schema.sql: 0 bytes
+            Non-GST Billing
           </span>
           <span className="bg-white border border-dairy-subtle px-2 py-0.5 rounded-md text-dairy-dark">
             Zero Credit Features
@@ -155,19 +197,19 @@ export default function DashboardOverviewPage() {
       {/* MANDATORY KPI GRID: GROUP 1 - OPERATIONAL PIPELINE (6 Mini-Cards)    */}
       {/* ===================================================================== */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {/* Metric 1: Orders Today */}
+        {/* Metric 1: Orders */}
         <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
-          <span className="text-xs font-semibold text-muted-foreground">Orders Today</span>
+          <span className="text-xs font-semibold text-muted-foreground">Orders</span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-bold font-mono text-primary">
-              {metrics.ordersToday}
+              {metrics.ordersInRange}
             </span>
             <span className="text-[11px] font-bold text-emerald-600 flex items-center">
               <TrendingUp className="h-3 w-3 mr-0.5" />
-              +{metrics.ordersTodayDeltaPercent}%
+              Active
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground mt-1">vs yesterday</span>
+          <span className="text-[10px] text-muted-foreground mt-1">{metrics.ordersDeltaLabel}</span>
         </div>
 
         {/* Metric 2: Needs Action */}
@@ -207,10 +249,10 @@ export default function DashboardOverviewPage() {
               {metrics.deliveriesDueCount}
             </span>
             <span className="text-[10px] font-bold text-primary font-mono bg-primary/10 px-1.5 py-0.5 rounded">
-              {metrics.deliveriesDueRoutes} Areas
+              {metrics.deliveriesDueAreas} Areas
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground mt-1">Slot: 05:30 – 07:00 AM</span>
+          <span className="text-[10px] text-muted-foreground mt-1">Active dispatch queue</span>
         </div>
 
         {/* Metric 5: Delivered Orders */}
@@ -222,7 +264,7 @@ export default function DashboardOverviewPage() {
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <span className="text-[10px] text-muted-foreground mt-1">{metrics.deliveredReturnRatio}</span>
+          <span className="text-[10px] text-muted-foreground mt-1">{metrics.cancelledCount} cancelled</span>
         </div>
 
         {/* Metric 6: Active Retailers */}
@@ -234,8 +276,8 @@ export default function DashboardOverviewPage() {
             </span>
             <Users className="h-4 w-4 text-primary opacity-70" />
           </div>
-          <span className="text-[10px] text-emerald-700 font-bold mt-1">
-            {metrics.activeRetailersNewCount} pending approval
+          <span className="text-[10px] text-muted-foreground font-medium mt-1">
+            {metrics.suspendedRetailersCount} on hold / inactive
           </span>
         </div>
       </div>
@@ -244,14 +286,14 @@ export default function DashboardOverviewPage() {
       {/* FINANCIAL SEPARATION: ORDERS vs COLLECTED vs PENDING COD             */}
       {/* ===================================================================== */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Metric 7: Total Order Value Today (Navy High-Contrast Card) */}
+        {/* Metric 7: Total Order Value (Navy High-Contrast Card) */}
         <div className="bg-primary text-white p-5 rounded-2xl shadow-md relative overflow-hidden flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs uppercase tracking-wider text-primary-on-container font-bold">
               Total Order Amount
             </span>
             <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-white">
-              Morning Delivery
+              {metrics.ordersDeltaLabel}
             </span>
           </div>
 
@@ -260,7 +302,7 @@ export default function DashboardOverviewPage() {
               {formatCurrency(metrics.totalOrderValue)}
             </div>
             <p className="text-[11px] text-primary-on-container mt-1">
-              {metrics.orderValueDescription}
+              {metrics.ordersInRange} non-cancelled orders in selected range
             </p>
           </div>
 
@@ -288,13 +330,13 @@ export default function DashboardOverviewPage() {
             </div>
             <div className="mt-2 space-y-1 text-xs">
               <div className="flex justify-between text-muted-foreground">
-                <span>Online / UPI Paid:</span>
+                <span>Online / Razorpay Paid:</span>
                 <span className="font-bold font-mono text-dairy-dark">
                   {formatCurrency(metrics.onlineCollected)}
                 </span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Cash on Delivery Paid:</span>
+                <span>COD / Manual Paid:</span>
                 <span className="font-bold font-mono text-dairy-dark">
                   {formatCurrency(metrics.codCollected)}
                 </span>
@@ -303,7 +345,7 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="pt-2.5 border-t border-dairy-subtle flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>Daily bank settlement at 11:30 AM</span>
+            <span>Authoritative payment ledger</span>
             <span className="text-emerald-700 font-bold">Verified</span>
           </div>
         </div>

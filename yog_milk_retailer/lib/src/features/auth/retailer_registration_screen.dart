@@ -654,7 +654,7 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Upon submission, your account enters PENDING_APPROVAL for central operations verification.',
+          'Upon submission, your YOG MILK retailer account becomes active immediately.',
           style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.md),

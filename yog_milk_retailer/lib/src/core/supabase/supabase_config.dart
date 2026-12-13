@@ -47,6 +47,9 @@ class SupabaseBootstrap {
     if (!SupabaseConfig.isConfigured) {
       _lastError =
           'Missing SUPABASE_URL or SUPABASE_ANON_KEY. Pass --dart-define-from-file=dart_defines.json or --dart-define flags.';
+      if (kReleaseMode) {
+        throw StateError(_lastError!);
+      }
       if (kDebugMode) {
         debugPrint('[SupabaseBootstrap] $_lastError');
       }

@@ -1,6 +1,8 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../payments/supabase_payment_repository.dart';
+import '../supabase/supabase_config.dart';
 import 'auth_controller.dart';
 import 'contracts/order_repository.dart';
 import 'contracts/payment_repository.dart';
@@ -11,8 +13,31 @@ import 'seed/mock_payments.dart';
 /// StateNotifier for financial payments and transaction ledger.
 class PaymentNotifier extends StateNotifier<List<PaymentTransactionEntity>> {
   final Ref ref;
+  final SupabasePaymentRepository? _liveRepo;
 
-  PaymentNotifier(this.ref) : super(List<PaymentTransactionEntity>.from(mockInitialPaymentsList));
+  PaymentNotifier(this.ref, this._liveRepo)
+      : super(
+          _liveRepo != null
+              ? const []
+              : List<PaymentTransactionEntity>.from(mockInitialPaymentsList),
+        ) {
+    if (_liveRepo != null) {
+      Future.microtask(refresh);
+    }
+  }
+
+  bool get isLiveMode => _liveRepo != null;
+
+  Future<void> refresh() async {
+    final repo = _liveRepo;
+    if (repo == null) return;
+    try {
+      final rows = await repo.getPayments();
+      state = rows;
+    } catch (_) {
+      // Preserve last fetched list on transient error
+    }
+  }
 
   /// Records a new payment transaction.
   PaymentTransactionEntity recordTransaction({
@@ -137,6 +162,11 @@ class PaymentNotifier extends StateNotifier<List<PaymentTransactionEntity>> {
 
 /// Global provider for payment ledger.
 final paymentsProvider = StateNotifierProvider<PaymentNotifier, List<PaymentTransactionEntity>>((ref) {
-  return PaymentNotifier(ref);
+  final client = SupabaseBootstrap.clientOrNull;
+  final authState = ref.watch(authControllerProvider);
+  final repo = (client != null && authState.isAuthenticated)
+      ? SupabasePaymentRepository(client)
+      : null;
+  return PaymentNotifier(ref, repo);
 });
 

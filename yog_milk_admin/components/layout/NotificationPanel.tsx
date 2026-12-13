@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -12,12 +12,9 @@ import {
   ChevronRight,
   ShieldAlert,
 } from "lucide-react";
-import { AdminNotification, getLiveAdminNotifications } from "@/lib/mock/admin-notifications";
-import {
-  markAllMockNotificationsAsRead,
-  markMockNotificationAsRead,
-} from "@/lib/mock/admin-notifications-repo";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { NotificationsService } from "@/lib/services/notifications-service";
+import { AdminNotification } from "@/lib/contracts/notification";
 import { cn } from "@/lib/utils";
 
 export function NotificationPanel() {
@@ -26,11 +23,22 @@ export function NotificationPanel() {
   const [activeTab, setActiveTab] = useState<"alerts" | "system">("alerts");
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const sync = () => setNotifications(getLiveAdminNotifications());
-    sync();
-    return subscribeMockStoreUpdate(sync);
+  const loadNotifications = useCallback(async () => {
+    try {
+      const service = new NotificationsService(createSupabaseBrowserClient());
+      setNotifications(await service.listNotifications({ category: "ALL" }));
+    } catch {
+      // Preserve last list on transient error
+    }
   }, []);
+
+  useEffect(() => {
+    void loadNotifications();
+    const service = new NotificationsService(createSupabaseBrowserClient());
+    return service.subscribeToNotifications(() => {
+      void loadNotifications();
+    });
+  }, [loadNotifications]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -42,14 +50,26 @@ export function NotificationPanel() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  const markAllAsRead = () => {
-    markAllMockNotificationsAsRead();
+  const markAllAsRead = async () => {
+    try {
+      const service = new NotificationsService(createSupabaseBrowserClient());
+      await service.markAllAsRead();
+      await loadNotifications();
+    } catch {
+      // Ignore transient error
+    }
   };
 
-  const markOneAsRead = (id: string) => {
-    markMockNotificationAsRead(id);
+  const markOneAsRead = async (id: string) => {
+    try {
+      const service = new NotificationsService(createSupabaseBrowserClient());
+      await service.markAsRead(id);
+      await loadNotifications();
+    } catch {
+      // Ignore transient error
+    }
   };
 
   return (
@@ -133,27 +153,38 @@ export function NotificationPanel() {
           {/* List Content */}
           <div className="max-h-[380px] overflow-y-auto divide-y divide-dairy-subtle/80">
             {activeTab === "alerts" ? (
-              notifications.map((notif) => {
+              notifications.slice(0, 12).map((notif) => {
+                const isUrgent = notif.priority === "URGENT" || notif.priority === "HIGH";
+                const isPayment = notif.category === "PAYMENTS";
+                const isDelivery = notif.category === "DELIVERIES";
                 let badgeColor = "bg-dairy-surface-low text-muted-foreground border-dairy-subtle";
                 let IconComponent = Clock;
 
-                if (notif.severity === "urgent") {
+                if (isUrgent) {
                   badgeColor = "bg-rose-50 text-rose-700 border-rose-200";
                   IconComponent = AlertTriangle;
-                } else if (notif.severity === "warning") {
+                } else if (isPayment) {
                   badgeColor = "bg-amber-50 text-amber-800 border-amber-200";
                   IconComponent = IndianRupee;
-                } else if (notif.severity === "info") {
+                } else if (isDelivery) {
                   badgeColor = "bg-blue-50 text-blue-700 border-blue-200";
                   IconComponent = Truck;
                 }
+
+                const actionHref = isPayment
+                  ? "/payments"
+                  : isDelivery
+                    ? "/deliveries"
+                    : notif.category === "ORDERS"
+                      ? "/orders"
+                      : "/notifications";
 
                 return (
                   <div
                     key={notif.id}
                     className={cn(
                       "p-3.5 hover:bg-dairy-surface-low/60 transition-colors text-xs",
-                      !notif.read && "bg-secondary/5"
+                      !notif.isRead && "bg-secondary/5"
                     )}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
@@ -167,37 +198,40 @@ export function NotificationPanel() {
                           <IconComponent className="h-3 w-3" />
                           {notif.title}
                         </span>
-                        {!notif.read && (
+                        {!notif.isRead && (
                           <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
                         )}
                       </div>
                       <span className="text-[10px] font-mono text-muted-foreground">
-                        {notif.timestamp}
+                        {new Date(notif.timestamp).toLocaleTimeString("en-IN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
                     </div>
 
                     <p className="font-semibold text-dairy-dark mt-1">
-                      {notif.entity}
+                      {notif.targetAudience ?? notif.category}
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                      {notif.description}
+                      {notif.message}
                     </p>
 
                     <div className="mt-2 flex items-center justify-between pt-1 border-t border-dairy-subtle/50">
                       <Link
-                        href={notif.actionHref}
+                        href={actionHref}
                         onClick={() => {
-                          markOneAsRead(notif.id);
+                          void markOneAsRead(notif.id);
                           setIsOpen(false);
                         }}
                         className="text-[11px] font-bold text-secondary hover:text-secondary-container hover:underline flex items-center gap-0.5"
                       >
-                        {notif.actionText}
+                        Open
                       </Link>
-                      {!notif.read && (
+                      {!notif.isRead && (
                         <button
                           type="button"
-                          onClick={() => markOneAsRead(notif.id)}
+                          onClick={() => void markOneAsRead(notif.id)}
                           className="text-[10px] text-muted-foreground hover:text-dairy-dark"
                         >
                           Mark read
@@ -213,10 +247,10 @@ export function NotificationPanel() {
                   <CheckCheck className="h-5 w-5" />
                 </div>
                 <p className="font-semibold text-dairy-dark">
-                  Cold Storage Normal
+                  System &amp; Realtime Active
                 </p>
                 <p className="text-[11px]">
-                  Milk cooling tanks are steady at 3.8°C – 4.2°C.
+                  Connected to live Supabase notifications stream.
                 </p>
               </div>
             )}

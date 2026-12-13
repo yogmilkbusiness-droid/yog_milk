@@ -27,7 +27,7 @@ class BusinessInfoScreen extends ConsumerWidget {
         ? profile!.fssaiNumber!.trim()
         : 'Not Provided';
     final hasFssai = fssaiLicense != 'Not Provided';
-    const tradeLicense = 'MH-PN-RET-2024-9912';
+    final accountCode = profile?.accountCode ?? 'Active Account';
     final registeredAddress = profile?.deliveryAddress ??
         'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune 411038';
 
@@ -195,9 +195,9 @@ class BusinessInfoScreen extends ConsumerWidget {
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
                   context,
-                  label: 'Trade Registration',
-                  value: tradeLicense,
-                  isCopyable: true,
+                  label: 'Retailer Account Code',
+                  value: accountCode,
+                  isCopyable: profile?.accountCode != null,
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(

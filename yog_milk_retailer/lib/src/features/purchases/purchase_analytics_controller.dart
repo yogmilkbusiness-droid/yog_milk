@@ -128,18 +128,24 @@ final purchaseAnalyticsProvider = Provider<PurchaseAnalyticsState>((ref) {
   final totalDrops = validOrders.length;
   final avgDrop = totalDrops > 0 ? (totalSpend / totalDrops) : 0.0;
 
+  const monthNames = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  final now = DateTime.now();
+  final periodLabel = '${monthNames[now.month - 1]} ${now.year}';
+
   final monthlyOverview = MonthlyPurchasingOverview(
-    period: 'Oct 2026',
+    period: periodLabel,
     totalSpend: totalSpend,
     totalDrops: totalDrops,
     avgDrop: avgDrop,
-    growthNote: '+8% vs Sept',
+    growthNote: '$totalDrops orders',
   );
 
   // 2. Settlement Health / Payment Summary (Decoupled, strictly NO credit)
   final clearedAmount = payments
-      .where((p) => p.isSettled)
-      .fold<double>(0.0, (sum, p) => sum + p.amount);
+      .fold<double>(0.0, (sum, p) => sum + p.amountReceived);
 
   final pendingCodAmount = payments
       .where((p) => p.isPending)
@@ -185,39 +191,31 @@ final purchaseAnalyticsProvider = Provider<PurchaseAnalyticsState>((ref) {
     }
   }
 
-  // Provide realistic default distribution if single date range
-  if (w1 == 0 && w2 == 0 && w3 == 0) {
-    w1 = totalSpend * 0.22;
-    w2 = totalSpend * 0.26;
-    w3 = totalSpend * 0.28;
-    w4 = totalSpend * 0.24;
-  }
-
   final maxWeek = [w1, w2, w3, w4]
       .reduce((curr, next) => curr > next ? curr : next);
   final weeklySpend = [
     WeeklySpendPoint(
       label: 'W1',
       amount: w1,
-      ratio: maxWeek > 0 ? (w1 / maxWeek).clamp(0.2, 1.0) : 0.5,
+      ratio: maxWeek > 0 ? (w1 / maxWeek).clamp(0.0, 1.0) : 0.0,
       isCurrent: false,
     ),
     WeeklySpendPoint(
       label: 'W2',
       amount: w2,
-      ratio: maxWeek > 0 ? (w2 / maxWeek).clamp(0.2, 1.0) : 0.65,
+      ratio: maxWeek > 0 ? (w2 / maxWeek).clamp(0.0, 1.0) : 0.0,
       isCurrent: false,
     ),
     WeeklySpendPoint(
       label: 'W3',
       amount: w3,
-      ratio: maxWeek > 0 ? (w3 / maxWeek).clamp(0.2, 1.0) : 0.85,
+      ratio: maxWeek > 0 ? (w3 / maxWeek).clamp(0.0, 1.0) : 0.0,
       isCurrent: false,
     ),
     WeeklySpendPoint(
       label: 'W4 (Now)',
       amount: w4,
-      ratio: maxWeek > 0 ? (w4 / maxWeek).clamp(0.2, 1.0) : 0.70,
+      ratio: maxWeek > 0 ? (w4 / maxWeek).clamp(0.0, 1.0) : 0.0,
       isCurrent: true,
     ),
   ];

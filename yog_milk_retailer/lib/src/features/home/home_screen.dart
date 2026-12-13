@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/supabase/supabase_config.dart';
 import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
@@ -177,13 +179,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _buildNotificationsSection(notifications),
             const SizedBox(height: AppSpacing.lg),
 
-            // 11. Interactive Prototype Simulation Controls
-            _buildPrototypeSimulationDesk(
-              scheduleState,
-              hasPendingBlock,
-              blockingOrder,
-            ),
-            const SizedBox(height: AppSpacing.xxl),
+            // 11. Interactive Prototype Simulation Controls (debug/offline only)
+            if (kDebugMode && !SupabaseBootstrap.isInitialized) ...[
+              _buildPrototypeSimulationDesk(
+                scheduleState,
+                hasPendingBlock,
+                blockingOrder,
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+            ] else
+              const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),

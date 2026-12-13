@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShoppingCart,
@@ -9,8 +9,8 @@ import {
   Filter,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { getLiveRecentOrders } from "@/lib/mock/admin-orders";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { SupabaseDashboardRepository } from "@/lib/repositories/dashboard-repository";
 import { Order } from "@/lib/contracts/order";
 import { formatCurrency, cn } from "@/lib/utils";
 
@@ -20,11 +20,22 @@ export function RecentOrdersWidget() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("ALL");
   const [orders, setOrders] = useState<Order[]>([]);
 
-  useEffect(() => {
-    const sync = () => setOrders(getLiveRecentOrders());
-    sync();
-    return subscribeMockStoreUpdate(sync);
+  const loadOrders = useCallback(async () => {
+    try {
+      const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+      setOrders(await repo.getRecentOrders());
+    } catch {
+      // Preserve last rendered list on transient error
+    }
   }, []);
+
+  useEffect(() => {
+    void loadOrders();
+    const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+    return repo.subscribeRealtime(() => {
+      void loadOrders();
+    });
+  }, [loadOrders]);
 
   const filteredOrders = orders.filter((order) => {
     if (activeFilter === "ALL") return true;
