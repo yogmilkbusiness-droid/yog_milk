@@ -891,7 +891,7 @@ export default function Retailer360Page() {
           <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             Total Orders
           </div>
-          <div className="mt-1 font-serif text-xl font-bold font-mono text-primary">
+          <div className="mt-1 text-xl font-bold font-mono text-primary">
             {retailer.totalOrdersCount}
           </div>
           <div className="text-[10px] text-muted-foreground mt-0.5">
@@ -903,7 +903,7 @@ export default function Retailer360Page() {
           <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             Total Billed
           </div>
-          <div className="mt-1 font-serif text-xl font-bold font-mono text-primary">
+          <div className="mt-1 text-xl font-bold font-mono text-primary">
             {formatCurrency(totalBilled)}
           </div>
           <div className="text-[10px] text-muted-foreground mt-0.5">
@@ -915,7 +915,7 @@ export default function Retailer360Page() {
           <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             Payments Recv
           </div>
-          <div className="mt-1 font-serif text-xl font-bold font-mono text-emerald-700">
+          <div className="mt-1 text-xl font-bold font-mono text-emerald-700">
             {formatCurrency(totalPaymentsReceived)}
           </div>
           <div className="text-[10px] text-emerald-700 mt-0.5 font-semibold">
@@ -939,7 +939,7 @@ export default function Retailer360Page() {
           </div>
           <div
             className={cn(
-              "mt-1 font-serif text-xl font-bold font-mono",
+              "mt-1 text-xl font-bold font-mono",
               outstandingBalance > 0 ? "text-amber-800" : "text-emerald-700"
             )}
           >
@@ -954,7 +954,7 @@ export default function Retailer360Page() {
           <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             Delivered Drops
           </div>
-          <div className="mt-1 font-serif text-xl font-bold font-mono text-primary">
+          <div className="mt-1 text-xl font-bold font-mono text-primary">
             {retailer.deliveredOrdersCount}
           </div>
           <div className="text-[10px] text-muted-foreground mt-0.5">
@@ -994,7 +994,7 @@ export default function Retailer360Page() {
           <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             Daily Milk Drop
           </div>
-          <div className="mt-1 font-serif text-xl font-bold font-mono text-primary">
+          <div className="mt-1 text-xl font-bold font-mono text-primary">
             {retailer.dailyMilkDemandLiters}L
           </div>
           <div className="text-[10px] text-muted-foreground mt-0.5">

@@ -1,4 +1,5 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import { nextRealtimeChannelName } from "@/lib/supabase/realtime";
 import { DeliveryConsignment } from "@/lib/contracts/delivery";
 import { DeliveryStatus, OrderStatus } from "@/lib/contracts/order";
 
@@ -355,7 +356,7 @@ export class SupabaseDeliveriesRepository {
 
   subscribeToDeliveries(onEvent: () => void): () => void {
     const channel = this.supabase
-      .channel("admin-deliveries-live")
+      .channel(nextRealtimeChannelName("admin-deliveries-live"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "deliveries" },

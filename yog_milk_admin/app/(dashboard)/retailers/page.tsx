@@ -324,7 +324,7 @@ export default function RetailersListingPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-serif text-2xl font-bold text-primary">
+            <span className="font-sans text-2xl font-bold text-primary">
               {counts.all}
             </span>
             <span className="text-[11px] text-muted-foreground font-medium">
@@ -351,7 +351,7 @@ export default function RetailersListingPage() {
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-serif text-2xl font-bold text-primary">
+            <span className="font-sans text-2xl font-bold text-primary">
               {counts.approved}
             </span>
             <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded-md font-mono">
@@ -378,7 +378,7 @@ export default function RetailersListingPage() {
             <PauseCircle className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-serif text-2xl font-bold text-primary">
+            <span className="font-sans text-2xl font-bold text-primary">
               {counts.suspended}
             </span>
             <span className="text-[11px] text-muted-foreground font-medium">
@@ -405,7 +405,7 @@ export default function RetailersListingPage() {
             <Lock className="h-4 w-4 text-rose-600" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-serif text-2xl font-bold text-rose-700">
+            <span className="font-sans text-2xl font-bold text-rose-700">
               {counts.blocked}
             </span>
             <span className="text-[10px] bg-rose-100 text-rose-900 font-bold px-1.5 py-0.5 rounded-md font-mono">

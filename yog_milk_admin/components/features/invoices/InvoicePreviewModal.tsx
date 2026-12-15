@@ -218,7 +218,7 @@ export function InvoicePreviewModal({
                       {invoice.supplierLegalName || invoice.firmName}
                     </span>
                   </div>
-                  <div className="text-xs italic font-serif text-muted-foreground mb-2">
+                  <div className="text-xs italic font-sans text-muted-foreground mb-2">
                     &ldquo;{invoice.firmTagline}&rdquo;
                   </div>
                   {(invoice.firmAddress ||
@@ -409,7 +409,7 @@ export function InvoicePreviewModal({
                         {invoice.liveOrderPaymentStatus}
                       </span>
                     </div>
-                    <span className="font-serif text-xl font-bold text-primary font-mono">
+                    <span className="text-xl font-bold text-primary font-mono">
                       ₹{invoice.totalPayable.toFixed(2)}
                     </span>
                   </div>
