@@ -1,16 +1,17 @@
+
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 /// Centralized Typography tokens for YOG MILK.
-/// Display: Playfair Display (Artisanal, Organic, High-Trust Heritage)
-/// Interface/Body/Numerals: Plus Jakarta Sans (Clean, Modern, Legible)
+/// Headings: Philosopher
+/// Body / Interface / Numerals: Afacad
 class AppTypography {
   AppTypography._();
 
-  static const String fontHeading = 'Playfair Display';
-  static const String fontBody = 'Plus Jakarta Sans';
+  static const String fontHeading = 'Philosopher';
+  static const String fontBody = 'Afacad';
 
-  // Display Styles (Playfair Display)
+  // Display Styles (Philosopher)
   static const TextStyle displayLarge = TextStyle(
     fontFamily: fontHeading,
     fontSize: 32,
@@ -32,24 +33,24 @@ class AppTypography {
   static const TextStyle displaySmall = TextStyle(
     fontFamily: fontHeading,
     fontSize: 24,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     letterSpacing: 0,
     height: 1.33,
     color: AppColors.textPrimary,
   );
 
-  // Headline Styles
+  // Headline Styles (Philosopher)
   static const TextStyle headlineLarge = TextStyle(
     fontFamily: fontHeading,
     fontSize: 22,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     letterSpacing: 0,
     height: 1.36,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle headlineMedium = TextStyle(
-    fontFamily: fontBody,
+    fontFamily: fontHeading,
     fontSize: 18,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
@@ -58,7 +59,7 @@ class AppTypography {
   );
 
   static const TextStyle headlineSmall = TextStyle(
-    fontFamily: fontBody,
+    fontFamily: fontHeading,
     fontSize: 16,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
@@ -66,7 +67,7 @@ class AppTypography {
     color: AppColors.textPrimary,
   );
 
-  // Title Styles
+  // Title Styles (Afacad)
   static const TextStyle titleLarge = TextStyle(
     fontFamily: fontBody,
     fontSize: 16,
@@ -94,7 +95,7 @@ class AppTypography {
     color: AppColors.textPrimary,
   );
 
-  // Body Styles (Plus Jakarta Sans)
+  // Body Styles (Afacad)
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: fontBody,
     fontSize: 15,
@@ -122,7 +123,7 @@ class AppTypography {
     color: AppColors.textSecondary,
   );
 
-  // Label / Button Styles
+  // Label / Button Styles (Afacad)
   static const TextStyle labelLarge = TextStyle(
     fontFamily: fontBody,
     fontSize: 14,
@@ -150,7 +151,7 @@ class AppTypography {
     color: AppColors.textMuted,
   );
 
-  // Numerical / Currency Emphasis
+  // Numerical / Currency Emphasis (Afacad)
   static const TextStyle metricLarge = TextStyle(
     fontFamily: fontBody,
     fontSize: 26,

@@ -1,3 +1,4 @@
+
 name: yog_milk_retailer
 description: "Yog Milk Retailer Android Application - B2B Dairy Ordering & Operations."
 publish_to: 'none'
@@ -39,3 +40,22 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  fonts:
+    - family: Philosopher
+      fonts:
+        - asset: assets/fonts/Philosopher-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Philosopher-Bold.ttf
+          weight: 700
+
+    - family: Afacad
+      fonts:
+        - asset: assets/fonts/Afacad-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Afacad-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Afacad-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Afacad-Bold.ttf
+          weight: 700

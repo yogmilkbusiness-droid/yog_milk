@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/mock_engine/contracts/notification_repository.dart';
 import '../../core/mock_engine/notification_controller.dart';
 import '../../core/design_system/tokens/app_colors.dart';
+import '../../core/design_system/tokens/app_typography.dart';
 import 'widgets/notification_detail_sheet.dart';
 
 /// Screen displaying the retailer's operational, billing, and order notifications.
@@ -59,12 +60,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.primaryNavy),
           onPressed: () => context.pop(),
         ),
-        title: const Text(
+        title: Text(
           'Notifications',
-          style: TextStyle(
-            fontFamily: 'Playfair Display',
+          style: AppTypography.headlineMedium.copyWith(
             fontSize: 20,
-            fontWeight: FontWeight.bold,
             color: AppColors.primaryNavy,
           ),
         ),
@@ -80,12 +79,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                 );
               },
-              child: const Text(
+              child: Text(
                 'Mark all read',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.titleSmall.copyWith(
                   color: AppColors.secondary,
                 ),
               ),
@@ -259,17 +255,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text.rich(
                 TextSpan(
                   text: 'Morning milk deliveries leave the dairy at ',
-                  style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 12,
+                  style: AppTypography.bodySmall.copyWith(
                     color: AppColors.onSurfaceVariant,
                     height: 1.3,
                   ),
-                  children: [
+                  children: const [
                     TextSpan(
                       text: '5:30 AM',
                       style: TextStyle(
@@ -368,9 +362,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           children: [
             Text(
               label,
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12,
+              style: AppTypography.labelMedium.copyWith(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
               ),
@@ -386,8 +378,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
               child: Text(
                 '$count',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                style: AppTypography.labelSmall.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color: isSelected ? Colors.white : AppColors.onSurface,
@@ -426,8 +417,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   child: Text(
                     title,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                    style: AppTypography.titleMedium.copyWith(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryNavy,
@@ -439,9 +429,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
           Text(
             subtext,
-            style: const TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 11,
+            style: AppTypography.labelSmall.copyWith(
+              fontWeight: FontWeight.w400,
               color: AppColors.outline,
             ),
           ),
@@ -500,9 +489,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           Expanded(
                             child: Text(
                               notif.title,
-                              style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontSize: 13,
+                              style: AppTypography.titleSmall.copyWith(
                                 fontWeight: notif.isRead ? FontWeight.w600 : FontWeight.bold,
                                 color: notif.isRead
                                     ? AppColors.onSurface
@@ -514,9 +501,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           ),
                           Text(
                             _formatRelativeTime(notif.timestamp),
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 11,
+                            style: AppTypography.labelSmall.copyWith(
+                              fontWeight: FontWeight.w400,
                               color: AppColors.outline,
                             ),
                           ),
@@ -525,9 +511,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         notif.body,
-                        style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontSize: 12,
+                        style: AppTypography.bodySmall.copyWith(
                           color: notif.isRead
                               ? AppColors.onSurfaceVariant
                               : AppColors.onSurface,
@@ -544,9 +528,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               child: Text(
                                 notif.actionLabel!,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 11,
+                                style: AppTypography.labelSmall.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.secondary,
                                 ),
@@ -686,21 +668,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'No notifications here',
-            style: TextStyle(
-              fontFamily: 'Playfair Display',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+            style: AppTypography.headlineMedium.copyWith(
               color: AppColors.primaryNavy,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'You are completely up to date. New updates and alerts will appear here.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+            style: AppTypography.bodySmall.copyWith(
               fontSize: 13,
               color: AppColors.outline,
             ),
