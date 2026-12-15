@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
-import { Card, CardContent, CardHeader, CardDescription } from "./card";
+import { Card, CardContent, CardHeader } from "./card";
 import { cn } from "@/lib/utils";
 
 export interface MetricCardProps {
@@ -36,19 +36,19 @@ export function MetricCard({
   }[variant];
 
   return (
-    <Card className={cn("hover:shadow-md transition-shadow", className)}>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <Card className={cn("h-full flex flex-col justify-between rounded-2xl hover:shadow-md transition-shadow", className)}>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 p-5">
+        <h3 className="font-serif text-sm font-bold text-primary leading-snug">
           {title}
-        </CardDescription>
+        </h3>
         {icon && (
-          <div className={cn("p-2 rounded-lg flex-shrink-0", iconBg)}>
+          <div className={cn("p-2 rounded-xl flex-shrink-0", iconBg)}>
             {icon}
           </div>
         )}
       </CardHeader>
-      <CardContent>
-        <div className="font-sans text-2xl font-bold tracking-tight text-primary">
+      <CardContent className="p-5 pt-0">
+        <div className="font-sans tabular-nums text-2xl font-bold tracking-tight text-primary">
           {value}
         </div>
         <div className="flex items-center gap-2 mt-1.5 flex-wrap">
@@ -73,7 +73,7 @@ export function MetricCard({
             </div>
           )}
           {subtitle && (
-            <p className="text-[11px] text-muted-foreground">{subtitle}</p>
+            <p className="text-xs text-muted-foreground">{subtitle}</p>
           )}
         </div>
       </CardContent>

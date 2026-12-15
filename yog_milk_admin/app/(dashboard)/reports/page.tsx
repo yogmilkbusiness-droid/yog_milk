@@ -16,7 +16,6 @@ import {
   ShoppingBag,
   Users,
   Layers,
-  ChevronRight,
   ShieldCheck,
   Package,
 } from "lucide-react";
@@ -131,12 +130,12 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
 
   if (!isClientLoaded || !analytics) {
     return (
-      <div className="p-8 max-w-[1400px] mx-auto space-y-6">
-        <div className="h-8 w-64 bg-slate-200 animate-pulse rounded-lg" />
+      <div className="space-y-6">
+        <div className="h-8 w-48 bg-dairy-surface-high animate-pulse rounded-lg" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="h-44 bg-slate-100 animate-pulse rounded-2xl" />
-          <div className="h-44 bg-slate-100 animate-pulse rounded-2xl" />
-          <div className="h-44 bg-slate-100 animate-pulse rounded-2xl" />
+          <div className="h-44 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
+          <div className="h-44 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
+          <div className="h-44 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
         </div>
       </div>
     );
@@ -150,123 +149,114 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
       : analytics.monthlyTrends;
 
   return (
-    <div className="p-8 max-w-[1400px] mx-auto space-y-7">
+    <div className="space-y-6">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#051256] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-6 right-6 z-50 bg-primary text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* Top Header & Export Controls */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            <span>Admin</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">Reports</span>
-          </div>
-          <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
-            Orders &amp; Payment Summary
-          </h1>
-        </div>
+      <PageHeading
+        title="Reports"
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Segmented Date Range Picker */}
+            <div className="inline-flex p-1 bg-dairy-surface-low rounded-xl border border-dairy-subtle text-xs font-semibold text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => setDateRange("TODAY")}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg transition-colors",
+                  dateRange === "TODAY" && "bg-white text-primary shadow-xs font-bold"
+                )}
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => setDateRange("LAST_7_DAYS")}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg transition-colors",
+                  dateRange === "LAST_7_DAYS" && "bg-white text-primary shadow-xs font-bold"
+                )}
+              >
+                Last 7 Days
+              </button>
+              <button
+                type="button"
+                onClick={() => setDateRange("CURRENT_MONTH")}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg transition-colors",
+                  dateRange === "CURRENT_MONTH" && "bg-white text-primary shadow-xs font-bold"
+                )}
+              >
+                Current Month
+              </button>
+              <button
+                type="button"
+                onClick={() => setDateRange("ALL_TIME")}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg transition-colors",
+                  dateRange === "ALL_TIME" && "bg-white text-primary shadow-xs font-bold"
+                )}
+              >
+                All Time
+              </button>
+            </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Segmented Date Range Picker */}
-          <div className="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">
-            <button
-              type="button"
-              onClick={() => setDateRange("TODAY")}
-              className={cn(
-                "px-3 py-1.5 rounded-lg transition-colors",
-                dateRange === "TODAY" && "bg-white text-[#051256] shadow-xs"
-              )}
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              onClick={() => setDateRange("LAST_7_DAYS")}
-              className={cn(
-                "px-3 py-1.5 rounded-lg transition-colors",
-                dateRange === "LAST_7_DAYS" && "bg-white text-[#051256] shadow-xs"
-              )}
-            >
-              Last 7 Days
-            </button>
-            <button
-              type="button"
-              onClick={() => setDateRange("CURRENT_MONTH")}
-              className={cn(
-                "px-3 py-1.5 rounded-lg transition-colors",
-                dateRange === "CURRENT_MONTH" && "bg-white text-[#051256] shadow-xs font-bold"
-              )}
-            >
-              Current Month (IST)
-            </button>
-            <button
-              type="button"
-              onClick={() => setDateRange("ALL_TIME")}
-              className={cn(
-                "px-3 py-1.5 rounded-lg transition-colors",
-                dateRange === "ALL_TIME" && "bg-white text-[#051256] shadow-xs"
-              )}
-            >
-              All Time
-            </button>
+            {/* Export Actions */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-dairy-subtle text-primary hover:bg-dairy-surface-low rounded-xl text-xs font-semibold transition-colors shadow-2xs"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                <span>Export CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-primary text-white hover:bg-primary-container rounded-xl text-xs font-semibold transition-all shadow-sm"
+              >
+                <FileText className="w-4 h-4 text-secondary-container" />
+                <span>Export Summary</span>
+              </button>
+            </div>
           </div>
-
-          {/* Export Actions */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 text-[#051256] hover:bg-slate-50 rounded-xl text-xs font-semibold transition-colors shadow-xs"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-              <span>Export CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportPdf}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#051256] text-white hover:bg-[#051256]/90 rounded-xl text-xs font-semibold transition-all shadow-sm"
-            >
-              <FileText className="w-4 h-4 text-white" />
-              <span>Export Audited PDF</span>
-            </button>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* ========================================================================= */}
-      {/* THREE SEPARATED FINANCIAL HERO METRICS (Matching Stitch Reference)         */}
+      {/* THREE SEPARATED FINANCIAL HERO METRICS                                    */}
       {/* ========================================================================= */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
         {/* CARD A: Total Order Value (Deep Navy Hero Container) */}
-        <div className="relative bg-[#051256] text-white rounded-2xl p-6 shadow-sm border border-white/10 flex flex-col justify-between">
+        <div className="relative bg-primary text-white rounded-2xl p-6 shadow-sm h-full flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="px-2.5 py-1 rounded-md bg-white/10 text-blue-200 text-[10px] font-bold tracking-widest uppercase">
-                Direct Farm Realization
-              </span>
-              <span className="flex items-center gap-1 text-emerald-400 text-xs font-bold">
-                <TrendingUp className="w-3.5 h-3.5" /> +14.2% MTD
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-serif text-base font-bold text-white">
+                Order Value
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-primary-on-container text-[11px] font-semibold">
+                Non-GST Direct
               </span>
             </div>
-            <div className="text-xs text-blue-200/80">Total Order Value (Non-GST Direct)</div>
-            <div className="text-3xl font-sans font-bold text-white mt-1 tracking-tight">
+            <div className="text-3xl font-sans tabular-nums font-bold text-white mt-1 tracking-tight">
               {formatCurrency(analytics.totalOrderValue)}
             </div>
           </div>
-          <div className="pt-5 mt-4 border-t border-white/10 grid grid-cols-2 gap-4 text-xs">
+          <div className="pt-4 mt-5 border-t border-white/15 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <div className="text-blue-200/70 text-[11px]">Consignments</div>
-              <div className="font-bold text-white mt-0.5">{analytics.totalOrderVolume} Orders</div>
+              <div className="text-primary-on-container text-[11px]">Orders</div>
+              <div className="font-bold font-sans tabular-nums text-white mt-0.5">{analytics.totalOrderVolume} Orders</div>
             </div>
             <div>
-              <div className="text-blue-200/70 text-[11px]">Average Order</div>
-              <div className="font-bold text-white mt-0.5">
+              <div className="text-primary-on-container text-[11px]">Average Order</div>
+              <div className="font-bold font-sans tabular-nums text-white mt-0.5">
                 {formatCurrency(
                   analytics.totalOrderVolume > 0
                     ? analytics.totalOrderValue / analytics.totalOrderVolume
@@ -277,69 +267,67 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
           </div>
         </div>
 
-        {/* CARD B: Payments Collected (Muted Forest Green Container) */}
-        <div className="relative bg-[#0d3b24] text-white rounded-2xl p-6 shadow-sm border border-emerald-800/40 flex flex-col justify-between">
+        {/* CARD B: Payments Collected (Forest Green Container) */}
+        <div className="relative bg-[#0d3b24] text-white rounded-2xl p-6 shadow-sm border border-emerald-800/40 h-full flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-200 text-[10px] font-bold tracking-widest uppercase">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-serif text-base font-bold text-white">
+                Payments Collected
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 text-[11px] font-bold">
                 {analytics.totalOrderValue > 0
                   ? `${Math.round((analytics.totalPaymentsCollected / analytics.totalOrderValue) * 100)}% Settled`
                   : "100% Settled"}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Reconciled
-              </span>
             </div>
-            <div className="text-xs text-emerald-100/80">Payments Collected & Reconciled</div>
-            <div className="text-3xl font-sans font-bold text-white mt-1 tracking-tight">
+            <div className="text-3xl font-sans tabular-nums font-bold text-white mt-1 tracking-tight">
               {formatCurrency(analytics.totalPaymentsCollected)}
             </div>
           </div>
-          <div className="pt-5 mt-4 border-t border-emerald-700/40 grid grid-cols-2 gap-4 text-xs">
+          <div className="pt-4 mt-5 border-t border-emerald-700/40 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <div className="text-emerald-200/70 text-[11px] flex items-center gap-1">
+              <div className="text-emerald-200/80 text-[11px] flex items-center gap-1">
                 <CreditCard className="w-3 h-3" /> Razorpay / UPI
               </div>
-              <div className="font-bold text-emerald-100 mt-0.5">
+              <div className="font-bold font-sans tabular-nums text-emerald-100 mt-0.5">
                 {formatCurrency(analytics.upiPaymentsTotal)}
               </div>
             </div>
             <div>
-              <div className="text-emerald-200/70 text-[11px] flex items-center gap-1">
-                <ShoppingBag className="w-3 h-3" /> Driver Cash (COD)
+              <div className="text-emerald-200/80 text-[11px] flex items-center gap-1">
+                <ShoppingBag className="w-3 h-3" /> Cash (COD)
               </div>
-              <div className="font-bold text-emerald-100 mt-0.5">
+              <div className="font-bold font-sans tabular-nums text-emerald-100 mt-0.5">
                 {formatCurrency(analytics.codPaymentsTotal)}
               </div>
             </div>
           </div>
         </div>
 
-        {/* CARD C: Outstanding / At Risk (Warm Amber / Terracotta Container) */}
-        <div className="relative bg-[#541c00] text-white rounded-2xl p-6 shadow-sm border border-amber-800/40 flex flex-col justify-between">
+        {/* CARD C: Outstanding Balance (Warm Terracotta Container) */}
+        <div className="relative bg-[#541c00] text-white rounded-2xl p-6 shadow-sm border border-amber-800/40 h-full flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="px-2.5 py-1 rounded-md bg-[#ffb68b]/20 text-[#ffdbc8] text-[10px] font-bold tracking-widest uppercase">
-                Zero-Credit Policy
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 text-[10px] font-bold flex items-center gap-1">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-serif text-base font-bold text-white">
+                Pending Balance
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 text-[11px] font-bold flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3" /> {analytics.blockedRetailersCount} Blocked
               </span>
             </div>
-            <div className="text-xs text-[#ffdbc8]/80">Outstanding Balance (Pending Settling)</div>
-            <div className="text-3xl font-sans font-bold text-[#ffdbc8] mt-1 tracking-tight">
+            <div className="text-3xl font-sans tabular-nums font-bold text-[#ffdbc8] mt-1 tracking-tight">
               {formatCurrency(analytics.totalPendingBalance)}
             </div>
           </div>
-          <div className="pt-5 mt-4 border-t border-amber-800/50 grid grid-cols-2 gap-4 text-xs">
+          <div className="pt-4 mt-5 border-t border-amber-800/50 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <div className="text-[#ffdbc8]/70 text-[11px]">Rule 4.4 Gate Holds</div>
-              <div className="font-bold text-white mt-0.5">{analytics.blockedRetailersCount} Accounts</div>
+              <div className="text-[#ffdbc8]/75 text-[11px]">Order Holds</div>
+              <div className="font-bold font-sans tabular-nums text-white mt-0.5">{analytics.blockedRetailersCount} Accounts</div>
             </div>
             <div>
-              <div className="text-[#ffdbc8]/70 text-[11px]">Completion Rate</div>
-              <div className="font-bold text-emerald-300 mt-0.5">
-                {analytics.deliveryCompletionRate}% On-Time
+              <div className="text-[#ffdbc8]/75 text-[11px]">Delivery Rate</div>
+              <div className="font-bold font-sans tabular-nums text-emerald-300 mt-0.5">
+                {analytics.deliveryCompletionRate}% Delivered
               </div>
             </div>
           </div>
@@ -414,12 +402,9 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
         <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Dairy Order Volume & Realization Trajectory
+              <h2 className="font-serif text-lg font-bold text-primary">
+                Revenue &amp; Collection Trends
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Periodic breakdown of commercial milk demand, collected collections, and pending balances.
-              </p>
             </div>
 
             <div className="inline-flex p-1 bg-slate-100 rounded-lg border border-slate-200 text-xs font-medium text-slate-600">
@@ -516,12 +501,9 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
       {activeTab === "PRODUCTS" && (
         <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Top Selling Dairy SKUs & Procurement Revenue
+            <h2 className="font-serif text-lg font-bold text-primary">
+              Top Selling Products
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Ranked by commercial bulk quantities delivered to kiranas and dairy parlors.
-            </p>
           </div>
 
           <div className="overflow-x-auto">
@@ -567,12 +549,9 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
       {activeTab === "RETAILERS" && (
         <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Commercial Retailer Volume & Prompt Settlement Leaderboard
+            <h2 className="font-serif text-lg font-bold text-primary">
+              Top Retail Shops
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Profiles with highest dairy orders and disciplined offline/online settlement histories.
-            </p>
           </div>
 
           <div className="overflow-x-auto">
@@ -629,10 +608,10 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
       {/* TAB 4: STATUS DISTRIBUTION & FLEET TELEMETRY                              */}
       {/* ========================================================================= */}
       {activeTab === "STATUS_FLEET" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           {/* Status Distribution */}
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-            <h2 className="text-base font-bold text-slate-900">Order Lifecycle Distribution</h2>
+          <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs h-full space-y-5">
+            <h2 className="font-serif text-lg font-bold text-primary">Order Status Breakdown</h2>
             <div className="space-y-3">
               {analytics.statusDistribution.map((item) => (
                 <div key={item.status} className="space-y-1">
@@ -663,35 +642,28 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
           </section>
 
           {/* Delivery Performance */}
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-            <h2 className="text-base font-bold text-slate-900">Delivery Performance</h2>
+          <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs h-full space-y-5">
+            <h2 className="font-serif text-lg font-bold text-primary">Delivery Performance</h2>
             <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-slate-500 text-[11px]">Delivered On Time</span>
-                <div className="text-2xl font-sans font-bold text-emerald-700">
+              <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle space-y-1">
+                <h3 className="font-serif text-xs font-bold text-primary">Delivered</h3>
+                <div className="text-2xl font-sans tabular-nums font-bold text-emerald-700">
                   {analytics.onTimeDawnDispatches} Orders
                 </div>
-                <span className="text-[10px] text-emerald-600 font-semibold">
-                  05:00 AM – 08:00 AM slot
-                </span>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-slate-500 text-[11px]">Delivery Issues</span>
-                <div className="text-2xl font-sans font-bold text-rose-700">
+              <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle space-y-1">
+                <h3 className="font-serif text-xs font-bold text-primary">Delivery Issues</h3>
+                <div className="text-2xl font-sans tabular-nums font-bold text-rose-700">
                   {analytics.failedDispatches} Orders
                 </div>
-                <span className="text-[10px] text-slate-400">Checked by team</span>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1 col-span-2">
-                <span className="text-slate-500 text-[11px]">Overall Delivery Completion Rate</span>
-                <div className="text-3xl font-sans font-bold text-[#051256]">
+              <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle space-y-1 col-span-2">
+                <h3 className="font-serif text-xs font-bold text-primary">Completion Rate</h3>
+                <div className="text-3xl font-sans tabular-nums font-bold text-primary">
                   {analytics.deliveryCompletionRate}%
                 </div>
-                <p className="text-[11px] text-slate-500">
-                  Refrigerated fleet maintains strict 4°C cold chain integrity across all Pune and suburban distribution clusters.
-                </p>
               </div>
             </div>
           </section>

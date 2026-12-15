@@ -17,12 +17,12 @@ import {
   ChevronRight,
   ArrowUpDown,
   Layers,
-  ThermometerSnowflake,
   ShieldCheck,
   Download,
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
+import { PageHeading } from "@/components/layout/PageHeading";
 import {
   CatalogProductInput,
   Product,
@@ -465,66 +465,50 @@ export default function CatalogPage() {
       )}
 
       {/* Top Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-dairy-subtle">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-secondary">
-              Morning Dawn Supply Chain
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-            <span className="text-xs text-muted-foreground">
-              Live Supabase Catalog
-            </span>
+      <PageHeading
+        title="Products"
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={isRefreshing}
+              onClick={() => void loadCatalog(true)}
+              className="h-9 px-3.5 rounded-xl bg-white border border-dairy-subtle text-primary text-xs font-bold flex items-center gap-2 hover:bg-dairy-surface-low transition-all shadow-2xs disabled:opacity-50"
+            >
+              <RefreshCw
+                className={cn("h-4 w-4", isRefreshing && "animate-spin")}
+              />
+              <span>Refresh</span>
+            </button>
+
+            {canManage ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsCategoryModalOpen(true)}
+                  className="h-9 px-4 rounded-xl bg-white border border-dairy-subtle text-dairy-dark text-xs font-bold flex items-center gap-2 hover:bg-dairy-surface-low transition-all shadow-2xs"
+                >
+                  <FolderTree className="h-4 w-4 text-muted-foreground" />
+                  <span>Manage Categories</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenAddDrawer}
+                  className="h-9 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95"
+                >
+                  <PlusCircle className="h-4 w-4" />
+                  <span>Add Product</span>
+                </button>
+              </>
+            ) : (
+              <span className="h-9 px-3.5 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-muted-foreground text-xs font-semibold flex items-center">
+                Read-only Access
+              </span>
+            )}
           </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight">
-            Products &amp; Inventory Catalog
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Manage daily Vedic dairy harvests, pack rules, dawn availability,
-            and batch wholesale pricing.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={isRefreshing}
-            onClick={() => void loadCatalog(true)}
-            className="h-10 px-3.5 rounded-xl bg-white border border-dairy-subtle text-primary text-xs font-bold flex items-center gap-2 hover:bg-dairy-surface-low transition-all shadow-xs disabled:opacity-50"
-          >
-            <RefreshCw
-              className={cn("h-4 w-4", isRefreshing && "animate-spin")}
-            />
-            <span>Refresh</span>
-          </button>
-
-          {canManage ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setIsCategoryModalOpen(true)}
-                className="h-10 px-4 rounded-xl bg-white border border-dairy-subtle text-dairy-dark text-xs font-bold flex items-center gap-2 hover:bg-dairy-surface-low transition-all shadow-xs"
-              >
-                <FolderTree className="h-4 w-4 text-muted-foreground" />
-                <span>Manage Categories</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleOpenAddDrawer}
-                className="h-10 px-5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all active:scale-95"
-              >
-                <PlusCircle className="h-4 w-4" />
-                <span>+ Add Product</span>
-              </button>
-            </>
-          ) : (
-            <span className="h-10 px-3.5 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-muted-foreground text-xs font-semibold flex items-center">
-              Read-only Catalog Access
-            </span>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {loadError && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 flex items-center justify-between gap-3">
@@ -543,64 +527,64 @@ export default function CatalogPage() {
       )}
 
       {/* KPI Overview Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="p-3.5 rounded-xl bg-white border border-dairy-subtle shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Total Dairy SKUs
-            </span>
-            <Package className="h-4 w-4 text-primary" />
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-stretch">
+        <div className="p-4 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="font-serif text-sm font-bold text-primary">
+              Total SKUs
+            </h3>
+            <Package className="h-4 w-4 text-primary shrink-0" />
           </div>
-          <div className="text-xl font-bold font-mono text-primary">
-            {totalSkuCount} SKUs
+          <div className="text-2xl font-bold font-sans tabular-nums text-primary mt-1">
+            {totalSkuCount}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            {activeCount} active in daily harvest
+          <p className="text-xs text-muted-foreground mt-1">
+            {activeCount} active items
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 shadow-xs">
-          <div className="flex items-center justify-between text-emerald-800 mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Live Available
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 shadow-xs h-full flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="font-serif text-sm font-bold text-emerald-900">
+              Available
+            </h3>
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-700">
-            {availableCount} SKUs
+          <div className="text-2xl font-bold font-sans tabular-nums text-emerald-700 mt-1">
+            {availableCount}
           </div>
-          <p className="text-[11px] text-emerald-700 mt-0.5">
-            Open for retailer orders
+          <p className="text-xs text-emerald-700 mt-1">
+            Open for orders
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 shadow-xs">
-          <div className="flex items-center justify-between text-amber-800 mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Restocking / Off
-            </span>
-            <XCircle className="h-4 w-4 text-amber-600" />
+        <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 shadow-xs h-full flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="font-serif text-sm font-bold text-amber-900">
+              Unavailable
+            </h3>
+            <XCircle className="h-4 w-4 text-amber-600 shrink-0" />
           </div>
-          <div className="text-xl font-bold font-mono text-amber-700">
-            {unavailableCount} SKUs
+          <div className="text-2xl font-bold font-sans tabular-nums text-amber-700 mt-1">
+            {unavailableCount}
           </div>
-          <p className="text-[11px] text-amber-700 mt-0.5">
-            Sold out / morning batch prep
+          <p className="text-xs text-amber-700 mt-1">
+            Restocking / paused
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white border border-dairy-subtle shadow-xs">
-          <div className="flex items-center justify-between text-muted-foreground mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              Storefront Segments
-            </span>
-            <Layers className="h-4 w-4 text-secondary" />
+        <div className="p-4 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="font-serif text-sm font-bold text-primary">
+              Categories
+            </h3>
+            <Layers className="h-4 w-4 text-secondary shrink-0" />
           </div>
-          <div className="text-xl font-bold font-mono text-primary">
-            {categories.length} Categories
+          <div className="text-2xl font-bold font-sans tabular-nums text-primary mt-1">
+            {categories.length}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            All direct non-GST agricultural
+          <p className="text-xs text-muted-foreground mt-1">
+            Non-GST dairy catalog
           </p>
         </div>
       </div>
@@ -756,10 +740,10 @@ export default function CatalogPage() {
         <div className="p-4 sm:px-6 sm:py-4 border-b border-dairy-subtle flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white">
           <div className="flex items-center gap-3">
             <h2 className="font-serif text-lg font-bold text-primary">
-              Active Dairy Line Items
+              Catalog Items
             </h2>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary">
-              {filteredProducts.length} SKUs Listed
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-sans tabular-nums">
+              {filteredProducts.length} SKUs
             </span>
           </div>
 
@@ -784,14 +768,6 @@ export default function CatalogPage() {
               <option value="available">Available Only</option>
               <option value="unavailable">Unavailable Only</option>
             </select>
-
-            <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground border-l border-dairy-subtle pl-3">
-              <ThermometerSnowflake className="h-3.5 w-3.5 text-emerald-600" />
-              <span>
-                Cold-Chain:{" "}
-                <strong className="text-emerald-700">3.8°C Nominal</strong>
-              </span>
-            </div>
 
             <button
               type="button"

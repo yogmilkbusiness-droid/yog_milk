@@ -12,7 +12,6 @@ import {
   AlertCircle,
   Clock,
   Layers,
-  ChevronRight,
   Eye,
   FileText,
   UserCheck,
@@ -143,116 +142,121 @@ export default function AuditLogPage() {
 
   if (!isClientLoaded) {
     return (
-      <div className="p-8 max-w-[1400px] mx-auto space-y-6">
-        <div className="h-8 w-64 bg-slate-200 animate-pulse rounded-lg" />
-        <div className="h-96 bg-slate-100 animate-pulse rounded-2xl" />
+      <div className="space-y-6">
+        <div className="h-8 w-48 bg-dairy-surface-high animate-pulse rounded-lg" />
+        <div className="h-96 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
       </div>
     );
   }
 
+  const latestTimestampLabel = logs[0]?.timestamp
+    ? new Date(logs[0].timestamp).toLocaleString("en-IN", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "No events";
+
   return (
-    <div className="p-8 max-w-[1400px] mx-auto space-y-7">
+    <div className="space-y-6">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#051256] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-6 right-6 z-50 bg-primary text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* Top Header & Security Seal Banner */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2 border-b border-slate-200">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            <ShieldCheck className="w-4 h-4 text-[#051256]" />
-            <span>Activity History</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">System Log</span>
-          </div>
-          <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
-            Activity Log &amp; History
-          </h1>
-          <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-            Read-only record of all admin actions, order status updates, and payment changes. Entries cannot be edited or deleted.
-          </p>
-        </div>
-
-        {/* Tamper Seal & Actions */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-xs text-slate-800">
-            <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-              <Lock className="w-3.5 h-3.5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider">
-                SHA-256 Signed · Tamper-Evident
-              </span>
-              <span className="text-[11px] text-slate-500 font-mono">
+      <PageHeading
+        title="Activity History"
+        actions={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-dairy-subtle shadow-2xs text-dairy-dark text-xs">
+              <Lock
+                className={cn(
+                  "w-3.5 h-3.5 shrink-0",
+                  chainInfo.isValid ? "text-emerald-700" : "text-rose-700"
+                )}
+              />
+              <span className="font-sans tabular-nums font-semibold">
                 {chainInfo.isValid
                   ? `Chain Verified · ${logs.length} Entries`
-                  : `Chain Broken @ Seq #${chainInfo.brokenAtSeq ?? "?"}`}
+                  : `Chain Issue @ #${chainInfo.brokenAtSeq ?? "?"}`}
               </span>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleExportAuditTrail}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#051256] text-white text-xs font-semibold hover:bg-[#051256]/90 transition-all shadow-xs"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download CSV</span>
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={handleExportAuditTrail}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-container transition-all shadow-xs"
+            >
+              <Download className="w-4 h-4" />
+              <span>Export CSV</span>
+            </button>
+          </div>
+        }
+      />
 
       {/* Metrics Strip */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#051256]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs h-full flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-dairy-surface-low border border-dairy-subtle flex items-center justify-center text-primary shrink-0">
             <History className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Total Append Entries</div>
-            <div className="text-base font-bold text-[#051256]">{logs.length} Committed</div>
+            <h3 className="font-serif text-xs font-bold text-primary">Total Entries</h3>
+            <div className="text-lg font-sans tabular-nums font-bold text-primary mt-0.5">
+              {logs.length}
+            </div>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700">
+        <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs h-full flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Merkle Root Sync</div>
-            <div className="text-base font-bold text-emerald-800">100% Validated</div>
+            <h3 className="font-serif text-xs font-bold text-primary">Audit Chain Status</h3>
+            <div
+              className={cn(
+                "text-base font-bold mt-0.5",
+                chainInfo.isValid ? "text-emerald-800" : "text-rose-700"
+              )}
+            >
+              {chainInfo.isValid ? "Verified" : "Broken"}
+            </div>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#051256]">
+        <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs h-full flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-primary shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Latest Event</div>
-            <div className="text-base font-bold text-slate-800">Just Now</div>
+            <h3 className="font-serif text-xs font-bold text-primary">Latest Entry</h3>
+            <div className="text-sm font-sans tabular-nums font-bold text-dairy-dark mt-0.5">
+              {latestTimestampLabel}
+            </div>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-700">
+        <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs h-full flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-700 shrink-0">
             <Fingerprint className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-slate-500">Signature Node</div>
-            <div className="text-xs font-mono font-bold text-purple-900 truncate max-w-[130px]">
-              sha256:7f0c...4b12
+            <h3 className="font-serif text-xs font-bold text-primary">Verified Rows</h3>
+            <div className="text-lg font-sans tabular-nums font-bold text-primary mt-0.5">
+              {chainInfo.totalRows}
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Audit Table Section */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+      <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-5">
         {/* Search & Category Filter */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="relative flex-1 max-w-md">
@@ -419,7 +423,7 @@ export default function AuditLogPage() {
                     {selectedEntry.actionLabel}
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 mt-1">
+                <h3 className="font-serif text-base font-bold text-primary mt-1">
                   Activity Details
                 </h3>
               </div>

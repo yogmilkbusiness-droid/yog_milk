@@ -14,6 +14,7 @@ import {
   RefreshCw,
   AlertCircle,
 } from "lucide-react";
+import { PageHeading } from "@/components/layout/PageHeading";
 import { useAdminAuth } from "@/components/auth/AuthContext";
 import { Order, OrderStatus, DeliveryStatus, PaymentStatus } from "@/lib/contracts/order";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -255,39 +256,28 @@ export default function OrdersPage() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-dairy-subtle">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <span>Operations Console</span>
-            <span>/</span>
-            <span className="text-primary font-semibold">Orders Management</span>
-          </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight">
-            Live Orders Management
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Track daily dairy orders, payment status, and preparation milestones.
-          </p>
-        </div>
-
-        <div className="flex items-center flex-wrap gap-2.5 shrink-0">
-          <button
-            onClick={() => fetchOrders()}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-all disabled:opacity-50"
-          >
-            <RefreshCw className={cn("h-4 w-4 text-muted-foreground", isLoading && "animate-spin")} />
-            <span>Refresh</span>
-          </button>
-          <button
-            onClick={exportCsv}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-all"
-          >
-            <Download className="h-4 w-4 text-muted-foreground" />
-            <span>Export Orders (CSV)</span>
-          </button>
-        </div>
-      </div>
+      <PageHeading
+        title="Orders"
+        actions={
+          <>
+            <button
+              onClick={() => fetchOrders()}
+              disabled={isLoading}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-all disabled:opacity-50"
+            >
+              <RefreshCw className={cn("h-4 w-4 text-muted-foreground", isLoading && "animate-spin")} />
+              <span>Refresh</span>
+            </button>
+            <button
+              onClick={exportCsv}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-all"
+            >
+              <Download className="h-4 w-4 text-muted-foreground" />
+              <span>Export CSV</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Error Banner */}
       {errorMessage && (

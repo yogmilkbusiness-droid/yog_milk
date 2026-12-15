@@ -294,20 +294,20 @@ export default function OrderingSchedulePage() {
 
   if (isLoading) {
     return (
-      <div className="p-8 max-w-[1400px] mx-auto space-y-6 animate-pulse">
-        <div className="h-8 w-64 bg-slate-200 rounded-lg" />
-        <div className="h-44 bg-slate-100 rounded-2xl" />
-        <div className="h-80 bg-white border border-slate-200 rounded-2xl" />
+      <div className="space-y-6 animate-pulse">
+        <div className="h-8 w-48 bg-dairy-surface-high rounded-lg" />
+        <div className="h-44 bg-white border border-dairy-subtle rounded-2xl" />
+        <div className="h-80 bg-white border border-dairy-subtle rounded-2xl" />
       </div>
     );
   }
 
   if (loadError || !config || !gateStatus) {
     return (
-      <div className="p-8 max-w-lg mx-auto my-8 bg-white rounded-2xl border border-rose-200 p-8 text-center space-y-4">
+      <div className="max-w-lg mx-auto my-8 bg-white rounded-2xl border border-rose-200 p-8 text-center space-y-4">
         <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
         <h2 className="font-serif text-lg font-bold text-rose-900">
-          Unable to Load Ordering Schedule
+          Unable to Load Ordering Hours
         </h2>
         <p className="text-xs text-rose-700">
           {loadError || "Ordering schedule data is unavailable."}
@@ -315,7 +315,7 @@ export default function OrderingSchedulePage() {
         <button
           type="button"
           onClick={() => void loadSchedule(false)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#051256] text-white text-xs font-bold"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Retry</span>
@@ -325,13 +325,13 @@ export default function OrderingSchedulePage() {
   }
 
   return (
-    <div className="p-8 max-w-[1400px] mx-auto space-y-7">
+    <div className="space-y-6">
       {/* Toast Feedback */}
       {toastMessage && (
         <div
           className={cn(
             "fixed bottom-6 right-6 z-50 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4",
-            toastIsError ? "bg-rose-700" : "bg-[#051256]"
+            toastIsError ? "bg-rose-700" : "bg-primary"
           )}
         >
           {toastIsError ? (
@@ -344,35 +344,29 @@ export default function OrderingSchedulePage() {
       )}
 
       {/* Page Heading */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <PageHeading
-          title="Ordering Schedule & Operational Gate"
-          description="Automated recurring ordering window configuration and calendar exception management."
-          breadcrumbs={[
-            { label: "Dashboard", href: "/" },
-            { label: "Ordering Schedule" },
-          ]}
-        />
-
-        <div className="flex items-center gap-3 shrink-0">
-          {!canManage && (
-            <span className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600">
-              Read-only Schedule Access
-            </span>
-          )}
-          <button
-            type="button"
-            disabled={isRefreshing}
-            onClick={() => void loadSchedule(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#051256] hover:bg-slate-50 disabled:opacity-50"
-          >
-            <RefreshCw
-              className={cn("w-3.5 h-3.5", isRefreshing && "animate-spin")}
-            />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
+      <PageHeading
+        title="Ordering Hours"
+        actions={
+          <div className="flex items-center gap-2.5 shrink-0">
+            {!canManage && (
+              <span className="px-3 py-1.5 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-xs font-semibold text-muted-foreground">
+                Read-only Access
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={isRefreshing}
+              onClick={() => void loadSchedule(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-bold text-primary hover:bg-dairy-surface-low disabled:opacity-50 shadow-2xs"
+            >
+              <RefreshCw
+                className={cn("w-3.5 h-3.5", isRefreshing && "animate-spin")}
+              />
+              <span>Refresh</span>
+            </button>
+          </div>
+        }
+      />
 
       {/* 1. DYNAMIC OPERATIONAL GATE STATUS BANNER (Rule 4.1) */}
       <div
@@ -486,28 +480,25 @@ export default function OrderingSchedulePage() {
           </div>
         </div>
 
-        {/* Strict Rule 4.1 Notice */}
-        <div className="mt-4 pt-3.5 border-t border-black/10 flex items-center gap-2 text-xs text-slate-600">
-          <ShieldCheck className="w-4 h-4 text-[#051256] shrink-0" />
+        {/* Strict Automatic Schedule Notice */}
+        <div className="mt-4 pt-3.5 border-t border-black/10 flex items-center gap-2 text-xs text-slate-700">
+          <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
           <span>
-            <strong>Automatic Schedule Only (No Manual Switch):</strong>{" "}
-            Ordering opens and closes automatically using daily opening hours
-            and closed holiday dates below.
+            Automatic schedule only — no manual switch. Ordering opens and closes using weekly hours and holiday closures below.
           </span>
         </div>
       </div>
 
       {/* 2. WEEKLY ORDERING SCHEDULE */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+      <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#051256]" />
-              Weekly Ordering Hours &amp; Morning Delivery Days
+            <h2 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-primary" />
+              Weekly Ordering Hours
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Set daily opening and closing times for shop orders (
-              {config.timezone}).
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Daily opening and closing times ({config.timezone}).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -673,16 +664,15 @@ export default function OrderingSchedulePage() {
       </section>
 
       {/* 3. SCHEDULED HOLIDAY & EXCEPTION CLOSURES */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-dairy-subtle pb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <CalendarClock className="w-4 h-4 text-[#051256]" />
-              Scheduled Exception Closures &amp; Chilling Hub Holidays
+            <h2 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+              <CalendarClock className="w-4 h-4 text-primary" />
+              Holiday &amp; Exception Closures
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Specific dates where the ordering window is completely closed for
-              sanitization, maintenance, or regional festivals.
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Specific dates when ordering remains closed all day.
             </p>
           </div>
           {canManage && (
@@ -724,7 +714,7 @@ export default function OrderingSchedulePage() {
                         {exc.status}
                       </span>
                     </div>
-                    <h3 className="text-xs font-bold text-slate-900">
+                    <h3 className="font-serif text-sm font-bold text-primary mt-1">
                       {exc.name}
                     </h3>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -772,11 +762,11 @@ export default function OrderingSchedulePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-[#051256]" />
+              <h3 className="font-serif text-base font-bold text-primary flex items-center gap-2">
+                <CalendarClock className="w-4 h-4 text-primary" />
                 {editingExceptionId
                   ? "Edit Scheduled Closure"
-                  : "Schedule Holiday or Hub Closure"}
+                  : "Schedule Holiday or Closure"}
               </h3>
               <button
                 type="button"

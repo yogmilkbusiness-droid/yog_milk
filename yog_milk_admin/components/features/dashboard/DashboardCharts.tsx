@@ -42,17 +42,12 @@ export function DashboardCharts() {
   const deliveredPct = deliveredSeg?.percentage ?? 0;
 
   return (
-    <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs">
+    <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
       {/* Chart Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-dairy-subtle">
-        <div>
-          <h2 className="font-serif text-lg font-bold text-primary">
-            Hourly Order Volume
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Morning deliveries (4:00 – 8:00 AM) and afternoon shop orders
-          </p>
-        </div>
+        <h2 className="font-serif text-lg font-bold text-primary">
+          Hourly Order Volume
+        </h2>
         <div className="flex items-center gap-4 text-xs">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <span className="w-3 h-3 rounded-sm bg-primary" /> Morning Delivery

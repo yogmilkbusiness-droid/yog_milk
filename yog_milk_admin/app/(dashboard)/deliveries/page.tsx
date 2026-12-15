@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { PageHeading } from "@/components/layout/PageHeading";
 import { useAdminAuth } from "@/components/auth/AuthContext";
 import { DeliveryStatus, Order } from "@/lib/contracts/order";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -299,70 +300,59 @@ export default function DeliveriesPage() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-dairy-subtle">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <span>Operations Console</span>
-            <span>/</span>
-            <span className="text-primary font-semibold">Dispatch Logistics</span>
-          </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight">
-            Deliveries &amp; Common Van Dispatch
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Track live delivery progress, assign the common van driver, and synchronize order milestones.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0 text-xs">
-          <button
-            onClick={() => fetchDeliveries()}
-            disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-dairy-surface-low border border-dairy-subtle text-xs font-semibold text-dairy-dark shadow-2xs transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={cn("h-4 w-4 text-muted-foreground", isLoading && "animate-spin")} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            onClick={exportManifest}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-dairy-surface-low border border-dairy-subtle text-xs font-semibold text-dairy-dark shadow-2xs transition-colors"
-          >
-            <Download className="h-4 w-4 text-muted-foreground" />
-            <span>Export Manifest</span>
-          </button>
-
-          <div className="flex items-center p-1 bg-dairy-surface-low rounded-xl border border-dairy-subtle">
+      <PageHeading
+        title="Deliveries & Drivers"
+        actions={
+          <>
             <button
-              onClick={() => setViewMode("board")}
-              className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                viewMode === "board"
-                  ? "bg-primary text-white shadow-2xs"
-                  : "text-muted-foreground hover:text-dairy-dark"
-              )}
+              onClick={() => fetchDeliveries()}
+              disabled={isLoading}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-dairy-surface-low border border-dairy-subtle text-xs font-semibold text-dairy-dark shadow-2xs transition-colors disabled:opacity-50"
             >
-              <Kanban className="h-3.5 w-3.5" />
-              <span>Board</span>
+              <RefreshCw className={cn("h-4 w-4 text-muted-foreground", isLoading && "animate-spin")} />
+              <span>Refresh</span>
             </button>
+
             <button
-              onClick={() => setViewMode("table")}
-              className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
-                viewMode === "table"
-                  ? "bg-primary text-white shadow-2xs"
-                  : "text-muted-foreground hover:text-dairy-dark"
-              )}
+              onClick={exportManifest}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-dairy-surface-low border border-dairy-subtle text-xs font-semibold text-dairy-dark shadow-2xs transition-colors"
             >
-              <TableIcon className="h-3.5 w-3.5" />
-              <span>Manifest Table</span>
+              <Download className="h-4 w-4 text-muted-foreground" />
+              <span>Export CSV</span>
             </button>
-          </div>
-        </div>
-      </div>
+
+            <div className="flex items-center p-1 bg-dairy-surface-low rounded-xl border border-dairy-subtle">
+              <button
+                onClick={() => setViewMode("board")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                  viewMode === "board"
+                    ? "bg-primary text-white shadow-2xs"
+                    : "text-muted-foreground hover:text-dairy-dark"
+                )}
+              >
+                <Kanban className="h-3.5 w-3.5" />
+                <span>Board</span>
+              </button>
+              <button
+                onClick={() => setViewMode("table")}
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all",
+                  viewMode === "table"
+                    ? "bg-primary text-white shadow-2xs"
+                    : "text-muted-foreground hover:text-dairy-dark"
+                )}
+              >
+                <TableIcon className="h-3.5 w-3.5" />
+                <span>Table</span>
+              </button>
+            </div>
+          </>
+        }
+      />
 
       {/* Live Delivery Statistics Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 items-stretch">
         {[
           { label: "Total", value: stats.total, tone: "text-primary" },
           { label: "Unassigned", value: stats.notAssigned, tone: "text-amber-700" },
@@ -374,12 +364,12 @@ export default function DeliveriesPage() {
         ].map((card) => (
           <div
             key={card.label}
-            className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs"
+            className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between"
           >
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <h3 className="font-serif text-xs font-bold text-primary leading-snug">
               {card.label}
-            </p>
-            <p className={cn("text-xl font-extrabold font-mono mt-1", card.tone)}>
+            </h3>
+            <p className={cn("text-2xl font-bold font-sans tabular-nums mt-2", card.tone)}>
               {card.value}
             </p>
           </div>
@@ -480,9 +470,9 @@ export default function DeliveriesPage() {
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
                   <span className={cn("w-2.5 h-2.5 rounded-full", col.dotColor)} />
-                  <span className="text-xs font-bold text-dairy-dark">{col.title}</span>
+                  <h3 className="font-serif text-sm font-bold text-primary">{col.title}</h3>
                 </div>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white border border-dairy-subtle">
+                <span className="text-[10px] font-sans tabular-nums font-bold px-2 py-0.5 rounded-full bg-white border border-dairy-subtle">
                   {col.items.length}
                 </span>
               </div>

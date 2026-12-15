@@ -47,32 +47,25 @@ export function RecentOrdersWidget() {
   }).slice(0, 8);
 
   return (
-    <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-dairy-subtle">
-        <div>
+    <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+      <div>
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-dairy-subtle">
           <div className="flex items-center gap-2">
-            <ShoppingCart className="h-5 w-5 text-primary" />
+            <ShoppingCart className="h-4 w-4 text-primary" />
             <h2 className="font-serif text-lg font-bold text-primary">
               Recent Orders
             </h2>
-            <span className="text-[10px] bg-secondary/10 text-secondary font-bold px-2 py-0.5 rounded-full">
-              Live Status
-            </span>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Track order progress, cash/online payments, and delivery status separately
-          </p>
-        </div>
 
-        <Link
-          href="/orders"
-          className="text-xs font-bold text-primary hover:text-secondary flex items-center gap-1 transition-colors"
-        >
-          <span>View All Orders</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
+          <Link
+            href="/orders"
+            className="text-xs font-bold text-primary hover:text-secondary flex items-center gap-1 transition-colors"
+          >
+            <span>View All Orders</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 py-3 overflow-x-auto text-xs">
@@ -229,6 +222,7 @@ export function RecentOrdersWidget() {
             })}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

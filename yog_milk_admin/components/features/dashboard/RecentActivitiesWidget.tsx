@@ -38,18 +38,15 @@ export function RecentActivitiesWidget() {
   }, [loadActivities]);
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
+    <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between pb-3 border-b border-dairy-subtle">
+        <div className="flex items-center justify-between pb-3.5 border-b border-dairy-subtle">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-            <h3 className="font-serif text-base font-bold text-primary">
+            <ShieldCheck className="h-4 w-4 text-primary" />
+            <h2 className="font-serif text-base font-bold text-primary">
               Recent Activity
-            </h3>
+            </h2>
           </div>
-          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-            Live
-          </span>
         </div>
 
         <div className="space-y-3.5 mt-3">

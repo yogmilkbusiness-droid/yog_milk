@@ -16,12 +16,12 @@ import {
   UserCheck,
   X,
   CheckCircle2,
-  ChevronRight,
   RefreshCw,
   Lock,
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { PageHeading } from "@/components/layout/PageHeading";
 import {
   AdminNotification,
   NotificationCategory,
@@ -223,55 +223,45 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="p-8 max-w-[1400px] mx-auto space-y-7">
+    <div className="space-y-6">
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#051256] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-6 right-6 z-50 bg-primary text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* Page Heading */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            <span>Admin</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">
-              Alerts &amp; Messages
-            </span>
+      <PageHeading
+        title="Alerts & Updates"
+        actions={
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void loadNotifications({ silent: true })}
+              disabled={isRefreshing}
+              className="px-3 py-2 rounded-xl bg-white border border-dairy-subtle text-dairy-dark text-xs font-semibold hover:bg-dairy-surface-low transition-colors flex items-center gap-2 shadow-2xs disabled:opacity-50"
+            >
+              <RefreshCw
+                className={cn(
+                  "w-4 h-4 text-muted-foreground",
+                  isRefreshing && "animate-spin"
+                )}
+              />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleMarkAllAsRead()}
+              disabled={unreadCount === 0}
+              className="px-3.5 py-2 rounded-xl bg-white border border-dairy-subtle text-dairy-dark text-xs font-semibold hover:bg-dairy-surface-low transition-colors flex items-center gap-2 shadow-2xs disabled:opacity-50"
+            >
+              <CheckCheck className="w-4 h-4 text-muted-foreground" />
+              <span>Mark All Read</span>
+            </button>
           </div>
-          <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
-            Alerts &amp; Messages
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void loadNotifications({ silent: true })}
-            disabled={isRefreshing}
-            className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-xs disabled:opacity-50"
-          >
-            <RefreshCw
-              className={cn(
-                "w-4 h-4 text-slate-500",
-                isRefreshing && "animate-spin"
-              )}
-            />
-            <span>Refresh</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleMarkAllAsRead()}
-            disabled={unreadCount === 0}
-            className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-xs disabled:opacity-50"
-          >
-            <CheckCheck className="w-4 h-4 text-slate-500" />
-            <span>Mark All Read</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {errorMsg && (
         <div className="p-4 rounded-xl border border-red-200 bg-red-50 flex items-center justify-between gap-4 text-xs text-red-900">
@@ -290,9 +280,9 @@ export default function NotificationsPage() {
       )}
 
       {/* DUAL PANE WORKSPACE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* LEFT COLUMN: NOTIFICATION FEED */}
-        <section className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <section className="lg:col-span-7 bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-5 h-full">
           <div className="space-y-3.5 border-b border-slate-100 pb-4">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -442,11 +432,11 @@ export default function NotificationsPage() {
         </section>
 
         {/* RIGHT COLUMN: ANNOUNCEMENT COMPOSER */}
-        <section className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-          <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#051256] flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-[#F47B20]" />
-              Announcement Composer
+        <section className="lg:col-span-5 bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-5 h-full">
+          <div className="border-b border-dairy-subtle pb-3 flex items-center justify-between">
+            <h2 className="font-serif text-base font-bold text-primary flex items-center gap-2">
+              <Megaphone className="w-4 h-4 text-secondary" />
+              Send Announcement
             </h2>
             {canBroadcast ? (
               <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-orange-100 text-[#F47B20]">
@@ -489,7 +479,7 @@ export default function NotificationsPage() {
                   All Approved Retailers (Broadcast)
                 </option>
                 <option value="PENDING_PAYMENT_ONLY">
-                  Rule 4.4 Blocked Accounts (Pending Payment Due)
+                  Accounts with Pending Payment
                 </option>
                 <option value="SPECIFIC_RETAILER">
                   Specific Approved Retailer
@@ -619,7 +609,7 @@ export default function NotificationsPage() {
                   {getNotificationIcon(selectedNotification.type)}
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="font-serif text-base font-bold text-primary">
                     {selectedNotification.title}
                   </h3>
                   <span className="text-[11px] text-slate-500 font-mono">

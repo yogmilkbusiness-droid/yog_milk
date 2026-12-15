@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Lock,
 } from "lucide-react";
+import { PageHeading } from "@/components/layout/PageHeading";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useAdminAuth } from "@/components/auth/AuthContext";
 import {
@@ -294,83 +295,66 @@ export default function InvoicesPage() {
       )}
 
       {/* Page Heading */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-dairy-subtle">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-            <span>Billing Operations</span>
-            <span>/</span>
-            <span className="text-primary font-semibold">
-              Commercial Invoices
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tight">
-              Bills &amp; Invoices (Non-GST)
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              Non-GST Farm Bills
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Historical non-GST commercial invoices backed by Supabase &amp; private PDF storage.
-          </p>
-        </div>
-
-        <div className="flex items-center flex-wrap gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => void loadInvoices({ silent: true })}
-            disabled={isRefreshing}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50"
-          >
-            <RefreshCw
-              className={cn(
-                "h-4 w-4 text-muted-foreground",
-                isRefreshing && "animate-spin"
-              )}
-            />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={downloadSummaryBatch}
-            disabled={invoices.length === 0}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50"
-          >
-            <Download className="h-4 w-4 text-muted-foreground" />
-            <span>Export Batch</span>
-          </button>
-
-          {canManageInvoices ? (
+      <PageHeading
+        title="Bills & Invoices"
+        badge={
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            Non-GST
+          </span>
+        }
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => void handleOpenGenerateModal()}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-xs font-bold shadow-md transition-all active:scale-95"
+              onClick={() => void loadInvoices({ silent: true })}
+              disabled={isRefreshing}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50"
             >
-              <FilePlus2 className="h-4 w-4" />
-              <span>+ Generate Invoice</span>
+              <RefreshCw
+                className={cn(
+                  "h-4 w-4 text-muted-foreground",
+                  isRefreshing && "animate-spin"
+                )}
+              />
+              <span>Refresh</span>
             </button>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-[11px] font-semibold text-muted-foreground">
-              <Lock className="h-3.5 w-3.5" />
-              Read-only ({role ?? "Staff"})
-            </span>
-          )}
-        </div>
-      </div>
 
-      {/* Rule 4.5 Non-GST Policy Banner */}
-      <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-start gap-3 shadow-2xs">
-        <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-        <div className="text-xs text-dairy-dark leading-relaxed">
-          <p className="font-bold">Non-GST Farm Billing Notice</p>
-          <p className="text-muted-foreground mt-0.5">
-            YOG MILK is not GST registered and sells pure agricultural dairy produce. Bills are titled{" "}
-            <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with historical order-item pricing, FSSAI details
-            {stats.fssaiNumber ? ` (${stats.fssaiNumber})` : ""}, and live collection tracking. Zero GSTIN, HSN, or tax lines are added.
-          </p>
-        </div>
+            <button
+              type="button"
+              onClick={downloadSummaryBatch}
+              disabled={invoices.length === 0}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-dairy-dark text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50"
+            >
+              <Download className="h-4 w-4 text-muted-foreground" />
+              <span>Export Batch</span>
+            </button>
+
+            {canManageInvoices ? (
+              <button
+                type="button"
+                onClick={() => void handleOpenGenerateModal()}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-xs font-bold shadow-md transition-all active:scale-95"
+              >
+                <FilePlus2 className="h-4 w-4" />
+                <span>Generate Invoice</span>
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-[11px] font-semibold text-muted-foreground">
+                <Lock className="h-3.5 w-3.5" />
+                Read-only ({role ?? "Staff"})
+              </span>
+            )}
+          </>
+        }
+      />
+
+      {/* Non-GST Operational Notice */}
+      <div className="px-4 py-3 rounded-xl border border-primary/20 bg-primary/5 flex items-center gap-2.5 text-xs text-dairy-dark">
+        <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+        <span>
+          Commercial Invoice / Delivery Memo (Non-GST Exempt)
+          {stats.fssaiNumber ? ` · FSSAI #${stats.fssaiNumber}` : ""}
+        </span>
       </div>
 
       {/* Error State Banner */}
@@ -392,11 +376,11 @@ export default function InvoicesPage() {
 
       {/* KPI Overview Strip */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-xl bg-white border border-dairy-subtle p-4 animate-pulse space-y-2.5"
+              className="h-28 rounded-2xl bg-white border border-dairy-subtle p-4 animate-pulse space-y-2.5"
             >
               <div className="h-3 w-28 bg-dairy-surface rounded" />
               <div className="h-6 w-32 bg-dairy-surface rounded" />
@@ -405,51 +389,51 @@ export default function InvoicesPage() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-xl bg-white border border-dairy-subtle shadow-xs">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-              Total Invoiced Value
-            </div>
-            <div className="text-xl font-bold font-mono text-primary">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <div className="p-4 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+            <h3 className="font-serif text-sm font-bold text-primary">
+              Total Invoiced
+            </h3>
+            <div className="text-2xl font-bold font-sans tabular-nums text-primary mt-1.5">
               ₹{stats.totalInvoicedAmount.toFixed(2)}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              {stats.totalInvoices} total · {stats.thisMonthCount} this month (IST)
+            <p className="text-xs text-muted-foreground mt-1">
+              {stats.totalInvoices} total · {stats.thisMonthCount} this month
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-white border border-dairy-subtle shadow-xs">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-              Collected Against Invoices
-            </div>
-            <div className="text-xl font-bold font-mono text-emerald-800">
+          <div className="p-4 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+            <h3 className="font-serif text-sm font-bold text-primary">
+              Collected
+            </h3>
+            <div className="text-2xl font-bold font-sans tabular-nums text-emerald-800 mt-1.5">
               ₹{stats.totalCollectedAmount.toFixed(2)}
             </div>
-            <p className="text-[11px] text-emerald-700 mt-0.5">
-              {stats.paidCount} fully paid invoices
+            <p className="text-xs text-emerald-700 mt-1">
+              {stats.paidCount} paid invoices
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 shadow-xs">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-900 mb-1">
+          <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 shadow-xs h-full flex flex-col justify-between">
+            <h3 className="font-serif text-sm font-bold text-amber-950">
               Outstanding Balance
-            </div>
-            <div className="text-xl font-bold font-mono text-amber-800">
+            </h3>
+            <div className="text-2xl font-bold font-sans tabular-nums text-amber-800 mt-1.5">
               ₹{stats.totalBalanceDue.toFixed(2)}
             </div>
-            <p className="text-[11px] text-amber-900 mt-0.5">
+            <p className="text-xs text-amber-900 mt-1">
               {stats.issuedCount} issued · {stats.voidedCount} voided
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-white border border-dairy-subtle shadow-xs">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
-              FSSAI Registration
-            </div>
-            <div className="text-sm font-mono font-bold text-emerald-800">
+          <div className="p-4 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+            <h3 className="font-serif text-sm font-bold text-primary">
+              FSSAI Number
+            </h3>
+            <div className="text-base font-sans tabular-nums font-bold text-emerald-800 mt-1.5">
               {stats.fssaiNumber || "Not Configured"}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+            <p className="text-xs text-muted-foreground mt-1 truncate">
               {stats.hubAddress || "Configure hub address in Settings"}
             </p>
           </div>

@@ -19,7 +19,6 @@ import {
   FileText,
   Clock,
   Layers,
-  ChevronRight,
   X,
   Edit2,
   AlertCircle,
@@ -271,60 +270,39 @@ export default function SettingsPage() {
 
   if (!isClientLoaded) {
     return (
-      <div className="p-8 max-w-[1400px] mx-auto space-y-6">
-        <div className="h-8 w-64 bg-slate-200 animate-pulse rounded-lg" />
-        <div className="h-96 bg-slate-100 animate-pulse rounded-2xl" />
+      <div className="space-y-6">
+        <div className="h-8 w-48 bg-dairy-surface-high animate-pulse rounded-lg" />
+        <div className="h-96 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="p-8 max-w-[1400px] mx-auto space-y-7">
+    <div className="space-y-6">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#051256] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-6 right-6 z-50 bg-primary text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-white/20 animate-in fade-in slide-in-from-bottom-4">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-            <span>Administration</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#051256] font-bold">Settings & Permissions</span>
-          </div>
-          <h1 className="text-2xl font-serif font-bold text-[#051256] tracking-tight">
-            Settings & RBAC Governance
-          </h1>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Configure statutory dairy business details, non-GST invoice branding, and staff role permissions.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs">
-            <ShieldCheck className="w-4 h-4 text-[#051256]" />
-            <span className="font-mono">Supabase RBAC Enforced</span>
-          </div>
-        </div>
-      </div>
+      <PageHeading title="Settings & Staff" />
 
       {/* Quick Section Anchor Tabs */}
-      <div className="flex items-center gap-2 p-1.5 bg-slate-100 rounded-xl border border-slate-200 w-fit text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-dairy-surface-low rounded-xl border border-dairy-subtle w-fit text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab("BUSINESS")}
           className={cn(
             "px-4 py-1.5 rounded-lg transition-all",
             activeTab === "BUSINESS"
-              ? "bg-white text-[#051256] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white text-primary shadow-xs font-bold"
+              : "text-muted-foreground hover:text-dairy-dark"
           )}
         >
-          Dairy Business Identity
+          Business Identity
         </button>
 
         <button
@@ -333,11 +311,11 @@ export default function SettingsPage() {
           className={cn(
             "px-4 py-1.5 rounded-lg transition-all",
             activeTab === "STAFF_RBAC"
-              ? "bg-white text-[#051256] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white text-primary shadow-xs font-bold"
+              : "text-muted-foreground hover:text-dairy-dark"
           )}
         >
-          Staff Roles & RBAC Matrix ({adminUsers.length})
+          Staff &amp; Roles ({adminUsers.length})
         </button>
 
         <button
@@ -346,11 +324,11 @@ export default function SettingsPage() {
           className={cn(
             "px-4 py-1.5 rounded-lg transition-all",
             activeTab === "DISPATCH_DEFAULTS"
-              ? "bg-white text-[#051256] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white text-primary shadow-xs font-bold"
+              : "text-muted-foreground hover:text-dairy-dark"
           )}
         >
-          Operational & Billing Defaults
+          Billing &amp; Delivery Rules
         </button>
       </div>
 
@@ -359,18 +337,18 @@ export default function SettingsPage() {
       {/* ========================================================================= */}
       {activeTab === "BUSINESS" && (
         <form onSubmit={handleSaveSettings} className="space-y-6">
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-6">
+            <div className="flex items-center justify-between border-b border-dairy-subtle pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[#051256]">
+                <div className="w-10 h-10 rounded-xl bg-dairy-surface-low border border-dairy-subtle flex items-center justify-center text-primary">
                   <Building className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Statutory Dairy Business Details
+                  <h2 className="font-serif text-base font-bold text-primary">
+                    Business Details
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Registration information displayed on non-GST farm commercial bills and delivery memos.
+                  <p className="text-xs text-muted-foreground">
+                    Printed on non-GST commercial invoices and delivery memos.
                   </p>
                 </div>
               </div>
@@ -495,10 +473,10 @@ export default function SettingsPage() {
             </div>
 
             {/* Non-GST Invoicing Header Notes */}
-            <div className="pt-4 border-t border-slate-100 space-y-4">
-              <h3 className="text-xs font-bold text-[#051256] uppercase tracking-wider flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#051256]" />
-                Commercial Bill Header Subtitle & Packing Return Memo
+            <div className="pt-4 border-t border-dairy-subtle space-y-4">
+              <h3 className="font-serif text-sm font-bold text-primary flex items-center gap-2">
+                <FileText className="w-4 h-4 text-primary" />
+                Invoice Notes &amp; Return Memo
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
@@ -540,11 +518,11 @@ export default function SettingsPage() {
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="font-serif text-base font-bold text-primary">
                     Account Security &amp; Password
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Verify your current password before updating your administrator credentials.
+                  <p className="text-xs text-muted-foreground">
+                    Verify your current password before changing it.
                   </p>
                 </div>
               </div>
@@ -634,15 +612,15 @@ export default function SettingsPage() {
       {/* SECTION 2: STAFF ROLES & RBAC MATRIX                                       */}
       {/* ========================================================================= */}
       {activeTab === "STAFF_RBAC" && (
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-dairy-subtle pb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#051256]" />
-                Administrative Staff & Role-Based Access Control (RBAC)
+              <h2 className="font-serif text-base font-bold text-primary flex items-center gap-2">
+                <Users className="w-4 h-4 text-primary" />
+                Staff &amp; Role Permissions
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Staff member accounts, assigned operational roles, and permission entitlements.
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Assigned roles and operational permissions.
               </p>
             </div>
 
@@ -780,21 +758,21 @@ export default function SettingsPage() {
       {/* SECTION 3: OPERATIONAL & BILLING DEFAULTS                                  */}
       {/* ========================================================================= */}
       {activeTab === "DISPATCH_DEFAULTS" && (
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#051256]" />
-              Delivery Hours &amp; Non-GST Billing Rules
+        <section className="bg-white rounded-2xl border border-dairy-subtle p-6 shadow-xs space-y-6">
+          <div className="border-b border-dairy-subtle pb-4">
+            <h2 className="font-serif text-base font-bold text-primary flex items-center gap-2">
+              <Clock className="w-4 h-4 text-primary" />
+              Delivery Hours &amp; Billing Rules
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Default morning delivery slot and Non-GST farm bill settings.
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Default morning delivery slot and Non-GST billing details.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <span className="font-bold text-slate-800 block">Morning Delivery Hours</span>
-              <p className="text-slate-600 leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs items-stretch">
+            <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle space-y-2 h-full">
+              <h3 className="font-serif text-sm font-bold text-primary block">Morning Delivery Hours</h3>
+              <p className="text-muted-foreground leading-relaxed">
                 Morning milk deliveries happen daily between {settings.defaultDeliverySlot}.
               </p>
               <span className="text-[11px] font-semibold text-emerald-700 block">
@@ -802,24 +780,24 @@ export default function SettingsPage() {
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <span className="font-bold text-slate-800 block">Cutoff Buffer</span>
-              <p className="text-slate-600 leading-relaxed">
-                Orders sent in the last {settings.dawnCutoffBufferMinutes} minutes before closing are packed for morning delivery.
+            <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle space-y-2 h-full">
+              <h3 className="font-serif text-sm font-bold text-primary block">Cutoff Buffer</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                Orders placed in the last {settings.dawnCutoffBufferMinutes} minutes before closing are queued for morning dispatch.
               </p>
-              <span className="text-[11px] font-semibold text-[#051256] block">
+              <span className="text-[11px] font-semibold text-primary block">
                 Buffer Time: {settings.dawnCutoffBufferMinutes} minutes
               </span>
             </div>
 
             {/* Strict Non-GST Agricultural Notice */}
             <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 md:col-span-2">
-              <span className="font-bold text-emerald-900 flex items-center gap-2">
+              <h3 className="font-serif text-sm font-bold text-emerald-950 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                Non-GST Farm Billing Notice
-              </span>
-              <p className="text-emerald-800 text-xs leading-relaxed">
-                YOG MILK is not GST registered and sells pure farm dairy products (fresh milk, paneer, curd, butter, and pure desi ghee) exempt from GST. No GSTIN, tax splits, or HSN codes are shown. Bills are titled <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with FSSAI #{settings.fssaiLicenseNumber}.
+                Non-GST Farm Billing
+              </h3>
+              <p className="text-emerald-900 text-xs leading-relaxed">
+                YOG MILK is not GST registered and sells GST-exempt dairy produce. Bills are titled <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with FSSAI #{settings.fssaiLicenseNumber}.
               </p>
             </div>
           </div>
@@ -831,11 +809,11 @@ export default function SettingsPage() {
       {/* ========================================================================= */}
       {isInviteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-[#051256]" />
-                Invite Operational Staff Member
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-dairy-subtle space-y-5">
+            <div className="flex items-center justify-between border-b border-dairy-subtle pb-3">
+              <h3 className="font-serif text-base font-bold text-primary flex items-center gap-2">
+                <UserCheck className="w-4 h-4 text-primary" />
+                Invite Staff Member
               </h3>
               <button
                 type="button"

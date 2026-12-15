@@ -34,16 +34,16 @@ export function OperationalAlertsWidget() {
   const unreadCount = alerts.filter((a) => !a.isRead).length;
 
   return (
-    <div className="bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
+    <div className="bg-white p-5 lg:p-6 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between pb-3 border-b border-dairy-subtle">
+        <div className="flex items-center justify-between pb-3.5 border-b border-dairy-subtle">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5 text-secondary" />
-            <h3 className="font-serif text-base font-bold text-primary">
+            <ShieldAlert className="h-4 w-4 text-secondary" />
+            <h2 className="font-serif text-base font-bold text-primary">
               Urgent Alerts
-            </h3>
+            </h2>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold font-sans tabular-nums">
             {unreadCount} Active
           </span>
         </div>

@@ -71,7 +71,7 @@ export function ProfileMenu() {
                 {user.avatarText}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-dairy-dark truncate">
+                <p className="font-serif text-sm font-bold text-primary truncate">
                   {user.name}
                 </p>
                 <p className="text-xs text-muted-foreground truncate">
@@ -84,8 +84,8 @@ export function ProfileMenu() {
                 <Building2 className="h-3 w-3 text-secondary" />
                 {user.hubName}
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded">
-                Active Staff
+              <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                Active
               </span>
             </div>
           </div>
@@ -119,7 +119,7 @@ export function ProfileMenu() {
               className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-dairy-dark hover:bg-dairy-surface-low transition-colors"
             >
               <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-              <span>Append-Only Audit Trail</span>
+              <span>Activity History</span>
             </Link>
             <button
               type="button"
@@ -127,7 +127,7 @@ export function ProfileMenu() {
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors"
             >
               <LogOut className="h-4 w-4 text-rose-500" />
-              <span>Sign Out to Auth Matrix</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>

@@ -97,7 +97,7 @@ export function NotificationPanel() {
             <div>
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-secondary" />
-                <h3 className="font-serif font-bold text-sm text-dairy-dark">
+                <h3 className="font-serif font-bold text-base text-primary">
                   Alerts &amp; Updates
                 </h3>
                 {unreadCount > 0 && (
@@ -107,7 +107,7 @@ export function NotificationPanel() {
                 )}
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                New orders, cash due &amp; delivery updates
+                Orders, payments &amp; deliveries
               </p>
             </div>
             {unreadCount > 0 && (
@@ -246,11 +246,11 @@ export function NotificationPanel() {
                 <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                   <CheckCheck className="h-5 w-5" />
                 </div>
-                <p className="font-semibold text-dairy-dark">
-                  System &amp; Realtime Active
+                <p className="font-serif text-sm font-bold text-primary">
+                  All Caught Up
                 </p>
                 <p className="text-[11px]">
-                  Connected to live Supabase notifications stream.
+                  Live alert updates active.
                 </p>
               </div>
             )}

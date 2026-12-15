@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   AlertCircle,
 } from "lucide-react";
+import { PageHeading } from "@/components/layout/PageHeading";
 import { RecordCashPaymentParams } from "@/lib/contracts/payment";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useAdminAuth } from "@/components/auth/AuthContext";
@@ -254,76 +255,58 @@ export default function PaymentsPage() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-dairy-subtle">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-1">
-            <span>Admin</span>
-            <span>/</span>
-            <span className="text-primary font-semibold">
-              Payments &amp; Cash (COD)
-            </span>
-          </div>
-          <h1 className="font-serif text-2xl lg:text-3xl font-bold text-primary tracking-tight">
-            Payments &amp; Cash (COD)
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Track online payments, mark Cash on Delivery paid, and inspect immutable payment transactions.
-          </p>
-        </div>
-
-        <div className="flex items-center flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => void loadPayments({ silent: true })}
-            disabled={isRefreshing}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-xs font-semibold text-dairy-dark shadow-2xs transition-colors disabled:opacity-50"
-          >
-            <RefreshCw
-              className={cn("h-4 w-4 text-muted-foreground", isRefreshing && "animate-spin")}
-            />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={exportLedger}
-            disabled={payments.length === 0}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-xs font-semibold text-dairy-dark shadow-2xs transition-colors disabled:opacity-50"
-          >
-            <Download className="h-4 w-4 text-muted-foreground" />
-            <span>Export CSV</span>
-          </button>
-
-          {canRecordPayments ? (
+      <PageHeading
+        title="Payments & Cash"
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => handleOpenRecordPayment()}
-              disabled={pendingPayments.length === 0}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-xs font-bold shadow-md transition-all active:scale-95 disabled:opacity-50"
+              onClick={() => void loadPayments({ silent: true })}
+              disabled={isRefreshing}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-xs font-semibold text-dairy-dark shadow-2xs transition-colors disabled:opacity-50"
             >
-              <PlusCircle className="h-4 w-4" />
-              <span>+ Record Cash Paid</span>
+              <RefreshCw
+                className={cn("h-4 w-4 text-muted-foreground", isRefreshing && "animate-spin")}
+              />
+              <span>Refresh</span>
             </button>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-[11px] font-semibold text-muted-foreground">
-              <Lock className="h-3.5 w-3.5" />
-              Read-only ({role ?? "Staff"})
-            </span>
-          )}
-        </div>
-      </div>
 
-      {/* Policy Directive Banner */}
-      <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/70 flex items-start gap-3 shadow-2xs">
-        <ShieldAlert className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-900 leading-relaxed">
-          <p className="font-bold">
-            Rule 4.3 (Manual COD Recording) &amp; Rule 4.4 (The Single Pending-Payment Gate)
-          </p>
-          <p className="mt-0.5">
-            Cash on Delivery orders remain strictly <strong>PENDING</strong> until physically verified and recorded here by an authorized Administrator (Super Admin or Accounts Executive). Retailers with an unresolved pending payment are strictly prohibited from placing new orders. Zero credit features are permanently enforced.
-          </p>
-        </div>
+            <button
+              type="button"
+              onClick={exportLedger}
+              disabled={payments.length === 0}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-dairy-subtle bg-white hover:bg-dairy-surface-low text-xs font-semibold text-dairy-dark shadow-2xs transition-colors disabled:opacity-50"
+            >
+              <Download className="h-4 w-4 text-muted-foreground" />
+              <span>Export CSV</span>
+            </button>
+
+            {canRecordPayments ? (
+              <button
+                type="button"
+                onClick={() => handleOpenRecordPayment()}
+                disabled={pendingPayments.length === 0}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary-container text-xs font-bold shadow-md transition-all active:scale-95 disabled:opacity-50"
+              >
+                <PlusCircle className="h-4 w-4" />
+                <span>Record Cash Paid</span>
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dairy-surface-low border border-dairy-subtle text-[11px] font-semibold text-muted-foreground">
+                <Lock className="h-3.5 w-3.5" />
+                Read-only ({role ?? "Staff"})
+              </span>
+            )}
+          </>
+        }
+      />
+
+      {/* Compact Operational Notice */}
+      <div className="px-4 py-3 rounded-xl border border-amber-200 bg-amber-50/70 flex items-center gap-2.5 text-xs text-amber-950">
+        <ShieldAlert className="h-4 w-4 text-amber-700 shrink-0" />
+        <span>
+          Cash on Delivery orders stay <strong>PENDING</strong> until recorded by Super Admin or Accounts Executive. Unpaid balances block new retailer orders.
+        </span>
       </div>
 
       {/* Error State Banner */}
@@ -358,50 +341,49 @@ export default function PaymentsPage() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
           {/* Card 1: Pending Balance */}
-          <div className="p-5 rounded-2xl bg-white border-2 border-amber-500/40 shadow-xs flex flex-col justify-between relative overflow-hidden">
+          <div className="p-5 rounded-2xl bg-white border-2 border-amber-500/40 shadow-xs h-full flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-bold text-amber-950">
                   Pending Balances
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-700">
+                </h3>
+                <span className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-700 shrink-0">
                   <Clock className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-mono text-primary">
+                <span className="text-2xl font-bold font-sans tabular-nums text-primary">
                   ₹{stats.pendingAmount.toFixed(2)}
                 </span>
                 <span className="text-xs text-muted-foreground font-medium">
                   {stats.pendingCount} unpaid
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span>Pending driver handover or hub reconciliation</span>
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Awaiting cash verification or settlement
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-amber-900 font-semibold">
-              <span>Requires administrator recording</span>
+              <span>Manual recording required</span>
               <ChevronRight className="h-4 w-4 text-amber-700" />
             </div>
           </div>
 
           {/* Card 2: Settled Paid Today */}
-          <div className="p-5 rounded-2xl bg-white border border-dairy-subtle shadow-xs flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-bold text-primary">
                   Settled Today
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
+                </h3>
+                <span className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700 shrink-0">
                   <CheckCircle2 className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-mono text-emerald-800">
+                <span className="text-2xl font-bold font-sans tabular-nums text-emerald-800">
                   ₹{stats.settledTodayAmount.toFixed(2)}
                 </span>
                 <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
@@ -409,33 +391,33 @@ export default function PaymentsPage() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1.5">
-                Verified cash &amp; online settlements recorded today (IST).
+                Cash &amp; online payments settled today
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-dairy-subtle flex items-center justify-between text-xs text-muted-foreground">
               <span>{stats.tabCounts.paid} Total Paid</span>
-              <span className="text-emerald-700 font-semibold">Live</span>
+              <span className="text-emerald-700 font-semibold">Verified</span>
             </div>
           </div>
 
           {/* Card 3: Processing / Verification */}
-          <div className="p-5 rounded-2xl bg-white border border-dairy-subtle shadow-xs flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-bold text-primary">
                   In Verification
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700">
+                </h3>
+                <span className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-700 shrink-0">
                   <RefreshCw className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-mono text-primary">
+                <span className="text-2xl font-bold font-sans tabular-nums text-primary">
                   {stats.processingCount} Transactions
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1.5">
-                Online checkouts awaiting gateway confirmation.
+                Online checkouts awaiting confirmation
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-dairy-subtle flex items-center justify-between text-xs text-muted-foreground">
@@ -445,30 +427,30 @@ export default function PaymentsPage() {
           </div>
 
           {/* Card 4: Payment Pending Block Accounts */}
-          <div className="p-5 rounded-2xl bg-white border border-dairy-subtle shadow-xs flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  Payment Pending Block
-                </span>
-                <span className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-red-600">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-serif text-sm font-bold text-primary">
+                  Payment Blocked
+                </h3>
+                <span className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-red-600 shrink-0">
                   <Lock className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-mono text-primary">
+                <span className="text-2xl font-bold font-sans tabular-nums text-primary">
                   {stats.blockedAccountsCount} Accounts
                 </span>
                 <span className="text-xs text-red-700 font-semibold bg-red-50 px-1.5 py-0.5 rounded">
-                  Order Blocked
+                  Paused
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1.5">
-                New orders blocked until full unpaid balance is recorded.
+                Blocked until unpaid balance clears
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-dairy-subtle flex items-center justify-between text-xs text-red-700 font-semibold">
-              <span>Rule 4.4 Enforced</span>
+              <span>Pending balance active</span>
             </div>
           </div>
         </div>
@@ -483,19 +465,16 @@ export default function PaymentsPage() {
                 <Lock className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-dairy-dark flex items-center gap-2">
+                <h2 className="font-serif text-base font-bold text-primary flex items-center gap-2">
                   Unpaid &amp; Pending Balance Queue
-                  <span className="text-xs bg-red-100 text-red-800 px-2 py-0.5 rounded-full font-bold">
+                  <span className="font-sans text-xs bg-red-100 text-red-800 px-2 py-0.5 rounded-full font-bold">
                     {pendingPayments.length} Pending
                   </span>
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Orders with remaining balance due. Recording full settlement automatically clears Rule 4.4 holds.
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Orders with balance due. Recording full settlement clears ordering holds.
                 </p>
               </div>
-            </div>
-            <div className="text-xs text-muted-foreground font-mono">
-              Live database trigger active
             </div>
           </div>
 

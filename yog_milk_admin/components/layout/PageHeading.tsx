@@ -21,13 +21,13 @@ export function PageHeading({
   return (
     <div
       className={cn(
-        "flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-dairy-subtle mb-6",
+        "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-dairy-subtle",
         className
       )}
     >
-      <div>
+      <div className="min-w-0">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
             {breadcrumbs.map((bc, idx) => (
               <React.Fragment key={idx}>
                 {idx > 0 && <span>/</span>}
@@ -45,19 +45,23 @@ export function PageHeading({
             ))}
           </nav>
         )}
-        <div className="flex items-center gap-3">
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-primary">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="font-serif text-2xl sm:text-[28px] font-bold tracking-tight text-primary leading-tight">
             {title}
           </h1>
           {badge}
         </div>
         {description && (
-          <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
+          <p className="text-xs text-muted-foreground mt-1 max-w-2xl leading-relaxed">
             {description}
           </p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2.5 flex-shrink-0">{actions}</div>}
+      {actions && (
+        <div className="flex items-center flex-wrap gap-2.5 flex-shrink-0">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

@@ -174,7 +174,7 @@ export function DeliveryUpdateDrawer({
                   <Store className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="font-bold text-xs text-primary truncate">
+                  <h4 className="font-serif font-bold text-sm text-primary truncate">
                     {consignment.retailerName}
                   </h4>
                   <p className="text-[11px] text-muted-foreground truncate">
@@ -311,7 +311,7 @@ export function DeliveryUpdateDrawer({
 
             {/* Delivery Status History Timeline */}
             <div className="pt-3 border-t border-dairy-subtle">
-              <h4 className="text-xs font-bold text-dairy-dark mb-2.5">
+              <h4 className="font-serif text-sm font-bold text-primary mb-2.5">
                 Delivery Status History ({history.length})
               </h4>
               {history.length === 0 ? (

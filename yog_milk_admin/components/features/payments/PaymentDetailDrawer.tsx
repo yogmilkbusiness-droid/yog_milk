@@ -115,7 +115,7 @@ export function PaymentDetailDrawer({
                   <div className="pt-2 border-t border-dairy-subtle/70 flex items-center gap-1.5 text-[11px] text-red-700 font-semibold">
                     <Lock className="h-3.5 w-3.5" />
                     <span>
-                      Rule 4.4 ordering block currently active on this retailer
+                      Ordering paused due to pending payment
                     </span>
                   </div>
                 )}

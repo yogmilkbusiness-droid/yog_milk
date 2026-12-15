@@ -187,7 +187,7 @@ export function RetailerConfirmActionModal({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 required
-                placeholder="Reason for temporary exception to Rule 4.4..."
+                placeholder="Enter reason for override..."
                 rows={3}
                 className="w-full text-xs rounded-xl p-3 bg-dairy-surface-low border border-dairy-subtle focus:bg-white focus:border-primary outline-none"
               />

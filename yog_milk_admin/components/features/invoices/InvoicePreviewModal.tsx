@@ -244,7 +244,7 @@ export function InvoicePreviewModal({
                   {/* Document Title (Strict Non-GST) */}
                   <div className="mt-4 pt-3 border-t border-dashed border-[#E7E2D6] flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-bold text-primary">
+                      <h2 className="font-serif text-base font-bold text-primary">
                         Commercial Invoice / Delivery Memo
                       </h2>
                       <span className="text-xs font-mono font-bold text-secondary">

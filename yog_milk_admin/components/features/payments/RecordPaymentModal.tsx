@@ -268,8 +268,7 @@ export function RecordPaymentModal({
               />
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Full settlement immediately releases Rule 4.4 checkout ordering
-              restrictions.
+              Full payment immediately lifts any ordering hold on this shop.
             </p>
           </div>
 

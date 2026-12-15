@@ -616,7 +616,7 @@ export default function Retailer360Page() {
             className="flex items-center gap-1 hover:text-primary transition-colors font-medium"
           >
             <ChevronLeft className="h-4 w-4" />
-            <span>Back to Retailers List</span>
+            <span>Back to Retail Shops</span>
           </Link>
           <span>/</span>
           <span className="font-semibold text-dairy-dark">
@@ -855,16 +855,15 @@ export default function Retailer360Page() {
                 <AlertTriangle className="h-4 w-4" />
               </div>
               <div className="text-xs text-amber-950">
-                <p className="font-bold">
-                  Rule 4.4 Payment Pending Block Active
+                <p className="font-serif text-sm font-bold text-amber-950">
+                  Pending Payment Hold
                 </p>
                 <p className="mt-0.5 text-amber-800">
-                  Shop has an unpaid balance of{" "}
-                  <span className="font-mono font-bold text-amber-950">
+                  Unpaid balance of{" "}
+                  <span className="font-sans tabular-nums font-bold text-amber-950">
                     {formatCurrency(outstandingBalance)}
                   </span>
-                  . New orders are paused until this amount is cleared (No
-                  Credit Policy).
+                  . New orders are paused until settled.
                 </p>
               </div>
             </div>
@@ -886,119 +885,119 @@ export default function Retailer360Page() {
       {/* ========================================================================= */}
       {/* 2. EXECUTIVE METRICS STRIP (v_retailer_360_summary + live latest records) */}
       {/* ========================================================================= */}
-      <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+      <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 items-stretch">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
             Total Orders
-          </div>
-          <div className="mt-1 text-xl font-bold font-mono text-primary">
+          </h3>
+          <div className="mt-1.5 text-xl font-bold font-sans tabular-nums text-primary">
             {retailer.totalOrdersCount}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5">
+          <div className="text-[11px] text-muted-foreground mt-0.5">
             {retailer.deliveredOrdersCount} delivered
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
             Total Billed
-          </div>
-          <div className="mt-1 text-xl font-bold font-mono text-primary">
+          </h3>
+          <div className="mt-1.5 text-xl font-bold font-sans tabular-nums text-primary">
             {formatCurrency(totalBilled)}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5">
-            Direct farm billing
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            Non-GST billing
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
             Payments Recv
-          </div>
-          <div className="mt-1 text-xl font-bold font-mono text-emerald-700">
+          </h3>
+          <div className="mt-1.5 text-xl font-bold font-sans tabular-nums text-emerald-700">
             {formatCurrency(totalPaymentsReceived)}
           </div>
-          <div className="text-[10px] text-emerald-700 mt-0.5 font-semibold">
+          <div className="text-[11px] text-emerald-700 mt-0.5 font-semibold">
             {Math.round(liveSettlementPercent)}% settled
           </div>
         </div>
 
         <div
           className={cn(
-            "p-3.5 rounded-xl border shadow-xs",
+            "p-3.5 rounded-2xl border shadow-xs h-full flex flex-col justify-between",
             outstandingBalance > 0
               ? "bg-amber-50/70 border-amber-300"
               : "bg-white border-dairy-subtle"
           )}
         >
-          <div className="text-[10px] uppercase font-bold tracking-wider flex items-center justify-between text-amber-900">
-            <span>Pending Amount</span>
+          <div className="flex items-center justify-between gap-1 text-amber-900">
+            <h3 className="font-serif text-xs font-bold">Pending Amount</h3>
             {outstandingBalance > 0 && (
-              <AlertCircle className="h-3 w-3 text-amber-600" />
+              <AlertCircle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
             )}
           </div>
           <div
             className={cn(
-              "mt-1 text-xl font-bold font-mono",
+              "mt-1.5 text-xl font-bold font-sans tabular-nums",
               outstandingBalance > 0 ? "text-amber-800" : "text-emerald-700"
             )}
           >
             {formatCurrency(outstandingBalance)}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5">
-            {outstandingBalance > 0 ? "Balance due" : "Zero liability"}
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            {outstandingBalance > 0 ? "Balance due" : "Settled"}
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-            Delivered Drops
-          </div>
-          <div className="mt-1 text-xl font-bold font-mono text-primary">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
+            Delivered
+          </h3>
+          <div className="mt-1.5 text-xl font-bold font-sans tabular-nums text-primary">
             {retailer.deliveredOrdersCount}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5">
-            Completed orders
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            Completed drops
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
             Last Order
-          </div>
-          <div className="mt-1 font-mono text-xs font-bold text-primary truncate">
+          </h3>
+          <div className="mt-1.5 font-sans tabular-nums text-xs font-bold text-primary truncate">
             {latestOrder ? latestOrder.orderCode : "None"}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5 truncate">
-            {latestOrder ? formatDateOnly(latestOrder.placedAt) : "No orders placed"}
+          <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
+            {latestOrder ? formatDateOnly(latestOrder.placedAt) : "No orders"}
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
             Last Payment
-          </div>
-          <div className="mt-1 font-mono text-xs font-bold text-emerald-700 truncate">
+          </h3>
+          <div className="mt-1.5 font-sans tabular-nums text-xs font-bold text-emerald-700 truncate">
             {latestPayment
               ? formatCurrency(Number(latestPayment.amountReceived || latestPayment.amount))
               : "₹0.00"}
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5 truncate">
+          <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
             {latestPayment
               ? `${latestPayment.paymentMethod} · ${latestPayment.paymentStatus}`
-              : "No payments recorded"}
+              : "No payments"}
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-dairy-subtle shadow-xs">
-          <div className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-            Daily Milk Drop
-          </div>
-          <div className="mt-1 text-xl font-bold font-mono text-primary">
+        <div className="bg-white p-3.5 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
+          <h3 className="font-serif text-xs font-bold text-primary">
+            Daily Demand
+          </h3>
+          <div className="mt-1.5 text-xl font-bold font-sans tabular-nums text-primary">
             {retailer.dailyMilkDemandLiters}L
           </div>
-          <div className="text-[10px] text-muted-foreground mt-0.5">
-            Estimated daily demand
+          <div className="text-[11px] text-muted-foreground mt-0.5">
+            Estimated milk/day
           </div>
         </div>
       </section>
@@ -1059,41 +1058,35 @@ export default function Retailer360Page() {
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === "overview" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Business & Legal Profile (8 cols) */}
-          <div className="lg:col-span-8 bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs space-y-5">
+          <div className="lg:col-span-8 bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs h-full space-y-5">
             <h3 className="font-serif text-base font-bold text-primary pb-2 border-b border-dairy-subtle">
-              Retailer Registration &amp; Commercial Identification
+              Shop Registration &amp; Details
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase text-muted-foreground">
-                  FSSAI License Registration
+                  FSSAI License
                 </span>
-                <p className="font-mono font-bold text-dairy-dark">
+                <p className="font-sans tabular-nums font-bold text-dairy-dark">
                   {retailer.fssaiNumber || "Not Provided"}
                 </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Food business operator registration
-                </p>
               </div>
 
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase text-muted-foreground">
-                  GST Status (Rule 4.5)
+                  GST Status
                 </span>
                 <p className="font-bold text-emerald-800">
-                  Exempt Primary Agricultural Commodity
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Commercial Non-GST farm billing applies
+                  Exempt Dairy Produce (Non-GST)
                 </p>
               </div>
 
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase text-muted-foreground">
-                  Primary Shop &amp; Delivery Address
+                  Delivery Address
                 </span>
                 <p className="font-medium text-dairy-dark">
                   {retailer.deliveryAddress}
@@ -1107,21 +1100,20 @@ export default function Retailer360Page() {
 
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase text-muted-foreground">
-                  Payment Policy (No Credit)
+                  Payment Terms
                 </span>
                 <p className="font-bold text-primary">
-                  Pay Online or Cash on Delivery
+                  Online or Cash on Delivery
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  No store credit or wallet. One unpaid bill must be cleared
-                  before ordering again.
+                  Unpaid balance must be settled before next order.
                 </p>
               </div>
             </div>
 
             {/* Saved Retailer Addresses (retailer_addresses) */}
             <div className="pt-3 border-t border-dairy-subtle">
-              <h4 className="font-bold text-xs text-dairy-dark mb-2">
+              <h4 className="font-serif font-bold text-sm text-primary mb-2">
                 Saved Delivery Addresses ({retailer.addresses.length})
               </h4>
               {retailer.addresses.length === 0 ? (
@@ -1166,9 +1158,8 @@ export default function Retailer360Page() {
             {/* Verification Documents List */}
             <div className="pt-3 border-t border-dairy-subtle">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h4 className="font-bold text-xs text-dairy-dark">
-                  KYC &amp; Outlet Verification Documents (
-                  {retailer.documents.length})
+                <h4 className="font-serif font-bold text-sm text-primary">
+                  Verification Documents ({retailer.documents.length})
                 </h4>
                 {!permissions?.canManageRetailers && (
                   <span className="text-[10px] text-muted-foreground">
@@ -1268,7 +1259,7 @@ export default function Retailer360Page() {
           </div>
 
           {/* Quick Delivery Slot Card (4 cols) */}
-          <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs space-y-3">
+          <div className="lg:col-span-4 bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs h-full space-y-3">
             <h3 className="font-serif text-base font-bold text-primary pb-2 border-b border-dairy-subtle">
               Morning Delivery Time
             </h3>

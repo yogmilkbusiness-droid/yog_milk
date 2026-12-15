@@ -351,7 +351,7 @@ export function OrderDetailStatusDialog({
                 ) : (
                   <span className="text-amber-700 flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5" />
-                    Rule 4.4: Outstanding balance pending collection
+                    Pending balance awaiting payment
                   </span>
                 )}
               </div>
@@ -562,11 +562,11 @@ export function OrderDetailStatusDialog({
               <div className="bg-white rounded-2xl border border-dairy-subtle p-4 shadow-xs space-y-3">
                 <div className="flex items-center gap-2 pb-2 border-b border-dairy-subtle">
                   <User className="h-4 w-4 text-primary" />
-                  <h3 className="font-bold text-xs text-dairy-dark">Retailer Information</h3>
+                  <h3 className="font-serif font-bold text-sm text-primary">Retailer Information</h3>
                 </div>
 
                 <div>
-                  <h4 className="font-bold text-sm text-primary">{order.retailerBusinessName}</h4>
+                  <h4 className="font-serif font-bold text-sm text-primary">{order.retailerBusinessName}</h4>
                   <p className="text-xs text-muted-foreground">Owner: {order.retailerOwnerName || "Proprietor"}</p>
                 </div>
 
@@ -591,7 +591,7 @@ export function OrderDetailStatusDialog({
               <div className="bg-white rounded-2xl border border-dairy-subtle p-4 shadow-xs space-y-3">
                 <div className="flex items-center gap-2 pb-2 border-b border-dairy-subtle">
                   <Truck className="h-4 w-4 text-secondary" />
-                  <h3 className="font-bold text-xs text-dairy-dark">Dispatch Logistics</h3>
+                  <h3 className="font-serif font-bold text-sm text-primary">Dispatch Logistics</h3>
                 </div>
 
                 <div className="space-y-2 text-xs">
@@ -668,7 +668,7 @@ export function OrderDetailStatusDialog({
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-dairy-dark">{confirmModal.title}</h3>
+                <h3 className="font-serif font-bold text-base text-primary">{confirmModal.title}</h3>
                 <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                   {confirmModal.description}
                 </p>

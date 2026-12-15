@@ -190,8 +190,8 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
                 router.push(searchResults[0].href);
               }
             }}
-            placeholder="Search order code (YM-2026-...), shop, phone, bill, or item..."
-            className="w-full bg-dairy-surface-low border border-dairy-subtle rounded-xl pl-10 pr-16 py-2 text-xs font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all shadow-inner"
+            placeholder="Search orders, shops, phones, bills, or products..."
+            className="w-full bg-dairy-surface-low border border-dairy-subtle rounded-xl pl-10 pr-16 py-2 text-xs font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all"
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {searchQuery ? (
@@ -303,7 +303,7 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
         </Link>
 
         {/* IST Clock */}
-        <div className="hidden 2xl:flex items-center gap-1.5 text-xs text-muted-foreground font-mono bg-dairy-surface-low px-2.5 py-1.5 rounded-xl border border-dairy-subtle">
+        <div className="hidden 2xl:flex items-center gap-1.5 text-xs text-muted-foreground font-sans tabular-nums bg-dairy-surface-low px-3 py-1.5 rounded-xl border border-dairy-subtle">
           <Clock className="h-3.5 w-3.5 text-primary" />
           <span>{time || "05:00:00 PM"} IST</span>
         </div>

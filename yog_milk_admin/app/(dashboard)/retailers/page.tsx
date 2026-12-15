@@ -250,14 +250,7 @@ export default function RetailersListingPage() {
 
       {/* Page Heading */}
       <PageHeading
-        title="Retail Shops &amp; Approvals"
-        description="Approve new shop accounts, check unpaid cash bills, and manage morning delivery status."
-        badge={
-          <span className="text-[11px] font-bold uppercase tracking-wider text-secondary bg-secondary/10 px-2.5 py-1 rounded-full border border-secondary/20">
-            Shop Accounts
-          </span>
-        }
-        breadcrumbs={[{ label: "Admin", href: "/" }, { label: "Retail Shops" }]}
+        title="Retail Shops"
         actions={
           <div className="flex items-center gap-2">
             <button
@@ -305,7 +298,7 @@ export default function RetailersListingPage() {
       )}
 
       {/* QUICK METRIC FILTER STRIP */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-stretch">
         <button
           type="button"
           onClick={() => {
@@ -313,21 +306,21 @@ export default function RetailersListingPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "p-3.5 rounded-2xl border text-left transition-all shadow-xs",
+            "p-4 rounded-2xl border text-left transition-all shadow-xs h-full flex flex-col justify-between",
             quickFilter === "ALL"
               ? "bg-white border-primary ring-2 ring-primary/20 shadow-sm"
               : "bg-white border-dairy-subtle hover:border-primary/40"
           )}
         >
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>All Retailers</span>
-            <Users className="h-4 w-4 text-muted-foreground" />
+          <div className="flex items-center justify-between gap-2 w-full">
+            <h3 className="font-serif text-sm font-bold text-primary">All Shops</h3>
+            <Users className="h-4 w-4 text-muted-foreground shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-sans text-2xl font-bold text-primary">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-sans tabular-nums text-2xl font-bold text-primary">
               {counts.all}
             </span>
-            <span className="text-[11px] text-muted-foreground font-medium">
+            <span className="text-xs text-muted-foreground font-medium">
               accounts
             </span>
           </div>
@@ -340,22 +333,22 @@ export default function RetailersListingPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "p-3.5 rounded-2xl border text-left transition-all shadow-xs",
+            "p-4 rounded-2xl border text-left transition-all shadow-xs h-full flex flex-col justify-between",
             quickFilter === "APPROVED"
               ? "bg-white border-emerald-500 ring-2 ring-emerald-300 shadow-sm"
               : "bg-white border-dairy-subtle hover:border-emerald-400"
           )}
         >
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Active</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <div className="flex items-center justify-between gap-2 w-full">
+            <h3 className="font-serif text-sm font-bold text-primary">Active</h3>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-sans text-2xl font-bold text-primary">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-sans tabular-nums text-2xl font-bold text-primary">
               {counts.approved}
             </span>
-            <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded-md font-mono">
-              Dawn Active
+            <span className="text-xs text-emerald-700 font-semibold">
+              Ordering enabled
             </span>
           </div>
         </button>
@@ -367,21 +360,21 @@ export default function RetailersListingPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "p-3.5 rounded-2xl border text-left transition-all shadow-xs",
+            "p-4 rounded-2xl border text-left transition-all shadow-xs h-full flex flex-col justify-between",
             quickFilter === "SUSPENDED"
               ? "bg-white border-blue-500 ring-2 ring-blue-300 shadow-sm"
               : "bg-white border-dairy-subtle hover:border-primary/40"
           )}
         >
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>On hold</span>
-            <PauseCircle className="h-4 w-4 text-muted-foreground" />
+          <div className="flex items-center justify-between gap-2 w-full">
+            <h3 className="font-serif text-sm font-bold text-primary">On Hold</h3>
+            <PauseCircle className="h-4 w-4 text-muted-foreground shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-sans text-2xl font-bold text-primary">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-sans tabular-nums text-2xl font-bold text-primary">
               {counts.suspended}
             </span>
-            <span className="text-[11px] text-muted-foreground font-medium">
+            <span className="text-xs text-muted-foreground font-medium">
               paused
             </span>
           </div>
@@ -394,22 +387,22 @@ export default function RetailersListingPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "p-3.5 rounded-2xl border text-left transition-all shadow-xs",
+            "p-4 rounded-2xl border text-left transition-all shadow-xs h-full flex flex-col justify-between",
             quickFilter === "BLOCKED"
               ? "bg-rose-50/70 border-rose-400 ring-2 ring-rose-300"
               : "bg-rose-50/40 border-rose-300 hover:border-rose-400"
           )}
         >
-          <div className="flex items-center justify-between text-xs font-bold text-rose-800">
-            <span>Payment blocked</span>
-            <Lock className="h-4 w-4 text-rose-600" />
+          <div className="flex items-center justify-between gap-2 w-full">
+            <h3 className="font-serif text-sm font-bold text-rose-900">Payment Blocked</h3>
+            <Lock className="h-4 w-4 text-rose-600 shrink-0" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-sans text-2xl font-bold text-rose-700">
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-sans tabular-nums text-2xl font-bold text-rose-700">
               {counts.blocked}
             </span>
-            <span className="text-[10px] bg-rose-100 text-rose-900 font-bold px-1.5 py-0.5 rounded-md font-mono">
-              Rule 4.4
+            <span className="text-xs text-rose-800 font-medium">
+              unpaid balance
             </span>
           </div>
         </button>
