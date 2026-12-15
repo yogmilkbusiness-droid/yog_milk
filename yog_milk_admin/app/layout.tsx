@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Philosopher, Afacad } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
+const philosopher = Philosopher({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  weight: ["400", "700"],
+  variable: "--font-philosopher",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const afacad = Afacad({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-afacad",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -26,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+    <html lang="en" className={`${philosopher.variable} ${afacad.variable}`}>
       <body className="font-sans bg-dairy-surface text-dairy-dark antialiased">
         {children}
       </body>

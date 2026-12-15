@@ -48,7 +48,7 @@ export function MetricCard({
         )}
       </CardHeader>
       <CardContent>
-        <div className="font-serif text-2xl font-bold tracking-tight text-primary">
+        <div className="font-sans text-2xl font-bold tracking-tight text-primary">
           {value}
         </div>
         <div className="flex items-center gap-2 mt-1.5 flex-wrap">

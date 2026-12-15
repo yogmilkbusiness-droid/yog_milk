@@ -1,0 +1,76 @@
+diff --git a/node_modules/next/dist/build/swc/index.js b/node_modules/next/dist/build/swc/index.js
+index 2ae6e64..3eaa011 100644
+--- a/node_modules/next/dist/build/swc/index.js
++++ b/node_modules/next/dist/build/swc/index.js
+@@ -279,6 +279,12 @@ async function loadBindings(useWasmBinary = false) {
+                 }
+             }
+             attempts = attempts.concat(a);
++            if (!disableWasmFallback) {
++                const wasmFallbackBindings = await tryLoadWasmWithFallback(attempts);
++                if (wasmFallbackBindings) {
++                    return resolve(wasmFallbackBindings);
++                }
++            }
+         }
+         logLoadFailure(attempts, true);
+     });
+@@ -683,14 +689,14 @@ async function loadWasm(importPath = "") {
+         "@next/swc-wasm-web"
+     ]){
+         try {
+-            let pkgPath = pkg;
+-            if (importPath) {
+-                // the import path must be exact when not in node_modules
+-                pkgPath = _path.default.join(importPath, pkg, "wasm.js");
+-            }
+-            let bindings = await import((0, _url.pathToFileURL)(pkgPath).toString());
++            // Only convert explicit filesystem paths to file:// URLs; bare package
++            // names must be resolved directly from node_modules.
++            const target = importPath ? (0, _url.pathToFileURL)(_path.default.join(importPath, pkg, "wasm.js")).toString() : pkg;
++            let bindings = await import(target);
+             if (pkg === "@next/swc-wasm-web") {
+                 bindings = await bindings.default();
++            } else if (bindings && bindings.default && !bindings.transformSync) {
++                bindings = bindings.default;
+             }
+             infoLog("next-swc build: wasm build @next/swc-wasm-web");
+             // Note wasm binary does not support async intefaces yet, all async
+diff --git a/node_modules/next/dist/esm/build/swc/index.js b/node_modules/next/dist/esm/build/swc/index.js
+index 1a89315..4f6b3ef 100644
+--- a/node_modules/next/dist/esm/build/swc/index.js
++++ b/node_modules/next/dist/esm/build/swc/index.js
+@@ -161,6 +161,12 @@ export async function loadBindings(useWasmBinary = false) {
+                 }
+             }
+             attempts = attempts.concat(a);
++            if (!disableWasmFallback) {
++                const wasmFallbackBindings = await tryLoadWasmWithFallback(attempts);
++                if (wasmFallbackBindings) {
++                    return resolve(wasmFallbackBindings);
++                }
++            }
+         }
+         logLoadFailure(attempts, true);
+     });
+@@ -565,14 +571,14 @@ async function loadWasm(importPath = "") {
+         "@next/swc-wasm-web"
+     ]){
+         try {
+-            let pkgPath = pkg;
+-            if (importPath) {
+-                // the import path must be exact when not in node_modules
+-                pkgPath = path.join(importPath, pkg, "wasm.js");
+-            }
+-            let bindings = await import(pathToFileURL(pkgPath).toString());
++            // Only convert explicit filesystem paths to file:// URLs; bare package
++            // names must be resolved directly from node_modules.
++            const target = importPath ? pathToFileURL(path.join(importPath, pkg, "wasm.js")).toString() : pkg;
++            let bindings = await import(target);
+             if (pkg === "@next/swc-wasm-web") {
+                 bindings = await bindings.default();
++            } else if (bindings && bindings.default && !bindings.transformSync) {
++                bindings = bindings.default;
+             }
+             infoLog("next-swc build: wasm build @next/swc-wasm-web");
+             // Note wasm binary does not support async intefaces yet, all async

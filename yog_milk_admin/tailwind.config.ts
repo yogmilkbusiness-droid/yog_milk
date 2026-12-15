@@ -119,10 +119,17 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        serif: ["var(--font-playfair)", "Playfair Display", "Georgia", "serif"],
+        serif: ["var(--font-philosopher)", "Philosopher", "Georgia", "serif"],
         sans: [
-          "var(--font-jakarta)",
-          "Plus Jakarta Sans",
+          "var(--font-afacad)",
+          "Afacad",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
+        mono: [
+          "var(--font-afacad)",
+          "Afacad",
           "system-ui",
           "-apple-system",
           "sans-serif",

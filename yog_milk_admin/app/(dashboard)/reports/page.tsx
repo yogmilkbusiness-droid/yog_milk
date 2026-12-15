@@ -255,7 +255,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
               </span>
             </div>
             <div className="text-xs text-blue-200/80">Total Order Value (Non-GST Direct)</div>
-            <div className="text-3xl font-serif font-bold text-white mt-1 tracking-tight">
+            <div className="text-3xl font-sans font-bold text-white mt-1 tracking-tight">
               {formatCurrency(analytics.totalOrderValue)}
             </div>
           </div>
@@ -291,7 +291,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
               </span>
             </div>
             <div className="text-xs text-emerald-100/80">Payments Collected & Reconciled</div>
-            <div className="text-3xl font-serif font-bold text-white mt-1 tracking-tight">
+            <div className="text-3xl font-sans font-bold text-white mt-1 tracking-tight">
               {formatCurrency(analytics.totalPaymentsCollected)}
             </div>
           </div>
@@ -327,7 +327,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
               </span>
             </div>
             <div className="text-xs text-[#ffdbc8]/80">Outstanding Balance (Pending Settling)</div>
-            <div className="text-3xl font-serif font-bold text-[#ffdbc8] mt-1 tracking-tight">
+            <div className="text-3xl font-sans font-bold text-[#ffdbc8] mt-1 tracking-tight">
               {formatCurrency(analytics.totalPendingBalance)}
             </div>
           </div>
@@ -668,7 +668,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <span className="text-slate-500 text-[11px]">Delivered On Time</span>
-                <div className="text-2xl font-serif font-bold text-emerald-700">
+                <div className="text-2xl font-sans font-bold text-emerald-700">
                   {analytics.onTimeDawnDispatches} Orders
                 </div>
                 <span className="text-[10px] text-emerald-600 font-semibold">
@@ -678,7 +678,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <span className="text-slate-500 text-[11px]">Delivery Issues</span>
-                <div className="text-2xl font-serif font-bold text-rose-700">
+                <div className="text-2xl font-sans font-bold text-rose-700">
                   {analytics.failedDispatches} Orders
                 </div>
                 <span className="text-[10px] text-slate-400">Checked by team</span>
@@ -686,7 +686,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1 col-span-2">
                 <span className="text-slate-500 text-[11px]">Overall Delivery Completion Rate</span>
-                <div className="text-3xl font-serif font-bold text-[#051256]">
+                <div className="text-3xl font-sans font-bold text-[#051256]">
                   {analytics.deliveryCompletionRate}%
                 </div>
                 <p className="text-[11px] text-slate-500">
