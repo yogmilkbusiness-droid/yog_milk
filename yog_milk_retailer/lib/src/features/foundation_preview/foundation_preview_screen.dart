@@ -52,7 +52,7 @@ class _FoundationPreviewScreenState
               l10n.appTitle,
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 letterSpacing: 0.5,
               ),
             ),
@@ -83,7 +83,7 @@ class _FoundationPreviewScreenState
                 Text(
                   'YOG MILK Retailer Android Application',
                   style: AppTypography.headlineSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -229,7 +229,7 @@ class _FoundationPreviewScreenState
             prefixIcon: Icon(
               Icons.storefront_outlined,
               size: 20,
-              color: AppColors.primary,
+              color: AppColors.secondary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -458,7 +458,7 @@ class _FoundationPreviewScreenState
       title,
       style: AppTypography.titleMedium.copyWith(
         fontWeight: FontWeight.w700,
-        color: AppColors.primary,
+        color: AppColors.textPrimary,
         letterSpacing: 0.2,
       ),
     );
@@ -478,7 +478,7 @@ class _FoundationPreviewScreenState
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x05051256),
+            color: Color(0x052B2118),
             blurRadius: 6,
             offset: Offset(0, 2),
           ),
@@ -510,7 +510,7 @@ class _FoundationPreviewScreenState
                   child: Text(
                     badge,
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.onPrimaryContainer,
                       fontSize: 10,
                     ),
                   ),
@@ -561,12 +561,12 @@ class _FoundationPreviewScreenState
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.language, size: 16, color: AppColors.primary),
+            const Icon(Icons.language, size: 16, color: AppColors.secondary),
             const SizedBox(width: AppSpacing.xs),
             Text(
               currentLocale.languageCode.toUpperCase(),
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),

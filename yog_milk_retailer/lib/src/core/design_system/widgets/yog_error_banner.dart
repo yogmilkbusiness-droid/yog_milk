@@ -27,7 +27,7 @@ class YogErrorBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.statusErrorContainer,
         borderRadius: AppRadius.radiusMd,
-        border: Border.all(color: const Color(0xFFFECACA), width: 1.2),
+        border: Border.all(color: AppColors.statusErrorBorder, width: 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

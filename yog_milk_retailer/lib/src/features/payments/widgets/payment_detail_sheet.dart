@@ -37,17 +37,17 @@ class PaymentDetailSheet {
             padding: const EdgeInsets.all(AppSpacing.base),
             decoration: BoxDecoration(
               color: isSettled
-                  ? const Color(0xFFF0FDF4)
+                  ? AppColors.statusSuccessContainer
                   : isPending
-                      ? AppColors.surfaceVedic
+                      ? AppColors.statusWarningContainer
                       : AppColors.statusErrorContainer,
               borderRadius: AppRadius.radiusLg,
               border: Border.all(
                 color: isSettled
-                    ? const Color(0xFFBBF7D0)
+                    ? AppColors.statusSuccessBorder
                     : isPending
-                        ? const Color(0xFFFFDBC8)
-                        : const Color(0xFFFECACA),
+                        ? AppColors.statusWarningBorder
+                        : AppColors.statusErrorBorder,
               ),
             ),
             child: Row(
@@ -70,7 +70,7 @@ class PaymentDetailSheet {
                       '₹${payment.amount.toStringAsFixed(2)}',
                       style: AppTypography.headlineMedium.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: isFailed ? AppColors.statusError : AppColors.primary,
+                        color: isFailed ? AppColors.statusError : AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -124,7 +124,7 @@ class PaymentDetailSheet {
               decoration: BoxDecoration(
                 color: AppColors.statusErrorContainer,
                 borderRadius: AppRadius.radiusMd,
-                border: Border.all(color: const Color(0xFFFECACA)),
+                border: Border.all(color: AppColors.statusErrorBorder),
               ),
               child: Row(
                 children: [
@@ -285,7 +285,7 @@ class PaymentDetailSheet {
               value,
               style: (isMonospace ? AppTypography.titleSmall : AppTypography.bodySmall).copyWith(
                 fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-                color: valueColor ?? AppColors.primary,
+                color: valueColor ?? AppColors.textPrimary,
                 fontFamily: isMonospace ? 'monospace' : null,
               ),
             ),

@@ -44,7 +44,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                 Text(
                   'Order Placed Successfully',
                   style: AppTypography.titleLarge.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -68,19 +68,19 @@ class OrderSuccessScreen extends ConsumerWidget {
         elevation: 0.5,
         leading: const Icon(
           Icons.spa_rounded,
-          color: AppColors.primary,
+          color: AppColors.secondary,
           size: 22,
         ),
         title: Text(
           'Yog Milk',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
             tooltip: 'Close to Home',
             onPressed: () => context.go('/home'),
           ),
@@ -128,7 +128,7 @@ class OrderSuccessScreen extends ConsumerWidget {
           Text(
             'Order Placed for Dawn Delivery!',
             style: AppTypography.headlineMedium.copyWith(
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w800,
             ),
             textAlign: TextAlign.center,
@@ -153,7 +153,7 @@ class OrderSuccessScreen extends ConsumerWidget {
               border: Border.all(color: AppColors.borderSubtle),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x06051256),
+                  color: Color(0x062B2118),
                   blurRadius: 8,
                   offset: Offset(0, 2),
                 ),
@@ -179,7 +179,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                       order.orderCode,
                       style: AppTypography.titleLarge.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         letterSpacing: 1.0,
                         fontFamily: 'monospace',
                       ),
@@ -199,8 +199,8 @@ class OrderSuccessScreen extends ConsumerWidget {
                   icon: const Icon(Icons.content_copy_rounded, size: 16),
                   label: const Text('Copy'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    backgroundColor: AppColors.surfaceContainerLow,
+                    foregroundColor: AppColors.textPrimary,
+                    backgroundColor: AppColors.surfaceVedic,
                   ),
                 ),
               ],
@@ -277,7 +277,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                       ),
                       child: const Icon(
                         Icons.location_on_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         size: 20,
                       ),
                     ),
@@ -323,7 +323,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                     Text(
                       '${order.totalUnits} Units (${order.totalCrates} Crates)',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -346,7 +346,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                           '×${item.quantity}',
                           style: AppTypography.bodySmall.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -386,7 +386,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                     Text(
                       '₹${order.totalPayable.toStringAsFixed(2)}',
                       style: AppTypography.titleLarge.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -438,10 +438,10 @@ class OrderSuccessScreen extends ConsumerWidget {
         width: 100,
         height: 100,
         decoration: BoxDecoration(
-          color: const Color(0xFFFBF1DC),
+          color: AppColors.surfaceContainerHigh,
           shape: BoxShape.circle,
           border: Border.all(
-            color: AppColors.secondaryContainer.withValues(alpha: 0.4),
+            color: AppColors.primary,
             width: 2,
           ),
         ),
@@ -450,12 +450,12 @@ class OrderSuccessScreen extends ConsumerWidget {
           children: [
             const Icon(
               Icons.wb_sunny_rounded,
-              color: AppColors.secondary,
+              color: AppColors.primary,
               size: 48,
             ),
             const Icon(
               Icons.water_drop_rounded,
-              color: AppColors.primary,
+              color: AppColors.secondary,
               size: 28,
             ),
             Positioned(
@@ -470,7 +470,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                 ),
                 child: const Icon(
                   Icons.check_rounded,
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   size: 16,
                 ),
               ),
@@ -524,13 +524,13 @@ class OrderSuccessScreen extends ConsumerWidget {
                         const Icon(
                           Icons.task_alt_rounded,
                           size: 12,
-                          color: AppColors.primary,
+                          color: AppColors.secondary,
                         ),
                         const SizedBox(width: 3),
                         Text(
                           order.orderStatusLabel,
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.onPrimaryContainer,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -548,13 +548,13 @@ class OrderSuccessScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 decoration: BoxDecoration(
                   color: isCOD
-                      ? const Color(0xFFFFF3CD)
+                      ? AppColors.statusWarningContainer
                       : AppColors.statusSuccessContainer,
                   borderRadius: AppRadius.radiusMd,
                   border: Border.all(
                     color: isCOD
-                        ? const Color(0xFFFFEEBA)
-                        : AppColors.statusSuccess.withValues(alpha: 0.4),
+                        ? AppColors.statusWarningBorder
+                        : AppColors.statusSuccessBorder,
                   ),
                 ),
                 child: Column(
@@ -563,7 +563,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                       'Payment',
                       style: AppTypography.labelSmall.copyWith(
                         color: isCOD
-                            ? const Color(0xFF856404)
+                            ? AppColors.onStatusWarning
                             : AppColors.onStatusSuccess,
                         fontSize: 9,
                       ),
@@ -578,7 +578,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: isCOD
-                                ? const Color(0xFF856404)
+                                ? AppColors.onStatusWarning
                                 : AppColors.onStatusSuccess,
                           ),
                         ),
@@ -586,7 +586,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                           order.paymentStatusLabel,
                           style: AppTypography.labelSmall.copyWith(
                             color: isCOD
-                                ? const Color(0xFF856404)
+                                ? AppColors.onStatusWarning
                                 : AppColors.onStatusSuccess,
                             fontWeight: FontWeight.w800,
                           ),

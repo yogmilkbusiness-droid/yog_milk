@@ -124,12 +124,12 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
     final bytes = _pdfBytes;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFE2E5F0),
+      backgroundColor: AppColors.statusNeutralContainer,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -139,7 +139,7 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
               l10n.previewInvoiceLabel,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
             ),
             if (inv != null)
@@ -155,12 +155,12 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
         actions: [
           if (bytes != null) ...[
             IconButton(
-              icon: const Icon(Icons.download_rounded, color: AppColors.primary),
+              icon: const Icon(Icons.download_rounded, color: AppColors.textPrimary),
               tooltip: l10n.downloadPdfLabel,
               onPressed: _isSaving ? null : _downloadToDevice,
             ),
             IconButton(
-              icon: const Icon(Icons.share_outlined, color: AppColors.primary),
+              icon: const Icon(Icons.share_outlined, color: AppColors.textPrimary),
               tooltip: l10n.shareInvoiceLabel,
               onPressed: _sharePdf,
             ),
@@ -179,13 +179,13 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Icons.error_outline_rounded,
-                            size: 44, color: Color(0xFFB91C1C)),
+                            size: 44, color: AppColors.statusError),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           l10n.somethingWentWrongLabel,
                           style: AppTypography.titleMedium.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -216,7 +216,7 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
                             l10n.invoiceUnavailableLabel,
                             style: AppTypography.titleMedium.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),

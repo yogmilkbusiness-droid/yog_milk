@@ -39,13 +39,13 @@ class YogOrderCard extends StatelessWidget {
         borderRadius: AppRadius.radiusLg,
         border: Border.all(
           color: isPaymentPending
-              ? const Color(0xFFFDE68A)
+              ? AppColors.statusWarningBorder
               : AppColors.borderSubtle,
           width: 1.2,
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -71,7 +71,7 @@ class YogOrderCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleSmall.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Text(

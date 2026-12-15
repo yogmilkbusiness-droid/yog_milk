@@ -86,7 +86,7 @@ class YogStatusBadge extends StatelessWidget {
         return const _StatusVisuals(
           backgroundColor: AppColors.statusSuccessContainer,
           textColor: AppColors.onStatusSuccess,
-          borderColor: Color(0xFF86EFAC),
+          borderColor: AppColors.statusSuccessBorder,
           dotColor: AppColors.statusSuccess,
         );
 
@@ -99,7 +99,7 @@ class YogStatusBadge extends StatelessWidget {
         return const _StatusVisuals(
           backgroundColor: AppColors.statusWarningContainer,
           textColor: AppColors.onStatusWarning,
-          borderColor: Color(0xFFFDE68A),
+          borderColor: AppColors.statusWarningBorder,
           dotColor: AppColors.statusWarning,
         );
 
@@ -111,7 +111,7 @@ class YogStatusBadge extends StatelessWidget {
         return const _StatusVisuals(
           backgroundColor: AppColors.statusInfoContainer,
           textColor: AppColors.onStatusInfo,
-          borderColor: Color(0xFFBFDBFE),
+          borderColor: AppColors.statusInfoBorder,
           dotColor: AppColors.statusInfo,
         );
 
@@ -125,7 +125,7 @@ class YogStatusBadge extends StatelessWidget {
         return const _StatusVisuals(
           backgroundColor: AppColors.statusErrorContainer,
           textColor: AppColors.onStatusError,
-          borderColor: Color(0xFFFECACA),
+          borderColor: AppColors.statusErrorBorder,
           dotColor: AppColors.statusError,
         );
 
@@ -136,7 +136,7 @@ class YogStatusBadge extends StatelessWidget {
         return const _StatusVisuals(
           backgroundColor: AppColors.statusNeutralContainer,
           textColor: AppColors.onStatusNeutral,
-          borderColor: Color(0xFFE5E7EB),
+          borderColor: AppColors.statusNeutralBorder,
           dotColor: AppColors.statusNeutral,
         );
     }

@@ -58,7 +58,7 @@ class CrateQuantityStepper extends StatelessWidget {
                   '$quantity',
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -107,7 +107,7 @@ class CrateQuantityStepper extends StatelessWidget {
         child: Icon(
           icon,
           size: 20,
-          color: isEnabled ? AppColors.primary : AppColors.textMuted,
+          color: isEnabled ? AppColors.secondary : AppColors.textDisabled,
         ),
       ),
     );

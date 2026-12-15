@@ -33,19 +33,19 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
     final analytics = ref.watch(purchaseAnalyticsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCF9F3),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFCF9F3),
+        backgroundColor: AppColors.background,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.myPurchases,
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -58,7 +58,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               border: Border.all(color: AppColors.borderSubtle),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x06051256),
+                  color: Color(0x062B2118),
                   blurRadius: 4,
                   offset: Offset(0, 1),
                 ),
@@ -77,7 +77,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   analytics.monthlyOverview.period,
                   style: AppTypography.labelSmall.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const Icon(
@@ -168,7 +168,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 title: 'This Month',
                 value: '₹${overview.totalSpend.toStringAsFixed(0)}',
                 badgeText: overview.growthNote,
-                badgeColor: const Color(0xFF2E7D32),
+                badgeColor: AppColors.statusSuccess,
                 badgeIcon: Icons.trending_up_rounded,
               ),
             ),
@@ -188,7 +188,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 title: 'Avg Drop',
                 value: '₹${overview.avgDrop.toStringAsFixed(0)}',
                 badgeText: '100% Pure',
-                badgeColor: AppColors.primary,
+                badgeColor: AppColors.secondary,
                 badgeIcon: Icons.spa_rounded,
               ),
             ),
@@ -213,7 +213,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 6,
             offset: Offset(0, 2),
           ),
@@ -241,7 +241,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               value,
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w900,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 letterSpacing: -0.5,
               ),
             ),
@@ -284,7 +284,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -301,7 +301,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   children: [
                     const Icon(
                       Icons.account_balance_wallet_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 6),
@@ -310,7 +310,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                         l10n.settlementRatio,
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -323,13 +323,13 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.secondaryContainerAmber.withValues(alpha: 0.4),
+                    color: AppColors.statusWarningContainer,
                     borderRadius: AppRadius.radiusPill,
                   ),
                   child: Text(
                     '${summary.pendingOrdersCount} Pending COD',
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.secondary,
+                      color: AppColors.onStatusWarning,
                       fontWeight: FontWeight.w800,
                       fontSize: 10,
                     ),
@@ -348,12 +348,12 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 children: [
                   Expanded(
                     flex: (summary.clearedPercent * 100).toInt().clamp(5, 100),
-                    child: Container(color: const Color(0xFF2E7D32)),
+                    child: Container(color: AppColors.statusSuccess),
                   ),
                   if (summary.pendingPercent > 0)
                     Expanded(
                       flex: (summary.pendingPercent * 100).toInt().clamp(1, 95),
-                      child: Container(color: AppColors.secondary),
+                      child: Container(color: AppColors.primary),
                     ),
                 ],
               ),
@@ -375,7 +375,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     width: 8,
                     height: 8,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2E7D32),
+                      color: AppColors.statusSuccess,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -385,7 +385,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       'Cleared (Online): ₹${summary.clearedAmount.toStringAsFixed(0)}',
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -480,7 +480,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       l10n.weeklySpendRhythm,
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -494,7 +494,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.bar_chart_rounded, color: AppColors.primary),
+              const Icon(Icons.bar_chart_rounded, color: AppColors.secondary),
             ],
           ),
           const SizedBox(height: 16),
@@ -511,7 +511,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       '₹${(p.amount / 1000).toStringAsFixed(1)}k',
                       style: AppTypography.labelSmall.copyWith(
                         fontWeight: p.isCurrent ? FontWeight.w800 : FontWeight.w600,
-                        color: p.isCurrent ? AppColors.primary : AppColors.textMuted,
+                        color: p.isCurrent ? AppColors.textPrimary : AppColors.textMuted,
                         fontSize: 9.5,
                       ),
                     ),
@@ -522,7 +522,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       decoration: BoxDecoration(
                         color: p.isCurrent
                             ? AppColors.primary
-                            : AppColors.primaryContainerNavy.withValues(alpha: 0.15),
+                            : AppColors.primaryContainer,
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(6),
                         ),
@@ -533,7 +533,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       p.label,
                       style: AppTypography.labelSmall.copyWith(
                         fontWeight: p.isCurrent ? FontWeight.w800 : FontWeight.w600,
-                        color: p.isCurrent ? AppColors.primary : AppColors.textSecondary,
+                        color: p.isCurrent ? AppColors.textPrimary : AppColors.textSecondary,
                         fontSize: 10,
                       ),
                     ),
@@ -568,14 +568,14 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.eco_rounded, color: AppColors.primary, size: 18),
+                    const Icon(Icons.eco_rounded, color: AppColors.secondary, size: 18),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         l10n.topStaples,
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -619,9 +619,9 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFCF9F3),
+        color: AppColors.surfaceVedic,
         borderRadius: AppRadius.radiusMd,
-        border: Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.6)),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Row(
         children: [
@@ -649,7 +649,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   stat.productName,
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -672,13 +672,13 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 '${stat.totalQuantity} ${stat.unit}',
                 style: AppTypography.titleSmall.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                 decoration: BoxDecoration(
-                  color: AppColors.secondaryContainerAmber.withValues(alpha: 0.3),
+                  color: AppColors.surfaceContainerHigh,
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
@@ -714,7 +714,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 'Recent Drops & History',
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -762,7 +762,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       order.orderCode,
                       style: AppTypography.titleSmall.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -803,7 +803,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     '₹${order.totalPayable.toStringAsFixed(2)}',
                     style: AppTypography.titleSmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -815,14 +815,14 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     Text(
                       'Track Drop',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const Icon(
                       Icons.chevron_right_rounded,
                       size: 16,
-                      color: AppColors.primary,
+                      color: AppColors.secondary,
                     ),
                   ],
                 ),
@@ -839,15 +839,15 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: const Color(0xFFFBF1DC),
+        color: AppColors.surfaceContainerHigh,
         borderRadius: AppRadius.radiusLg,
-        border: Border.all(color: const Color(0xFFE7E2D6)),
+        border: Border.all(color: AppColors.borderOutline),
       ),
       child: Row(
         children: [
           const Icon(
             Icons.verified_user_rounded,
-            color: Color(0xFFC9A03D),
+            color: AppColors.secondary,
             size: 24,
           ),
           const SizedBox(width: 10),
@@ -859,7 +859,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   'PURE FARM ORIGIN',
                   style: AppTypography.labelSmall.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -928,7 +928,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               'No Purchases Recorded Yet',
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -944,7 +944,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               onPressed: () => context.go('/catalog'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.onPrimary,
                 shape: const StadiumBorder(),
               ),
               child: const Text('Browse Dairy Catalog'),

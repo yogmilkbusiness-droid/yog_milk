@@ -32,14 +32,14 @@ class _AddressManagementScreenState
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.deliveryAddresses,
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -50,10 +50,10 @@ class _AddressManagementScreenState
           Container(
             padding: const EdgeInsets.all(AppSpacing.base),
             decoration: BoxDecoration(
-              color: AppColors.secondaryContainerAmber.withValues(alpha: 0.25),
+              color: AppColors.surfaceContainerHigh,
               borderRadius: AppRadius.radiusLg,
               border: Border.all(
-                color: AppColors.secondaryContainerAmber.withValues(alpha: 0.6),
+                color: AppColors.primary,
               ),
             ),
             child: Row(
@@ -102,7 +102,7 @@ class _AddressManagementScreenState
           YogButton(
             label: l10n.addNewAddress,
             icon: const Icon(Icons.add_location_alt_rounded,
-                size: 18, color: AppColors.primary),
+                size: 18, color: AppColors.secondary),
             variant: YogButtonVariant.outline,
             onPressed: () => _showAddEditAddressSheet(context, null),
           ),
@@ -129,7 +129,7 @@ class _AddressManagementScreenState
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -149,7 +149,7 @@ class _AddressManagementScreenState
                           ? Icons.location_on_rounded
                           : Icons.storefront_rounded,
                       color: address.isDefault
-                          ? AppColors.primary
+                          ? AppColors.secondary
                           : AppColors.textMuted,
                       size: 20,
                     ),
@@ -159,7 +159,7 @@ class _AddressManagementScreenState
                         address.title,
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -173,13 +173,13 @@ class _AddressManagementScreenState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainerNavy.withValues(alpha: 0.1),
+                    color: AppColors.surfaceContainerHigh,
                     borderRadius: AppRadius.radiusPill,
                   ),
                   child: Text(
                     'Default Drop',
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.onPrimaryContainer,
                       fontWeight: FontWeight.w800,
                       fontSize: 10,
                     ),
@@ -202,7 +202,7 @@ class _AddressManagementScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFFCF9F3),
+              color: AppColors.surfaceVedic,
               borderRadius: AppRadius.radiusMd,
               border: Border.all(color: AppColors.borderSubtle),
             ),
@@ -301,7 +301,7 @@ class _AddressManagementScreenState
                   child: Text(
                     'Primary 5:30 AM drop destination',
                     style: AppTypography.labelSmall.copyWith(
-                      color: const Color(0xFF2E7D32),
+                      color: AppColors.statusSuccess,
                       fontWeight: FontWeight.w700,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -312,7 +312,7 @@ class _AddressManagementScreenState
                 children: [
                   IconButton(
                     icon: const Icon(Icons.edit_outlined,
-                        size: 18, color: AppColors.primary),
+                        size: 18, color: AppColors.secondary),
                     onPressed: () =>
                         _showAddEditAddressSheet(context, address),
                   ),
@@ -390,7 +390,7 @@ class _AddressManagementScreenState
                       existing == null ? 'Add Delivery Drop Point' : 'Edit Drop Point',
                       style: AppTypography.titleLarge.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -501,7 +501,7 @@ class _AddressManagementScreenState
                         'Set as primary dawn drop point',
                         style: AppTypography.bodySmall.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       controlAffinity: ListTileControlAffinity.leading,

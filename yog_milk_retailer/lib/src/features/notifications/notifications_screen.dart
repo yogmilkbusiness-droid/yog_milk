@@ -52,19 +52,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final totalUnread = notifier.unreadCount;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundMilk,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.surface.withValues(alpha: 0.95),
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.primaryNavy),
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Notifications',
           style: AppTypography.headlineMedium.copyWith(
             fontSize: 20,
-            color: AppColors.primaryNavy,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -91,7 +91,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () => notifier.refresh(),
-        color: AppColors.primaryNavy,
+        color: AppColors.secondary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -116,7 +116,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         height: 84,
                         margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
@@ -143,7 +143,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               : 'Unable to load notifications',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primaryNavy,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -235,9 +235,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: AppColors.infoLightBlue,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.surfaceContainerHigh),
+          border: Border.all(color: AppColors.infoLightBlueBorder),
         ),
         child: Row(
           children: [
@@ -245,7 +245,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               width: 32,
               height: 32,
               decoration: const BoxDecoration(
-                color: Color(0xFFFFDBC8),
+                color: Colors.white,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -260,7 +260,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 TextSpan(
                   text: 'Morning milk deliveries leave the dairy at ',
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: AppColors.onInfoLightBlue,
                     height: 1.3,
                   ),
                   children: const [
@@ -268,7 +268,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       text: '5:30 AM',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryNavy,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     TextSpan(
@@ -342,15 +342,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryNavy : Colors.white,
+          color: isSelected ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.circular(17),
           border: Border.all(
-            color: isSelected ? AppColors.primaryNavy : AppColors.outlineVariant.withValues(alpha: 0.5),
+            color: isSelected
+                ? AppColors.primary
+                : AppColors.borderSubtle,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primaryNavy.withValues(alpha: 0.2),
+                    color: AppColors.primary.withValues(alpha: 0.25),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),
@@ -364,7 +366,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               label,
               style: AppTypography.labelMedium.copyWith(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
+                color: isSelected
+                    ? AppColors.onPrimary
+                    : AppColors.textSecondary,
               ),
             ),
             const SizedBox(width: 6),
@@ -372,7 +376,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.primaryContainerNavy
+                    ? Colors.white.withValues(alpha: 0.45)
                     : AppColors.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -381,7 +385,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 style: AppTypography.labelSmall.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : AppColors.onSurface,
+                  color: isSelected
+                      ? AppColors.onPrimary
+                      : AppColors.onPrimaryContainer,
                 ),
               ),
             ),
@@ -420,7 +426,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     style: AppTypography.titleMedium.copyWith(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryNavy,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -447,12 +453,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: notif.isRead
-              ? AppColors.surfaceContainerHigh
-              : AppColors.secondary.withValues(alpha: 0.3),
+              ? AppColors.borderSubtle
+              : AppColors.primary,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: notif.isRead ? 0.02 : 0.05),
+            color: AppColors.textPrimary.withValues(alpha: notif.isRead ? 0.02 : 0.05),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -493,7 +499,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 fontWeight: notif.isRead ? FontWeight.w600 : FontWeight.bold,
                                 color: notif.isRead
                                     ? AppColors.onSurface
-                                    : AppColors.primaryNavy,
+                                    : AppColors.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -556,7 +562,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     height: 8,
                     margin: const EdgeInsets.only(top: 4),
                     decoration: const BoxDecoration(
-                      color: AppColors.secondaryContainerAmber,
+                      color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
                   )
@@ -586,41 +592,41 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       case NotificationCategory.ordersAndDelivery:
         if (notif.title.toLowerCase().contains('dispatch') || notif.title.toLowerCase().contains('delivery')) {
           icon = Icons.local_shipping_rounded;
-          bgColor = const Color(0xFFFFDBC8);
+          bgColor = AppColors.surfaceContainerHigh;
           iconColor = AppColors.secondary;
         } else {
           icon = Icons.shopping_bag_rounded;
-          bgColor = AppColors.primaryNavy;
-          iconColor = Colors.white;
+          bgColor = AppColors.primary;
+          iconColor = AppColors.onPrimary;
         }
       case NotificationCategory.billing:
         if (notif.title.toLowerCase().contains('invoice') || notif.title.toLowerCase().contains('bill')) {
           icon = Icons.receipt_long_rounded;
-          bgColor = const Color(0xFFDEE0FF);
-          iconColor = AppColors.primaryNavy;
+          bgColor = AppColors.surfaceContainerHigh;
+          iconColor = AppColors.onPrimaryContainer;
         } else {
           icon = Icons.currency_rupee_rounded;
-          bgColor = AppColors.surfaceContainerHigh;
-          iconColor = AppColors.primaryNavy;
+          bgColor = AppColors.statusWarningContainer;
+          iconColor = AppColors.onStatusWarning;
         }
       case NotificationCategory.updates:
         if (notif.title.toLowerCase().contains('schedule') || notif.title.toLowerCase().contains('window')) {
           icon = Icons.schedule_rounded;
-          bgColor = const Color(0xFFFFDF9C);
-          iconColor = const Color(0xFF5B4300);
+          bgColor = AppColors.statusWarningContainer;
+          iconColor = AppColors.onStatusWarning;
         } else if (notif.title.toLowerCase().contains('verified') || notif.title.toLowerCase().contains('account')) {
           icon = Icons.verified_user_rounded;
-          bgColor = const Color(0xFFBBC3FF);
-          iconColor = AppColors.primaryNavy;
+          bgColor = AppColors.infoLightBlue;
+          iconColor = AppColors.onInfoLightBlue;
         } else {
           icon = Icons.spa_rounded;
           bgColor = AppColors.surfaceContainerHigh;
-          iconColor = AppColors.primaryNavy;
+          iconColor = AppColors.secondary;
         }
       case NotificationCategory.all:
         icon = Icons.notifications_rounded;
         bgColor = AppColors.surfaceContainerHigh;
-        iconColor = AppColors.primaryNavy;
+        iconColor = AppColors.secondary;
     }
 
     return Container(
@@ -671,7 +677,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           Text(
             'No notifications here',
             style: AppTypography.headlineMedium.copyWith(
-              color: AppColors.primaryNavy,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 6),

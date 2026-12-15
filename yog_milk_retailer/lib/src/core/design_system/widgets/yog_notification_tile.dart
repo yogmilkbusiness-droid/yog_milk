@@ -32,10 +32,10 @@ class YogNotificationTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: isRead ? Colors.white : AppColors.surfaceContainerLow,
+        color: isRead ? Colors.white : AppColors.surfaceVedic,
         borderRadius: AppRadius.radiusMd,
         border: Border.all(
-          color: isRead ? AppColors.borderSubtle : AppColors.borderOutline,
+          color: isRead ? AppColors.borderSubtle : AppColors.primary,
         ),
       ),
       child: Material(
@@ -84,7 +84,7 @@ class YogNotificationTile extends StatelessWidget {
                               width: 8,
                               height: 8,
                               decoration: const BoxDecoration(
-                                color: AppColors.secondary,
+                                color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -122,7 +122,7 @@ class YogNotificationTile extends StatelessWidget {
       case NotificationType.order:
         return const _TypeConfig(
           icon: Icons.receipt_long_outlined,
-          color: AppColors.primary,
+          color: AppColors.secondary,
         );
       case NotificationType.delivery:
         return const _TypeConfig(

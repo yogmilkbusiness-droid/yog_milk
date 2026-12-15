@@ -6,6 +6,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_bottom_navigation_bar.dart';
+import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/design_system/widgets/yog_product_card.dart';
 import '../../core/mock_engine/auth_controller.dart';
@@ -69,11 +70,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final retailer = authState.profile;
     final area = retailer?.area ?? 'Kothrud, Pune';
 
-    // Filter products by search query, category, fat content, and stock availability
-    final filteredProducts = catalogState.products.where((p) {
+    // Filter approved Cow & Buffalo milk products by search query, category, fat content, and stock availability
+    final approvedProducts = catalogState.retailerProducts;
+    final approvedCategories = catalogState.retailerCategories;
+    final filteredProducts = approvedProducts.where((p) {
       // 1. Category filter
       if (_selectedCategorySlug != 'all') {
-        final category = catalogState.categories
+        final category = approvedCategories
             .cast<CategoryEntity?>()
             .firstWhere(
               (c) => c?.slug == _selectedCategorySlug,
@@ -173,7 +176,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                         horizontal: AppSpacing.base,
                         vertical: AppSpacing.xs,
                       ),
-                      color: AppColors.surfaceContainerLow,
+                      color: AppColors.infoLightBlue,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -184,7 +187,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                   width: 8,
                                   height: 8,
                                   decoration: const BoxDecoration(
-                                    color: AppColors.secondary,
+                                    color: AppColors.statusInfo,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -195,7 +198,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.onInfoLightBlue,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -210,7 +213,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               const Icon(
                                 Icons.location_on_rounded,
                                 size: 14,
-                                color: AppColors.primary,
+                                color: AppColors.onInfoLightBlue,
                               ),
                               const SizedBox(width: 2),
                               Text(
@@ -218,7 +221,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.onInfoLightBlue,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -273,7 +276,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.titleMedium
                                             .copyWith(
-                                              color: AppColors.primary,
+                                              color: AppColors.textPrimary,
                                               fontWeight: FontWeight.w800,
                                             ),
                                       ),
@@ -314,7 +317,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                   IconButton(
                                     icon: const Icon(
                                       Icons.shopping_bag_outlined,
-                                      color: AppColors.primary,
+                                      color: AppColors.textPrimary,
                                     ),
                                     tooltip: 'Cart',
                                     onPressed: () => context.push('/cart'),
@@ -326,13 +329,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: const BoxDecoration(
-                                          color: AppColors.secondary,
+                                          color: AppColors.primary,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Text(
                                           '${cartState.itemCount}',
                                           style: const TextStyle(
-                                            color: Colors.white,
+                                            color: AppColors.onPrimary,
                                             fontSize: 9,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -418,10 +421,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 decoration: BoxDecoration(
                                   color: _hasActiveSheetFilters
                                       ? AppColors.primary
-                                      : AppColors.surfaceContainerLow,
+                                      : AppColors.surfaceVedic,
                                   borderRadius: AppRadius.radiusLg,
                                   border: Border.all(
-                                    color: AppColors.borderSubtle,
+                                    color: _hasActiveSheetFilters
+                                        ? AppColors.primary
+                                        : AppColors.borderSubtle,
                                   ),
                                 ),
                                 child: IconButton(
@@ -430,8 +435,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                     Icons.tune_rounded,
                                     size: 20,
                                     color: _hasActiveSheetFilters
-                                        ? Colors.white
-                                        : AppColors.primary,
+                                        ? AppColors.onPrimary
+                                        : AppColors.textPrimary,
                                   ),
                                   onPressed: () =>
                                       _showFilterAndSortSheet(context),
@@ -462,12 +467,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                           term,
                                           style: AppTypography.labelSmall
                                               .copyWith(
-                                                color: AppColors.primary,
+                                                color: AppColors.textPrimary,
                                                 fontSize: 11,
                                               ),
                                         ),
                                         backgroundColor:
-                                            AppColors.surfaceContainerLow,
+                                            AppColors.surfaceVedic,
                                         side: BorderSide.none,
                                         padding: EdgeInsets.zero,
                                         onPressed: () {
@@ -500,9 +505,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           children: [
                             _buildCategoryPill(
                               'all',
-                              'All (${catalogState.products.length})',
+                              'All (${approvedProducts.length})',
                             ),
-                            ...catalogState.categories.map(
+                            ...approvedCategories.map(
                               (c) => _buildCategoryPill(c.slug, c.name),
                             ),
                           ],
@@ -571,7 +576,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 borderRadius: AppRadius.radiusPill,
                               ),
                               child: Text(
-                                '100% Pure A2',
+                                'YogMilk Pure',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.labelSmall.copyWith(
@@ -603,7 +608,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.statusErrorContainer,
                             borderRadius: AppRadius.radiusMd,
-                            border: Border.all(color: const Color(0xFFFECACA)),
+                            border: Border.all(color: AppColors.statusErrorBorder),
                           ),
                           child: Row(
                             children: [
@@ -630,28 +635,39 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     ),
 
                   // 6. Products List / Grid
-                  if (catalogState.isLoading && catalogState.products.isEmpty)
-                    SliverPadding(
-                      padding: const EdgeInsets.all(AppSpacing.base),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => Container(
-                            height: 120,
-                            margin: const EdgeInsets.only(
-                              bottom: AppSpacing.md,
+                  if (catalogState.isLoading && approvedProducts.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.base,
+                          vertical: AppSpacing.lg,
+                        ),
+                        child: Column(
+                          children: [
+                            const Center(child: YogMilkDropLoader(size: 48)),
+                            const SizedBox(height: AppSpacing.md),
+                            ...List.generate(
+                              3,
+                              (_) => Container(
+                                height: 120,
+                                margin: const EdgeInsets.only(
+                                  bottom: AppSpacing.md,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surfaceContainerLow,
+                                  borderRadius: AppRadius.radiusLg,
+                                  border: Border.all(
+                                    color: AppColors.borderSubtle,
+                                  ),
+                                ),
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceContainerLow,
-                              borderRadius: AppRadius.radiusLg,
-                              border: Border.all(color: AppColors.borderSubtle),
-                            ),
-                          ),
-                          childCount: 4,
+                          ],
                         ),
                       ),
                     )
                   else if (catalogState.errorMessage != null &&
-                      catalogState.products.isEmpty)
+                      approvedProducts.isEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -707,6 +723,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             ),
                             child: YogProductCard(
                               title: product.name,
+                              categoryName: product.categoryName,
                               packSize: product.packSize,
                               wholesalePrice: product.wholesalePrice,
                               unitsPerCrate: product.unitsPerCrate,
@@ -753,12 +770,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       borderRadius: AppRadius.radiusPill,
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x33051256),
-                          blurRadius: 18,
-                          offset: Offset(0, 6),
+                          color: Color(0x282B2118),
+                          blurRadius: 16,
+                          offset: Offset(0, 5),
                         ),
                       ],
-                      border: Border.all(color: AppColors.primaryContainer),
+                      border: Border.all(color: AppColors.borderOutline),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -770,12 +787,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.secondary,
+                                  color: Colors.white,
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   Icons.water_drop_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.secondary,
                                   size: 18,
                                 ),
                               ),
@@ -793,7 +810,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.titleSmall
                                                 .copyWith(
-                                                  color: Colors.white,
+                                                  color: AppColors.onPrimary,
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                           ),
@@ -806,8 +823,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.labelSmall
                                                 .copyWith(
-                                                  color:
-                                                      AppColors.secondaryLight,
+                                                  color: AppColors
+                                                      .onPrimaryContainer,
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                           ),
@@ -819,7 +836,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.labelSmall.copyWith(
-                                        color: Colors.white70,
+                                        color: AppColors.onPrimaryContainer,
                                         fontSize: 10,
                                       ),
                                     ),
@@ -837,7 +854,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               child: Text(
                                 '₹${cartState.totalPayable.toStringAsFixed(2)}',
                                 style: AppTypography.titleMedium.copyWith(
-                                  color: Colors.white,
+                                  color: AppColors.onPrimary,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -845,7 +862,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             const SizedBox(width: 4),
                             const Icon(
                               Icons.arrow_forward_rounded,
-                              color: AppColors.secondaryLight,
+                              color: AppColors.onPrimary,
                               size: 18,
                             ),
                           ],
@@ -879,7 +896,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           decoration: BoxDecoration(
             color: isSelected
                 ? AppColors.primary
-                : AppColors.surfaceContainerLow,
+                : AppColors.surfaceVedic,
             borderRadius: AppRadius.radiusPill,
             border: Border.all(
               color: isSelected ? AppColors.primary : AppColors.borderSubtle,
@@ -888,7 +905,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           child: Text(
             label,
             style: AppTypography.labelSmall.copyWith(
-              color: isSelected ? Colors.white : AppColors.textSecondary,
+              color: isSelected
+                  ? AppColors.onPrimary
+                  : AppColors.textSecondary,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
@@ -930,7 +949,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                         Text(
                           'Filter & Sort',
                           style: AppTypography.titleLarge.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         TextButton(

@@ -37,14 +37,14 @@ class BusinessInfoScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.businessInfo,
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -60,7 +60,7 @@ class BusinessInfoScreen extends ConsumerWidget {
               border: Border.all(color: AppColors.borderSubtle),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x06051256),
+                  color: Color(0x062B2118),
                   blurRadius: 8,
                   offset: Offset(0, 2),
                 ),
@@ -72,13 +72,13 @@ class BusinessInfoScreen extends ConsumerWidget {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryContainerNavy,
+                    color: AppColors.primary,
                     borderRadius: AppRadius.radiusLg,
                   ),
                   child: const Center(
                     child: Icon(
                       Icons.storefront_rounded,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       size: 30,
                     ),
                   ),
@@ -92,7 +92,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                         businessName,
                         style: AppTypography.titleLarge.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -105,7 +105,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8F5E9),
+                              color: AppColors.statusSuccessContainer,
                               borderRadius: AppRadius.radiusPill,
                             ),
                             child: Row(
@@ -114,7 +114,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                                 const Icon(
                                   Icons.verified_rounded,
                                   size: 11,
-                                  color: Color(0xFF2E7D32),
+                                  color: AppColors.statusSuccess,
                                 ),
                                 const SizedBox(width: 3),
                                 Flexible(
@@ -124,7 +124,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                                         : 'Active Retailer',
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelSmall.copyWith(
-                                      color: const Color(0xFF2E7D32),
+                                      color: AppColors.onStatusSuccess,
                                       fontWeight: FontWeight.w800,
                                       fontSize: 9.5,
                                     ),
@@ -157,14 +157,14 @@ class BusinessInfoScreen extends ConsumerWidget {
                 Row(
                   children: [
                     const Icon(Icons.badge_outlined,
-                        color: AppColors.primary, size: 18),
+                        color: AppColors.secondary, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Regulatory Credentials',
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -232,9 +232,9 @@ class BusinessInfoScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.base),
             decoration: BoxDecoration(
-              color: const Color(0xFFFBF1DC),
+              color: AppColors.surfaceContainerHigh,
               borderRadius: AppRadius.radiusXl,
-              border: Border.all(color: const Color(0xFFE7E2D6)),
+              border: Border.all(color: AppColors.borderOutline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +252,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                         l10n.taxExemptionTitle,
                         style: AppTypography.titleSmall.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -323,7 +323,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                   textAlign: TextAlign.end,
                   style: AppTypography.bodyMedium.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),

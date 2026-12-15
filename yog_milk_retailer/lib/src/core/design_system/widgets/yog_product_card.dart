@@ -6,11 +6,13 @@ import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 import 'crate_quantity_stepper.dart';
 import 'yog_button.dart';
+import 'yog_dairy_artwork.dart';
 
 /// B2B Wholesale Dairy Product Card.
 /// Implements Stitch visual layout with crate calculations, Fat/SNF tags, and stepper.
 class YogProductCard extends StatelessWidget {
   final String title;
+  final String? categoryName;
   final String packSize;
   final double wholesalePrice;
   final int unitsPerCrate;
@@ -27,6 +29,7 @@ class YogProductCard extends StatelessWidget {
   const YogProductCard({
     super.key,
     required this.title,
+    this.categoryName,
     required this.packSize,
     required this.wholesalePrice,
     required this.unitsPerCrate,
@@ -44,96 +47,129 @@ class YogProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cratePrice = wholesalePrice * unitsPerCrate;
+    final dairyLabel = _resolveDairyLabel();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadius.radiusLg,
-        border: Border.all(
-          color: currentQuantity > 0
-              ? AppColors.primary
-              : AppColors.borderSubtle,
-          width: currentQuantity > 0 ? 1.5 : 1.0,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08051256),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
+    return YogTapFeedback(
+      enabled: onTap != null,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: AppRadius.radiusLg,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.base),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top row: Pack Size badge & Availability
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xxs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerHigh,
-                        borderRadius: AppRadius.radiusPill,
-                      ),
-                      child: Text(
-                        packSize,
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w700,
+          border: Border.all(
+            color: currentQuantity > 0
+                ? AppColors.primary
+                : AppColors.borderSubtle,
+            width: currentQuantity > 0 ? 1.5 : 1.0,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x082B2118),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.radiusLg,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.base),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top row: Dairy Category & Pack Size + Availability
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xxs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceContainerHigh,
+                                borderRadius: AppRadius.radiusPill,
+                              ),
+                              child: Text(
+                                packSize,
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (dairyLabel != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.xxs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.background,
+                                  borderRadius: AppRadius.radiusPill,
+                                  border: Border.all(
+                                    color: AppColors.borderSubtle,
+                                  ),
+                                ),
+                                child: Text(
+                                  dairyLabel,
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.secondary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    ),
-                    if (!isAvailable)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xxs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.statusErrorContainer,
-                          borderRadius: AppRadius.radiusPill,
-                        ),
-                        child: Text(
-                          'Out of Stock',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.onStatusError,
-                            fontWeight: FontWeight.w700,
+                      if (!isAvailable)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xxs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.statusErrorContainer,
+                            borderRadius: AppRadius.radiusPill,
+                          ),
+                          child: Text(
+                            'Out of Stock',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.onStatusError,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-
-                // Product Title + Optional Thumbnail
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (imageUrl != null && imageUrl!.trim().isNotEmpty) ...[
-                      ClipRRect(
-                        borderRadius: AppRadius.radiusMd,
-                        child: CachedNetworkImage(
-                          imageUrl: imageUrl!.trim(),
-                          width: 56,
-                          height: 56,
-                          fit: BoxFit.cover,
-                          placeholder: (_, _) => _buildImageFallback(),
-                          errorWidget: (_, _, _) => _buildImageFallback(),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
                     ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+
+                  // Product Title + Visual Dairy Thumbnail
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (imageUrl != null && imageUrl!.trim().isNotEmpty)
+                        ClipRRect(
+                          borderRadius: AppRadius.radiusMd,
+                          child: CachedNetworkImage(
+                            imageUrl: imageUrl!.trim(),
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            placeholder: (_, _) => _buildImageFallback(),
+                            errorWidget: (_, _, _) => _buildImageFallback(),
+                          ),
+                        )
+                      else
+                        _buildImageFallback(),
+                      const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,7 +254,7 @@ class YogProductCard extends StatelessWidget {
                           height: 36,
                           child: YogButton(
                             label: '+ Crate',
-                            variant: YogButtonVariant.outline,
+                            variant: YogButtonVariant.primary,
                             height: 36,
                             isFullWidth: false,
                             onPressed:
@@ -239,7 +275,7 @@ class YogProductCard extends StatelessWidget {
                           vertical: AppSpacing.xs,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerHigh,
+                          color: AppColors.surfaceDisabled,
                           borderRadius: AppRadius.radiusPill,
                         ),
                         child: Text(
@@ -258,23 +294,34 @@ class YogProductCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 
+  String? _resolveDairyLabel() {
+    final source = '${categoryName ?? ''} $title'.toLowerCase();
+    if (source.contains('buffalo')) return 'Buffalo Milk';
+    if (source.contains('cow')) return 'Cow Milk';
+    return categoryName;
+  }
+
   Widget _buildImageFallback() {
+    final source = '${categoryName ?? ''} $title'.toLowerCase();
+    final variant = source.contains('buffalo')
+        ? YogDairyIllustrationVariant.buffaloMilk
+        : source.contains('cow')
+        ? YogDairyIllustrationVariant.cowMilk
+        : YogDairyIllustrationVariant.milkGlassPour;
     return Container(
-      width: 56,
-      height: 56,
+      width: 64,
+      height: 64,
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: AppColors.surfaceVedic,
         borderRadius: AppRadius.radiusMd,
         border: Border.all(color: AppColors.borderSubtle),
       ),
-      child: const Icon(
-        Icons.local_drink_rounded,
-        color: AppColors.primary,
-        size: 24,
-      ),
+      child: YogDairyIllustration(variant: variant, size: 54),
     );
   }
 }

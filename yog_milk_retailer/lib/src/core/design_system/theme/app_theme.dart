@@ -30,7 +30,7 @@ class AppTheme {
       surfaceContainerLow: AppColors.surfaceContainerLow,
       surfaceContainer: AppColors.surfaceVedic,
       surfaceContainerHigh: AppColors.surfaceContainerHigh,
-      surfaceContainerHighest: const Color(0xFFDCE2FA),
+      surfaceContainerHighest: AppColors.surfaceContainerHighest,
       outline: AppColors.borderOutline,
       outlineVariant: AppColors.borderSubtle,
     );
@@ -64,16 +64,18 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: false,
         titleTextStyle: AppTypography.headlineSmall,
-        iconTheme: IconThemeData(color: AppColors.primary, size: 24),
+        iconTheme: IconThemeData(color: AppColors.textPrimary, size: 24),
       ),
 
       // Card Theme
       cardTheme: CardThemeData(
         color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.radiusLg,
@@ -87,9 +89,13 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
+          disabledBackgroundColor: AppColors.surfaceDisabled,
+          disabledForegroundColor: AppColors.textDisabled,
           minimumSize: const Size(64, 48),
           elevation: 0,
-          textStyle: AppTypography.labelLarge.copyWith(color: Colors.white),
+          textStyle: AppTypography.labelLarge.copyWith(
+            color: AppColors.onPrimary,
+          ),
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
         ),
@@ -98,7 +104,8 @@ class AppTheme {
       // Outlined Button Theme
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textPrimary,
           minimumSize: const Size(64, 48),
           side: const BorderSide(color: AppColors.borderOutline, width: 1.5),
           textStyle: AppTypography.labelLarge,
@@ -110,7 +117,7 @@ class AppTheme {
       // Text Button Theme
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.secondary,
           textStyle: AppTypography.labelLarge,
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusSm),
         ),
@@ -155,6 +162,77 @@ class AppTheme {
         ),
       ),
 
+      // Chip Theme
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.surface,
+        selectedColor: AppColors.primary,
+        disabledColor: AppColors.surfaceDisabled,
+        labelStyle: AppTypography.labelMedium.copyWith(
+          color: AppColors.textPrimary,
+        ),
+        secondaryLabelStyle: AppTypography.labelMedium.copyWith(
+          color: AppColors.onPrimary,
+        ),
+        side: const BorderSide(color: AppColors.borderSubtle),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusPill),
+      ),
+
+      // Switch Theme
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.secondary;
+          }
+          return AppColors.textMuted;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.primaryContainer;
+          }
+          return AppColors.surfaceDisabled;
+        }),
+        trackOutlineColor: WidgetStateProperty.all(AppColors.borderSubtle),
+      ),
+
+      // Checkbox Theme
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.primary;
+          }
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStateProperty.all(AppColors.onPrimary),
+        side: const BorderSide(color: AppColors.borderOutline, width: 1.5),
+      ),
+
+      // Progress Indicator Theme
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.primary,
+        linearTrackColor: AppColors.surfaceContainerHigh,
+      ),
+
+      // Dialog & Bottom Sheet Themes
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+
+      // SnackBar Theme
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.textPrimary,
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: Colors.white,
+        ),
+        actionTextColor: AppColors.primary,
+        behavior: SnackBarBehavior.floating,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
+      ),
+
       // Divider Theme
       dividerTheme: const DividerThemeData(
         color: AppColors.divider,
@@ -162,10 +240,21 @@ class AppTheme {
         space: 1,
       ),
 
+      // Smooth Lightweight Page Transitions
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
+
       // Bottom Navigation Bar Theme
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.primary,
+        selectedItemColor: AppColors.secondary,
         unselectedItemColor: AppColors.textMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 8,

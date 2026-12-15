@@ -35,14 +35,14 @@ class PaymentFailedScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
           onPressed: () => context.go('/cart'),
         ),
         title: Text(
           'Payment Status',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -72,7 +72,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                   Text(
                     'Payment Unsuccessful',
                     style: AppTypography.headlineSmall.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -107,7 +107,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                             Text(
                               'What you can do:',
                               style: AppTypography.titleSmall.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

@@ -7,6 +7,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
+import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/catalog_repository.dart';
@@ -46,7 +47,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_rounded,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
             ),
             onPressed: () => context.pop(),
           ),
@@ -54,7 +55,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         ),
         body: Center(
           child: catalogState.isLoading
-              ? const CircularProgressIndicator(color: AppColors.primary)
+              ? const YogMilkDropLoader(size: 52)
               : Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
@@ -104,14 +105,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           product.name,
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w700,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -138,7 +139,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               IconButton(
                 icon: const Icon(
                   Icons.shopping_bag_outlined,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
                 tooltip: 'Shopping Cart',
                 onPressed: () => context.push('/cart'),
@@ -150,7 +151,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: AppColors.secondary,
+                      color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(
@@ -160,7 +161,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     child: Text(
                       '${cartState.itemCount}',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -220,7 +221,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       width: double.infinity,
       height: 240,
       decoration: BoxDecoration(
-        color: const Color(0xFFFBF1DC), // Authentic Vedic warm cream
+        color: AppColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.borderSubtle),
       ),
@@ -268,7 +269,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           '100% Desi Dairy Sanctuary',
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -283,10 +284,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     color: Colors.white.withValues(alpha: 0.9),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.eco_rounded,
-                    color: AppColors.secondary,
-                    size: 18,
+                  child: ClipOval(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Image.asset(
+                        'assets/images/yog_milk_logo_transparent.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.water_drop_rounded,
+                          color: AppColors.secondary,
+                          size: 16,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -306,12 +316,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       width: 112,
                       height: 112,
                       fit: BoxFit.cover,
-                      placeholder: (_, _) => _buildHeroFallbackIcon(),
-                      errorWidget: (_, _, _) => _buildHeroFallbackIcon(),
+                      placeholder: (_, _) => _buildHeroFallbackIcon(product),
+                      errorWidget: (_, _, _) => _buildHeroFallbackIcon(product),
                     ),
                   )
                 else
-                  _buildHeroFallbackIcon(),
+                  _buildHeroFallbackIcon(product),
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -325,7 +335,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Text(
                     product.packSize,
                     style: AppTypography.labelSmall.copyWith(
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -387,13 +397,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 vertical: 2,
               ),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerHigh,
+                color: AppColors.infoLightBlue,
                 borderRadius: AppRadius.radiusPill,
+                border: Border.all(color: AppColors.infoLightBlueBorder),
               ),
               child: Text(
                 'Dawn Chilled · 4°C',
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.onInfoLightBlue,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -417,7 +428,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.headlineSmall.copyWith(
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -459,7 +470,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             child: Text(
                               '₹${product.wholesalePrice.toStringAsFixed(2)}',
                               style: AppTypography.headlineMedium.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -503,7 +514,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 child: Text(
                   'Bulk Dawn Drop',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -534,7 +545,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 'Quality Standards',
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleSmall.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -599,14 +610,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.spa_rounded, color: AppColors.primary, size: 20),
+              const Icon(Icons.spa_rounded, color: AppColors.secondary, size: 20),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
                   'Farm Origin & Quality',
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.titleMedium.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -665,7 +676,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 Text(
                   'Product Specifications',
                   style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -729,7 +740,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: const Color(0xFFFBF1DC),
+        color: AppColors.surfaceContainerHigh,
         borderRadius: AppRadius.radiusXl,
         border: Border.all(color: AppColors.borderSubtle),
       ),
@@ -761,7 +772,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     Text(
                       'Purity & Lab Guarantee',
                       style: AppTypography.titleSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -796,7 +807,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 Text(
                   'Certificate Stamp: Tested 31 Oct 2026',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -808,26 +819,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildHeroFallbackIcon() {
+  Widget _buildHeroFallbackIcon(ProductEntity product) {
+    final source = '${product.categoryName} ${product.name}'.toLowerCase();
+    final variant = source.contains('buffalo')
+        ? YogDairyIllustrationVariant.buffaloMilk
+        : source.contains('cow')
+        ? YogDairyIllustrationVariant.cowMilk
+        : YogDairyIllustrationVariant.milkBottle;
     return Container(
-      width: 90,
-      height: 90,
+      width: 96,
+      height: 96,
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
+            color: AppColors.textPrimary.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: const Icon(
-        Icons.water_drop_rounded,
-        color: AppColors.primary,
-        size: 52,
-      ),
+      child: YogDairyIllustration(variant: variant, size: 72),
     );
   }
 
@@ -847,8 +861,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x10051256),
-            blurRadius: 16,
+            color: Color(0x0E2B2118),
+            blurRadius: 14,
             offset: Offset(0, -4),
           ),
         ],
@@ -891,7 +905,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             Text(
                               '$_selectedCrates',
                               style: AppTypography.titleMedium.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -942,10 +956,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 content: Text(
                                   'Added $_selectedCrates crates ($totalUnitsToAdd units) to basket!',
                                 ),
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: AppColors.textPrimary,
                                 action: SnackBarAction(
                                   label: 'View Cart',
-                                  textColor: AppColors.secondaryLight,
+                                  textColor: AppColors.primary,
                                   onPressed: () {
                                     context.push('/cart');
                                   },

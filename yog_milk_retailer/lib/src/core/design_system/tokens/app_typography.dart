@@ -158,7 +158,7 @@ class AppTypography {
     fontWeight: FontWeight.w800,
     letterSpacing: -0.5,
     height: 1.2,
-    color: AppColors.primary,
+    color: AppColors.textPrimary,
   );
 
   static const TextStyle metricMedium = TextStyle(
@@ -167,6 +167,6 @@ class AppTypography {
     fontWeight: FontWeight.w700,
     letterSpacing: -0.2,
     height: 1.25,
-    color: AppColors.primary,
+    color: AppColors.textPrimary,
   );
 }

@@ -24,7 +24,7 @@ class YogCategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = isSelected ? AppColors.primary : AppColors.surface;
-    final fg = isSelected ? Colors.white : AppColors.textPrimary;
+    final fg = isSelected ? AppColors.onPrimary : AppColors.textPrimary;
     final border = isSelected ? AppColors.primary : AppColors.borderSubtle;
 
     return Material(
@@ -45,7 +45,7 @@ class YogCategoryChip extends StatelessWidget {
             boxShadow: isSelected
                 ? const [
                     BoxShadow(
-                      color: Color(0x1F051256),
+                      color: Color(0x1AEFA36B),
                       blurRadius: 8,
                       offset: Offset(0, 2),
                     ),
@@ -75,7 +75,7 @@ class YogCategoryChip extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? Colors.white.withValues(alpha: 0.25)
+                        ? Colors.white.withValues(alpha: 0.45)
                         : AppColors.surfaceContainerHigh,
                     borderRadius: AppRadius.radiusPill,
                   ),

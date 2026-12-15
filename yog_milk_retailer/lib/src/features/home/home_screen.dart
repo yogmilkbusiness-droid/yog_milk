@@ -219,7 +219,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -267,7 +267,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             IconButton(
               icon: const Icon(
                 Icons.notifications_outlined,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
               tooltip: 'Notifications',
               onPressed: () => context.push('/notifications'),
@@ -279,13 +279,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: const BoxDecoration(
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     '$unreadNotifs',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
                     ),
@@ -301,7 +301,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             IconButton(
               icon: const Icon(
                 Icons.shopping_bag_outlined,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
               tooltip: 'Morning Basket',
               onPressed: () => context.push('/cart'),
@@ -313,13 +313,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: const BoxDecoration(
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     '$cartItemCount',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
                     ),
@@ -341,12 +341,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -364,7 +364,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const Icon(
                       Icons.wb_sunny_rounded,
                       size: 15,
-                      color: AppColors.secondaryContainer,
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -390,7 +390,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     fontFamily: AppTypography.fontHeading,
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -404,7 +404,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: 2),
                     Expanded(
                       child: Text(
-                        'Fresh from nature to your doorstep in $area',
+                        area,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                           fontSize: 11,
@@ -441,7 +441,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Text(
                   '5:30 AM',
                   style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -454,88 +454,93 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildAnnouncementBanner() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryContainer, AppColors.primary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+    return YogEntrance(
+      child: InkWell(
+        onTap: () => context.push('/catalog'),
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.18),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.base),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceVedic,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFF3D8B8)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.textPrimary.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-            ),
-            child: const Icon(
-              Icons.eco_rounded,
-              color: Color(0xFFFFDF9C),
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondaryContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'FRESH FARM BATCH',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const YogMilkDairyCrest(size: 64),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'FRESH FARM BATCH',
+                        style: TextStyle(
+                          color: AppColors.onPrimary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'YogMilk Cow & Buffalo Milk',
+                      style: AppTypography.titleSmall.copyWith(
+                        fontFamily: AppTypography.fontHeading,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        color: AppColors.textPrimary,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Chilled 4°C dawn dispatch · Order by 5:00 PM',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                        fontSize: 11.5,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Fresh A2 Cow Milk & Pure Desi Ghee',
-                  style: AppTypography.titleSmall.copyWith(
-                    fontFamily: AppTypography.fontHeading,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: Colors.white,
-                    height: 1.25,
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.borderSubtle),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Fresh morning milk packed chilled in clean crates directly from Maharashtra farms. Order before 5:00 PM.',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 11.5,
-                    height: 1.35,
-                  ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: AppColors.secondary,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -560,7 +565,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 const Icon(
                   Icons.history_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.secondary,
                   size: 20,
                 ),
                 const SizedBox(width: AppSpacing.xs),
@@ -568,14 +573,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   'Order Usual (Repeat Last Order)',
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'No past orders yet. Start by adding fresh milk and dairy items from the shop.',
+              'No past orders yet. Browse fresh YogMilk to start ordering.',
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -606,7 +611,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -623,7 +628,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     const Icon(
                       Icons.history_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.secondary,
                       size: 20,
                     ),
                     const SizedBox(width: AppSpacing.xs),
@@ -634,7 +639,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleSmall.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -651,7 +656,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Text(
                   usualOrder.orderCode,
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                     fontFamily: 'monospace',
                     fontSize: 10,
@@ -676,7 +681,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               width: 8,
                               height: 8,
                               decoration: const BoxDecoration(
-                                color: AppColors.primaryContainer,
+                                color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -753,7 +758,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   '₹${usualOrder.totalPayable.toStringAsFixed(2)}',
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -778,16 +783,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isWindowOpen && !hasPendingBlock
-                    ? AppColors.secondaryContainer
-                    : Colors.grey.shade300,
+                    ? AppColors.primary
+                    : AppColors.surfaceDisabled,
                 foregroundColor: isWindowOpen && !hasPendingBlock
-                    ? Colors.white
-                    : Colors.grey.shade600,
+                    ? AppColors.onPrimary
+                    : AppColors.textDisabled,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
-                elevation: isWindowOpen && !hasPendingBlock ? 2 : 0,
+                elevation: 0,
               ),
               onPressed: isWindowOpen && !hasPendingBlock
                   ? () {
@@ -813,7 +818,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildCategoriesSection(CatalogState catalogState) {
-    final categories = catalogState.categories;
+    final categories = catalogState.retailerCategories;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -827,7 +832,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -883,10 +888,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               itemBuilder: (context, index) {
                 final cat = categories[index];
                 final isSelected = cat.slug == _selectedCategorySlug;
+                final isBuffalo = cat.name.toLowerCase().contains('buffalo');
                 return YogCategoryChip(
                   title: cat.name,
                   isSelected: isSelected,
-                  icon: Icons.grain_rounded,
+                  icon: isBuffalo
+                      ? Icons.local_drink_rounded
+                      : Icons.water_drop_rounded,
                   onTap: () {
                     setState(() => _selectedCategorySlug = cat.slug);
                     context.push('/catalog?category=${cat.slug}');
@@ -902,7 +910,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildQuickAddSection(CatalogState catalogState, bool isOrderingOpen) {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
-    final availableList = catalogState.products
+    final availableList = catalogState.retailerProducts
         .where((p) => p.isAvailable)
         .take(3)
         .toList();
@@ -920,7 +928,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -951,7 +959,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 height: 120,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: Colors.white,
                   borderRadius: AppRadius.radiusLg,
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
@@ -1013,6 +1021,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final currentQty = cartState.getQuantity(prod.id);
               return YogProductCard(
                 title: prod.name,
+                categoryName: prod.categoryName,
                 packSize: prod.packSize,
                 wholesalePrice: prod.wholesalePrice,
                 unitsPerCrate: prod.unitsPerCrate,
@@ -1052,7 +1061,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -1064,7 +1073,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Text(
                   'View All Orders',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1135,7 +1144,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -1188,7 +1197,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -1242,7 +1251,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: Colors.white,
         borderRadius: AppRadius.radiusLg,
         border: Border.all(color: AppColors.borderSubtle),
       ),
@@ -1261,7 +1270,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.titleSmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -1277,7 +1286,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Text(
                     'TEST MODE',
                     style: AppTypography.labelSmall.copyWith(
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       fontSize: 9,
                     ),
                   ),
@@ -1333,19 +1342,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       icon: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: AppColors.surfaceVedic,
           borderRadius: AppRadius.radiusPill,
+          border: Border.all(color: AppColors.borderSubtle),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.language, size: 14, color: AppColors.primary),
+            const Icon(Icons.language, size: 14, color: AppColors.secondary),
             const SizedBox(width: 3),
             Text(
               currentLocale.languageCode.toUpperCase(),
               style: AppTypography.labelSmall.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 fontSize: 11,
               ),
             ),

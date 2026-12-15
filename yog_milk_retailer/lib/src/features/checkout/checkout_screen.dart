@@ -95,12 +95,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Row(
           children: [
-            const Icon(Icons.spa_rounded, color: AppColors.primary, size: 20),
+            const Icon(Icons.spa_rounded, color: AppColors.secondary, size: 20),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
@@ -108,7 +108,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -129,14 +129,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               children: [
                 const Icon(
                   Icons.lock_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.onPrimaryContainer,
                   size: 14,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   '256-bit Secure',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -223,7 +223,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -238,7 +238,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             child: Container(
               width: 5,
               decoration: const BoxDecoration(
-                color: AppColors.secondary,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.horizontal(left: Radius.circular(8)),
               ),
             ),
@@ -301,7 +301,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       Text(
                         'Tomorrow Morning · 5:30 AM – 7:00 AM',
                         style: AppTypography.titleMedium.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -360,7 +360,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 child: Text(
                   'Change',
                   style: AppTypography.labelMedium.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -401,14 +401,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+              color: AppColors.infoLightBlue,
               borderRadius: AppRadius.radiusMd,
+              border: Border.all(color: AppColors.infoLightBlueBorder),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.ac_unit_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.onInfoLightBlue,
                   size: 16,
                 ),
                 const SizedBox(width: 6),
@@ -416,7 +417,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   child: Text(
                     'Cold-chain insulated crate drop configured at 4°C',
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.onInfoLightBlue,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -440,7 +441,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               'Select Payment Option',
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
             ),
             Text(
@@ -473,7 +474,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               boxShadow: _selectedPaymentMethod == 'ONLINE'
                   ? const [
                       BoxShadow(
-                        color: Color(0x12051256),
+                        color: Color(0x14EFA36B),
                         blurRadius: 10,
                         offset: Offset(0, 3),
                       ),
@@ -517,7 +518,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         'Pay Online (UPI, Cards, Netbanking)',
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -590,7 +591,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               boxShadow: _selectedPaymentMethod == 'COD'
                   ? const [
                       BoxShadow(
-                        color: Color(0x12051256),
+                        color: Color(0x14EFA36B),
                         blurRadius: 10,
                         offset: Offset(0, 3),
                       ),
@@ -657,7 +658,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             child: Text(
                               'Offline Handover',
                               style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.onPrimaryContainer,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 10,
                               ),
@@ -704,7 +705,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       child: Text(
         label,
         style: AppTypography.labelSmall.copyWith(
-          color: AppColors.primary,
+          color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 10,
         ),
@@ -738,7 +739,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     children: [
                       const Icon(
                         Icons.receipt_long_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         size: 20,
                       ),
                       const SizedBox(width: AppSpacing.xs),
@@ -748,7 +749,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           Text(
                             'Order Summary (${cart.itemCount} items · ${cart.totalUnits} units)',
                             style: AppTypography.titleMedium.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -824,7 +825,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 '₹${item.lineTotal.toStringAsFixed(2)}',
                                 style: AppTypography.titleSmall.copyWith(
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                               Text(
@@ -894,7 +895,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerHigh.withValues(alpha: 0.5),
+        color: AppColors.surfaceContainerHigh,
         borderRadius: AppRadius.radiusLg,
         border: Border.all(color: AppColors.borderSubtle),
       ),
@@ -914,7 +915,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 Text(
                   '100% Single-Origin A2 Vedic Dairy Batch',
                   style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -952,8 +953,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x10051256),
-            blurRadius: 16,
+            color: Color(0x0E2B2118),
+            blurRadius: 14,
             offset: Offset(0, -4),
           ),
         ],
@@ -984,7 +985,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         child: Text(
                           '₹${cart.totalPayable.toStringAsFixed(2)}',
                           style: AppTypography.headlineSmall.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -1190,7 +1191,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'Edit Delivery Address',
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 IconButton(

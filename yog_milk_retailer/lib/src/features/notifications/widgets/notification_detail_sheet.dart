@@ -98,7 +98,7 @@ class NotificationDetailSheet extends ConsumerWidget {
             notification.title,
             style: AppTypography.headlineMedium.copyWith(
               fontSize: 20,
-              color: AppColors.primaryNavy,
+              color: AppColors.textPrimary,
               height: 1.25,
             ),
           ),
@@ -130,9 +130,9 @@ class NotificationDetailSheet extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+              color: AppColors.surfaceVedic,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.surfaceContainerHigh),
+              border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
               notification.body,
@@ -198,12 +198,12 @@ class NotificationDetailSheet extends ConsumerWidget {
                   notification.actionLabel!,
                   style: AppTypography.labelLarge.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.onPrimary,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryNavy,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -246,20 +246,20 @@ class NotificationDetailSheet extends ConsumerWidget {
 
     switch (category) {
       case NotificationCategory.ordersAndDelivery:
-        bg = const Color(0xFFFFDBC8);
+        bg = AppColors.surfaceContainerHigh;
         fg = AppColors.secondary;
         icon = Icons.local_shipping_rounded;
       case NotificationCategory.billing:
-        bg = const Color(0xFFDDE1F8);
-        fg = AppColors.primaryNavy;
+        bg = AppColors.surfaceVedic;
+        fg = AppColors.textPrimary;
         icon = Icons.currency_rupee_rounded;
       case NotificationCategory.updates:
-        bg = const Color(0xFFFFDF9C);
-        fg = const Color(0xFF5B4300);
+        bg = AppColors.statusWarningContainer;
+        fg = AppColors.onStatusWarning;
         icon = Icons.spa_rounded;
       case NotificationCategory.all:
         bg = AppColors.surfaceContainerHigh;
-        fg = AppColors.primaryNavy;
+        fg = AppColors.textPrimary;
         icon = Icons.notifications_rounded;
     }
 
@@ -297,11 +297,11 @@ class NotificationDetailSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surfaceContainerHigh),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.primaryNavy),
+          Icon(icon, size: 20, color: AppColors.secondary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -318,7 +318,7 @@ class NotificationDetailSheet extends ConsumerWidget {
                   value,
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primaryNavy,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],

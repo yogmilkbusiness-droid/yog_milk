@@ -112,7 +112,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -124,7 +124,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
             ),
             Text(
@@ -140,7 +140,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
             tooltip: l10n.retryLabel,
             onPressed: () => notifier.refresh(),
           ),
@@ -148,7 +148,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () => notifier.refresh(),
-        color: AppColors.primary,
+        color: AppColors.secondary,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.base),
@@ -225,7 +225,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -254,7 +254,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                     '₹${totalBilled.toStringAsFixed(2)}',
                     style: AppTypography.headlineSmall.copyWith(
                       fontWeight: FontWeight.w900,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -329,7 +329,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           ),
           prefixIcon: const Icon(
             Icons.search_rounded,
-            color: AppColors.primary,
+            color: AppColors.secondary,
             size: 20,
           ),
           suffixIcon: _searchQuery.isNotEmpty
@@ -374,13 +374,16 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 f['label']!,
                 style: AppTypography.labelSmall.copyWith(
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  color: isSelected ? Colors.white : AppColors.primary,
+                  color: isSelected
+                      ? AppColors.onPrimary
+                      : AppColors.textPrimary,
                 ),
               ),
               selected: isSelected,
               onSelected: (_) => _onStatusSelected(f['id']!),
               selectedColor: AppColors.primary,
               backgroundColor: Colors.white,
+              checkmarkColor: AppColors.onPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: AppRadius.radiusPill,
                 side: BorderSide(
@@ -414,13 +417,15 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 style: AppTypography.labelSmall.copyWith(
                   fontSize: 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? AppColors.primary : AppColors.textMuted,
+                  color: selected
+                      ? AppColors.onPrimaryContainer
+                      : AppColors.textMuted,
                 ),
               ),
               selected: selected,
               onSelected: (_) => _onDateSelected(d['id']!),
               selectedColor: AppColors.surfaceContainerHigh,
-              backgroundColor: AppColors.surfaceContainerLow,
+              backgroundColor: Colors.white,
               showCheckmark: false,
             ),
           );
@@ -459,7 +464,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                       inv.invoiceNumber,
                       style: AppTypography.titleSmall.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -481,7 +486,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                     child: _metricCol(
                       l10n.invoiceTotalLabel,
                       '₹${inv.totalAmount.toStringAsFixed(2)}',
-                      AppColors.primary,
+                      AppColors.textPrimary,
                     ),
                   ),
                   Expanded(
@@ -546,7 +551,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -628,7 +633,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           height: 120,
           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: Colors.white,
             borderRadius: AppRadius.radiusLg,
           ),
         ),
@@ -653,7 +658,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           Icon(
             meta.isAuthError ? Icons.lock_outline_rounded : Icons.wifi_off_rounded,
             size: 40,
-            color: const Color(0xFFB91C1C),
+            color: AppColors.statusError,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -662,7 +667,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 : l10n.somethingWentWrongLabel,
             style: AppTypography.titleSmall.copyWith(
               fontWeight: FontWeight.w800,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
@@ -695,19 +700,19 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
+        color: AppColors.statusErrorContainer,
         borderRadius: AppRadius.radiusMd,
-        border: Border.all(color: const Color(0xFFFECACA)),
+        border: Border.all(color: AppColors.statusErrorBorder),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: Color(0xFFB91C1C), size: 18),
+          const Icon(Icons.error_outline, color: AppColors.statusError, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: AppTypography.bodySmall.copyWith(
-                color: const Color(0xFF991B1B),
+                color: AppColors.onStatusError,
                 fontSize: 12,
               ),
             ),

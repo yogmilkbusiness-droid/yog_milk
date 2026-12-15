@@ -45,13 +45,13 @@ class YogPaymentIndicator extends StatelessWidget {
                     ? Icons.payments_outlined
                     : Icons.account_balance_wallet_outlined,
                 size: 14,
-                color: AppColors.primary,
+                color: AppColors.secondary,
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 isCod ? 'Cash on Delivery (COD)' : 'Online Payment',
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
