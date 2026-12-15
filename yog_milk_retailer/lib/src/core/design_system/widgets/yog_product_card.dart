@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -46,8 +47,9 @@ class YogProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cratePrice = wholesalePrice * unitsPerCrate;
-    final dairyLabel = _resolveDairyLabel();
+    final dairyLabel = _resolveDairyLabel(l10n);
 
     return YogTapFeedback(
       enabled: onTap != null,
@@ -140,7 +142,7 @@ class YogProductCard extends StatelessWidget {
                             borderRadius: AppRadius.radiusPill,
                           ),
                           child: Text(
-                            'Out of Stock',
+                            l10n.outOfStock,
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.onStatusError,
                               fontWeight: FontWeight.w700,
@@ -204,7 +206,7 @@ class YogProductCard extends StatelessWidget {
 
                           // Crate rule subtitle
                           Text(
-                            '1 Crate = $unitsPerCrate pkts (₹${cratePrice.toStringAsFixed(2)})',
+                            l10n.crateRuleLabel(unitsPerCrate, cratePrice),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall.copyWith(
@@ -236,7 +238,7 @@ class YogProductCard extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Wholesale / unit',
+                            l10n.tr('Wholesale / unit'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelSmall.copyWith(
@@ -253,7 +255,7 @@ class YogProductCard extends StatelessWidget {
                         SizedBox(
                           height: 36,
                           child: YogButton(
-                            label: '+ Crate',
+                            label: l10n.tr('+ Crate'),
                             variant: YogButtonVariant.primary,
                             height: 36,
                             isFullWidth: false,
@@ -279,7 +281,7 @@ class YogProductCard extends StatelessWidget {
                           borderRadius: AppRadius.radiusPill,
                         ),
                         child: Text(
-                          'Ordering Closed',
+                          l10n.orderingClosed,
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w700,
@@ -298,11 +300,11 @@ class YogProductCard extends StatelessWidget {
     );
   }
 
-  String? _resolveDairyLabel() {
+  String? _resolveDairyLabel(AppLocalizations l10n) {
     final source = '${categoryName ?? ''} $title'.toLowerCase();
-    if (source.contains('buffalo')) return 'Buffalo Milk';
-    if (source.contains('cow')) return 'Cow Milk';
-    return categoryName;
+    if (source.contains('buffalo')) return l10n.buffaloMilk;
+    if (source.contains('cow')) return l10n.cowMilk;
+    return categoryName != null ? l10n.categoryLabel(categoryName!) : null;
   }
 
   Widget _buildImageFallback() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -21,6 +22,7 @@ class YogErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -44,7 +46,7 @@ class YogErrorBanner extends StatelessWidget {
               children: [
                 if (title != null) ...[
                   Text(
-                    title!,
+                    l10n.tr(title!),
                     style: AppTypography.titleSmall.copyWith(
                       color: AppColors.onStatusError,
                       fontWeight: FontWeight.w700,
@@ -53,7 +55,7 @@ class YogErrorBanner extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xxs),
                 ],
                 Text(
-                  message,
+                  l10n.tr(message),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.onStatusError,
                   ),
@@ -63,7 +65,7 @@ class YogErrorBanner extends StatelessWidget {
                   GestureDetector(
                     onTap: onRetry,
                     child: Text(
-                      'Retry',
+                      l10n.retryLabel,
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.statusError,
                         fontWeight: FontWeight.w800,

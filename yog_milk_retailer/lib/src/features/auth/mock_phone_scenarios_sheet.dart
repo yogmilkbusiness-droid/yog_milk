@@ -5,6 +5,7 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/contracts/retailer_repository.dart';
 import '../../core/mock_engine/seed/mock_retailers.dart';
@@ -30,6 +31,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -78,13 +80,13 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Mock Phone Auth Scenarios (Dev)',
+                          l10n.tr('Mock Phone Auth Scenarios (Dev)'),
                           style: AppTypography.titleMedium.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
-                          'Mock OTP for all numbers: 123456 · Expired test: 000000',
+                          l10n.tr('Mock OTP for all numbers: 123456 · Expired test: 000000'),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textMuted,
                           ),
@@ -98,10 +100,10 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               if (onFillPhone != null) ...[
                 _buildPhoneFillTile(
                   context,
-                  name: 'New Unregistered Retailer',
+                  name: l10n.tr('New Unregistered Retailer'),
                   phoneDigits: '9822077665',
-                  subtitle: '+91 98220 77665 · Opens Registration Flow',
-                  badgeText: 'NEW',
+                  subtitle: l10n.tr('+91 98220 77665 · Opens Registration Flow'),
+                  badgeText: l10n.tr('NEW'),
                   badgeColor: AppColors.secondary,
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -109,7 +111,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               _buildAccountTile(
                 context,
                 profile: mockRetailerApproved,
-                badgeText: 'ACTIVE (COD BLOCK)',
+                badgeText: l10n.tr('ACTIVE (COD BLOCK)'),
                 badgeColor: AppColors.statusWarning,
                 onTap: () => _applyScenario(context, ref, mockRetailerApproved),
               ),
@@ -117,7 +119,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               _buildAccountTile(
                 context,
                 profile: mockRetailerClean,
-                badgeText: 'ACTIVE',
+                badgeText: l10n.tr('ACTIVE'),
                 badgeColor: AppColors.statusSuccess,
                 onTap: () => _applyScenario(context, ref, mockRetailerClean),
               ),
@@ -125,7 +127,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               _buildAccountTile(
                 context,
                 profile: mockRetailerPendingApproval,
-                badgeText: 'PENDING_APPROVAL',
+                badgeText: l10n.tr('PENDING_APPROVAL'),
                 badgeColor: AppColors.secondary,
                 onTap: () =>
                     _applyScenario(context, ref, mockRetailerPendingApproval),
@@ -134,7 +136,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               _buildAccountTile(
                 context,
                 profile: mockRetailerOnHold,
-                badgeText: 'SUSPENDED',
+                badgeText: l10n.tr('SUSPENDED'),
                 badgeColor: AppColors.statusWarning,
                 onTap: () => _applyScenario(context, ref, mockRetailerOnHold),
               ),
@@ -142,7 +144,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               _buildAccountTile(
                 context,
                 profile: mockRetailerRejected,
-                badgeText: 'REJECTED',
+                badgeText: l10n.tr('REJECTED'),
                 badgeColor: AppColors.statusError,
                 onTap: () => _applyScenario(context, ref, mockRetailerRejected),
               ),
@@ -150,7 +152,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               _buildAccountTile(
                 context,
                 profile: mockRetailerDeactivated,
-                badgeText: 'DEACTIVATED',
+                badgeText: l10n.tr('DEACTIVATED'),
                 badgeColor: AppColors.textMuted,
                 onTap: () =>
                     _applyScenario(context, ref, mockRetailerDeactivated),

@@ -228,7 +228,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                       borderRadius: AppRadius.radiusPill,
                     ),
                     child: Text(
-                      invoice.invoiceStatus,
+                      l10n.statusLabel(invoice.invoiceStatus),
                       style: AppTypography.labelSmall.copyWith(
                         color: invoice.isSettled
                             ? AppColors.onStatusSuccess
@@ -261,7 +261,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               _kvRow(l10n.invoiceDateLabel, dateStr),
               _kvRow(l10n.orderNumberLabel, invoice.orderCode),
               _kvRow(l10n.paymentStatusLabel,
-                  '${invoice.paymentMethod} · ${invoice.invoiceStatus}'),
+                  '${l10n.paymentMethodLabel(invoice.paymentMethod)} · ${l10n.statusLabel(invoice.invoiceStatus)}'),
             ],
           ),
         ),
@@ -279,7 +279,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'BILLED TO',
+                l10n.tr('BILLED TO'),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w800,
@@ -396,7 +396,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                     : l10n.free,
               ),
               if (invoice.discountAmount > 0)
-                _kvRow('Discount',
+                _kvRow(l10n.tr('Discount'),
                     '-₹${invoice.discountAmount.toStringAsFixed(2)}'),
               const Divider(height: 16),
               _kvRow(
@@ -420,7 +420,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
 
         // Non-GST Notice
         Text(
-          'Pure agricultural dairy produce. Exempt from GST under current operations.',
+          l10n.tr('Pure agricultural dairy produce. Exempt from GST under current operations.'),
           textAlign: TextAlign.center,
           style: AppTypography.bodySmall.copyWith(
             color: AppColors.textMuted,

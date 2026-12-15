@@ -10,6 +10,7 @@ import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/mock_schedule_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Payment Failed Screen matching Stitch reference:
 /// `yog_milk_payment_failed`
@@ -19,6 +20,7 @@ class PaymentFailedScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartState = ref.watch(cartProvider);
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authControllerProvider);
     final scheduleState = ref.watch(scheduleProvider);
     final ordersNotifier = ref.read(ordersProvider.notifier);
@@ -39,7 +41,7 @@ class PaymentFailedScreen extends ConsumerWidget {
           onPressed: () => context.go('/cart'),
         ),
         title: Text(
-          'Payment Status',
+          l10n.tr('Payment Status'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -70,7 +72,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(
-                    'Payment Unsuccessful',
+                    l10n.tr('Payment Unsuccessful'),
                     style: AppTypography.headlineSmall.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
@@ -78,7 +80,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Your bank or payment app could not complete the transaction. No money was deducted from your account.',
+                    l10n.tr('Your bank or payment app could not complete the transaction. No money was deducted from your account.'),
                     style: AppTypography.bodyMedium.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -105,7 +107,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
-                              'What you can do:',
+                              l10n.tr('What you can do:'),
                               style: AppTypography.titleSmall.copyWith(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
@@ -114,9 +116,9 @@ class PaymentFailedScreen extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.sm),
-                        _buildTipRow('Switch to Cash on Delivery (COD) for zero payment risk.'),
-                        _buildTipRow('Check your UPI daily transaction limit or bank server status.'),
-                        _buildTipRow('Try paying using a different UPI app (PhonePe/GPay).'),
+                        _buildTipRow(l10n.tr('Switch to Cash on Delivery (COD) for zero payment risk.')),
+                        _buildTipRow(l10n.tr('Check your UPI daily transaction limit or bank server status.')),
+                        _buildTipRow(l10n.tr('Try paying using a different UPI app (PhonePe/GPay).')),
                       ],
                     ),
                   ),
@@ -127,7 +129,7 @@ class PaymentFailedScreen extends ConsumerWidget {
               Column(
                 children: [
                   YogButton(
-                    label: 'Switch to Cash on Delivery (COD)',
+                    label: l10n.tr('Switch to Cash on Delivery (COD)'),
                     icon: const Icon(Icons.payments_outlined, size: 18),
                     onPressed: !canPlaceCod
                         ? null
@@ -147,7 +149,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   YogButton.outline(
-                    label: 'Retry Online Payment',
+                    label: l10n.tr('Retry Online Payment'),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     onPressed: () => context.pop(),
                   ),
@@ -155,7 +157,7 @@ class PaymentFailedScreen extends ConsumerWidget {
                   TextButton(
                     onPressed: () => context.go('/cart'),
                     child: Text(
-                      'Back to Morning Basket',
+                      l10n.tr('Back to Morning Basket'),
                       style: AppTypography.labelMedium.copyWith(
                         color: AppColors.textSecondary,
                       ),

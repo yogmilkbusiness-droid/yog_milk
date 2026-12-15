@@ -211,7 +211,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      AppConstants.appName,
+                      l10n.appTitle,
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
@@ -353,7 +353,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          auth.errorMessage!,
+                          l10n.tr(auth.errorMessage!),
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.statusError,
                             fontWeight: FontWeight.w600,
@@ -385,7 +385,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Dev Mock Mode: Use OTP 123456 to verify (or 000000 for expired state). No live SMS sent.',
+                        l10n.tr(
+                          'Dev Mock Mode: Use OTP 123456 to verify (or 000000 for expired state). No live SMS sent.',
+                        ),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textSecondary,
                           fontSize: 11,

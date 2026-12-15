@@ -111,7 +111,7 @@ class CartScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Morning 5:30 AM',
+                  l10n.morningDrop,
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -131,9 +131,10 @@ class CartScreen extends ConsumerWidget {
                 YogConfirmationDialog.show(
                   context,
                   title: l10n.clearCart,
-                  message:
-                      'Are you sure you want to remove all items from your morning basket?',
-                  confirmLabel: 'Clear All',
+                  message: l10n.tr(
+                    'Are you sure you want to remove all items from your morning basket?',
+                  ),
+                  confirmLabel: l10n.tr('Clear All'),
                   isDestructive: true,
                 ).then((confirmed) {
                   if (confirmed == true) {
@@ -195,7 +196,7 @@ class CartScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Unavailable Items in Basket',
+                          l10n.tr('Unavailable Items in Basket'),
                           style: AppTypography.titleSmall.copyWith(
                             color: AppColors.onStatusError,
                             fontWeight: FontWeight.w800,
@@ -203,7 +204,14 @@ class CartScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Please remove unavailable items before checkout: ${unavailableItems.map((e) => e.productName).join(', ')}.',
+                          l10n.trParams(
+                            'Please remove unavailable items before checkout: {items}.',
+                            {
+                              'items': unavailableItems
+                                  .map((e) => e.productName)
+                                  .join(', '),
+                            },
+                          ),
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.onStatusError,
                           ),
@@ -238,7 +246,10 @@ class CartScreen extends ConsumerWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        'RESERVED FRESH ITEMS (${cartState.itemCount})',
+                        l10n.trParams(
+                          'RESERVED FRESH ITEMS ({count})',
+                          {'count': '${cartState.itemCount}'},
+                        ),
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.labelMedium.copyWith(
                           color: AppColors.textSecondary,
@@ -258,7 +269,7 @@ class CartScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Fresh Morning Batch',
+                          l10n.tr('Fresh Morning Batch'),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.secondary,
                             fontWeight: FontWeight.w700,
@@ -272,7 +283,7 @@ class CartScreen extends ConsumerWidget {
 
                 // 4. Cart Items List
                 ...cartState.items.map((item) {
-                  return _buildCartItemCard(context, item, cartNotifier);
+                  return _buildCartItemCard(context, item, cartNotifier, l10n);
                 }),
                 const SizedBox(height: AppSpacing.sm),
 
@@ -327,11 +338,11 @@ class CartScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
 
                 // 8. Farm Purity Guarantee Note
-                _buildPurityNotice(),
+                _buildPurityNotice(l10n),
                 const SizedBox(height: AppSpacing.md),
 
                 // 9. Sattvic Purity Trust Marks
-                _buildTrustMarks(),
+                _buildTrustMarks(l10n),
                 const SizedBox(height: 100), // Spacing for sticky checkout bar
               ],
             ),
@@ -342,6 +353,7 @@ class CartScreen extends ConsumerWidget {
     BuildContext context,
     CartItemEntity item,
     CartNotifier cartNotifier,
+    AppLocalizations l10n,
   ) {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -440,7 +452,14 @@ class CartScreen extends ConsumerWidget {
                   ],
                 ),
                 Text(
-                  '${item.packSize} • ${item.crateCount} crates (${item.looseCount} loose)',
+                  l10n.trParams(
+                    '{pack} • {crates} crates ({loose} loose)',
+                    {
+                      'pack': item.packSize,
+                      'crates': '${item.crateCount}',
+                      'loose': '${item.looseCount}',
+                    },
+                  ),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -462,7 +481,7 @@ class CartScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '₹${item.unitPrice.toStringAsFixed(2)} / unit',
+                          '₹${item.unitPrice.toStringAsFixed(2)} ${l10n.tr('/ unit')}',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 10,
@@ -589,7 +608,7 @@ class CartScreen extends ConsumerWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  'Scheduled Dawn Slot: 05:30 AM – 06:15 AM',
+                  l10n.tr('Scheduled Dawn Slot: 05:30 AM – 06:15 AM'),
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.secondary,
@@ -633,7 +652,7 @@ class CartScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Bill Summary',
+                    l10n.tr('Bill Summary'),
                     style: AppTypography.titleMedium.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
@@ -651,7 +670,7 @@ class CartScreen extends ConsumerWidget {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  '${cart.itemCount} Items',
+                  l10n.trParams('{count} Items', {'count': '${cart.itemCount}'}),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -705,7 +724,7 @@ class CartScreen extends ConsumerWidget {
                       borderRadius: AppRadius.radiusPill,
                     ),
                     child: Text(
-                      'Direct Farm',
+                      l10n.tr('Direct Farm'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.onPrimaryContainer,
                         fontSize: 9,
@@ -764,7 +783,7 @@ class CartScreen extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    'Commercial Non-GST Bill (Rule 4.5)',
+                    l10n.tr('Commercial Non-GST Bill (Rule 4.5)'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textMuted,
                       fontSize: 10,
@@ -786,7 +805,7 @@ class CartScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildPurityNotice() {
+  Widget _buildPurityNotice(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -805,7 +824,9 @@ class CartScreen extends ConsumerWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'Purity Guarantee: Direct morning milking from Satara & Nashik native herds, chilled to 4°C within 45 mins. Non-GST commercial agricultural invoice generated upon dispatch.',
+              l10n.tr(
+                'Purity Guarantee: Direct morning milking from Satara & Nashik native herds, chilled to 4°C within 45 mins. Non-GST commercial agricultural invoice generated upon dispatch.',
+              ),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
                 fontSize: 11,
@@ -817,25 +838,25 @@ class CartScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTrustMarks() {
+  Widget _buildTrustMarks(AppLocalizations l10n) {
     return Row(
       children: [
         _buildTrustItem(
           Icons.verified_user_rounded,
-          '100% A2 Tested',
-          'Zero Oxytocin',
+          l10n.tr('100% A2 Tested'),
+          l10n.tr('Zero Oxytocin'),
         ),
         const SizedBox(width: AppSpacing.xs),
         _buildTrustItem(
           Icons.thermostat_rounded,
-          '4°C Cold Chain',
-          'Never Broken',
+          l10n.tr('4°C Cold Chain'),
+          l10n.tr('Never Broken'),
         ),
         const SizedBox(width: AppSpacing.xs),
         _buildTrustItem(
           Icons.agriculture_rounded,
-          'Farm Fresh',
-          'Direct Supply',
+          l10n.tr('Farm Fresh'),
+          l10n.tr('Direct Supply'),
         ),
       ],
     );
@@ -912,7 +933,13 @@ class CartScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${cart.totalUnits} items (${cart.totalCrates} crates)',
+                    l10n.trParams(
+                      '{units} items ({crates} crates)',
+                      {
+                        'units': '${cart.totalUnits}',
+                        'crates': '${cart.totalCrates}',
+                      },
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.labelSmall.copyWith(
@@ -938,9 +965,9 @@ class CartScreen extends ConsumerWidget {
               flex: 5,
               child: YogButton(
                 label: !isWindowOpen
-                    ? 'Ordering Closed'
+                    ? l10n.orderingClosed
                     : hasPendingBlock
-                    ? 'Payment Due First'
+                    ? l10n.tr('Payment Due First')
                     : '${l10n.checkout} · ₹${cart.totalPayable.toStringAsFixed(2)}',
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 height: 50,

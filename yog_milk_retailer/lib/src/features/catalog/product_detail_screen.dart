@@ -8,6 +8,7 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_dairy_artwork.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/catalog_repository.dart';
@@ -30,6 +31,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final catalogState = ref.watch(catalogProvider);
     final scheduleState = ref.watch(scheduleProvider);
     final catalogProducts = catalogState.products;
@@ -51,7 +53,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
             onPressed: () => context.pop(),
           ),
-          title: const Text('Product Details'),
+          title: Text(l10n.tr('Product Details')),
         ),
         body: Center(
           child: catalogState.isLoading
@@ -68,8 +70,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        catalogState.errorMessage ??
-                            'This product is currently unavailable.',
+                        catalogState.errorMessage != null
+                            ? l10n.tr(catalogState.errorMessage!)
+                            : l10n.tr('This product is currently unavailable.'),
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textSecondary,
@@ -77,7 +80,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       YogButton(
-                        label: 'Retry',
+                        label: l10n.retryLabel,
                         isFullWidth: false,
                         onPressed: () => ref
                             .read(catalogProvider.notifier)
@@ -123,11 +126,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               Icons.share_outlined,
               color: AppColors.textSecondary,
             ),
-            tooltip: 'Share Product',
+            tooltip: l10n.tr('Share Product'),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Sharing wholesale link for ${product.name}'),
+                  content: Text(
+                    l10n.trParams(
+                      'Sharing wholesale link for {name}',
+                      {'name': product.name},
+                    ),
+                  ),
                   duration: const Duration(seconds: 1),
                 ),
               );
@@ -141,7 +149,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   Icons.shopping_bag_outlined,
                   color: AppColors.textPrimary,
                 ),
-                tooltip: 'Shopping Cart',
+                tooltip: l10n.tr('Shopping Cart'),
                 onPressed: () => context.push('/cart'),
               ),
               if (cartState.itemCount > 0)
@@ -176,6 +184,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       ),
       bottomNavigationBar: _buildStickyBottomBar(
         context,
+        l10n,
         product,
         cartNotifier,
         totalUnitsToAdd,
@@ -189,34 +198,34 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           const SizedBox(height: AppSpacing.sm),
 
           // 1. Hero Showcase Container (Warm Cream Accent)
-          _buildHeroShowcase(product),
+          _buildHeroShowcase(l10n, product),
           const SizedBox(height: AppSpacing.md),
 
           // 2. Editorial Title & Wholesale Price Structure
-          _buildPriceStructure(product, singleCratePrice),
+          _buildPriceStructure(l10n, product, singleCratePrice),
           const SizedBox(height: AppSpacing.md),
 
           // 3. Purity Standards Ribbon (Horizontal Scroll)
-          _buildPurityStandardsRibbon(),
+          _buildPurityStandardsRibbon(l10n),
           const SizedBox(height: AppSpacing.md),
 
           // 4. Vedic Heritage & Provenance Narrative Box
-          _buildHeritageBox(product),
+          _buildHeritageBox(l10n, product),
           const SizedBox(height: AppSpacing.md),
 
           // 5. Commercial B2B Product Specifications Table
-          _buildSpecificationsTable(product),
+          _buildSpecificationsTable(l10n, product),
           const SizedBox(height: AppSpacing.md),
 
           // 6. Purity & Lab Guarantee Card
-          _buildLabGuaranteeCard(),
+          _buildLabGuaranteeCard(l10n),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),
     );
   }
 
-  Widget _buildHeroShowcase(ProductEntity product) {
+  Widget _buildHeroShowcase(AppLocalizations l10n, ProductEntity product) {
     return Container(
       width: double.infinity,
       height: 240,
@@ -266,7 +275,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          '100% Desi Dairy Sanctuary',
+                          l10n.tr('100% Desi Dairy Sanctuary'),
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textPrimary,
@@ -385,7 +394,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildPriceStructure(ProductEntity product, double cratePrice) {
+  Widget _buildPriceStructure(
+    AppLocalizations l10n,
+    ProductEntity product,
+    double cratePrice,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -402,7 +415,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 border: Border.all(color: AppColors.infoLightBlueBorder),
               ),
               child: Text(
-                'Dawn Chilled · 4°C',
+                l10n.tr('Dawn Chilled · 4°C'),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.onInfoLightBlue,
                   fontWeight: FontWeight.w700,
@@ -412,7 +425,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
-                '• Whole Fresh ${product.categoryName}',
+                '• ${l10n.tr('Whole Fresh')} ${l10n.categoryLabel(product.categoryName)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.labelSmall.copyWith(
@@ -479,7 +492,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            '/ unit',
+                            l10n.tr('/ unit'),
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall.copyWith(
                               color: AppColors.textSecondary,
@@ -490,7 +503,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '₹${cratePrice.toStringAsFixed(2)} per Crate of ${product.unitsPerCrate} units',
+                      l10n.trParams(
+                        '₹{price} per Crate of {units} units',
+                        {
+                          'price': cratePrice.toStringAsFixed(2),
+                          'units': '${product.unitsPerCrate}',
+                        },
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
@@ -512,7 +531,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  'Bulk Dawn Drop',
+                  l10n.tr('Bulk Dawn Drop'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -526,12 +545,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildPurityStandardsRibbon() {
+  Widget _buildPurityStandardsRibbon(AppLocalizations l10n) {
     final standards = [
-      ('Zero Hormones', Icons.verified_rounded),
-      ('Sanitized Packaging', Icons.sanitizer_rounded),
-      ('Tested for 26 Adulterants', Icons.science_rounded),
-      ('Purity Checked', Icons.workspace_premium_rounded),
+      (l10n.tr('Zero Hormones'), Icons.verified_rounded),
+      (l10n.tr('Sanitized Packaging'), Icons.sanitizer_rounded),
+      (l10n.tr('Tested for 26 Adulterants'), Icons.science_rounded),
+      (l10n.tr('Purity Checked'), Icons.workspace_premium_rounded),
     ];
 
     return Column(
@@ -542,7 +561,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           children: [
             Expanded(
               child: Text(
-                'Quality Standards',
+                l10n.tr('Quality Standards'),
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleSmall.copyWith(
                   color: AppColors.textPrimary,
@@ -552,7 +571,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
             const SizedBox(width: 8),
             Text(
-              'Purity Checked',
+              l10n.tr('Purity Checked'),
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.secondary,
                 fontWeight: FontWeight.w700,
@@ -597,7 +616,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildHeritageBox(ProductEntity product) {
+  Widget _buildHeritageBox(AppLocalizations l10n, ProductEntity product) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -614,7 +633,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  'Farm Origin & Quality',
+                  l10n.tr('Farm Origin & Quality'),
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.titleMedium.copyWith(
                     color: AppColors.textPrimary,
@@ -626,7 +645,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Fresh milk from local farms in Satara and Nashik. Chilled to 4°C within 45 minutes of morning milking and packed with zero preservatives.',
+            l10n.tr(
+              'Fresh milk from local farms in Satara and Nashik. Chilled to 4°C within 45 minutes of morning milking and packed with zero preservatives.',
+            ),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
               height: 1.5,
@@ -637,21 +658,45 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildSpecificationsTable(ProductEntity product) {
+  Widget _buildSpecificationsTable(
+    AppLocalizations l10n,
+    ProductEntity product,
+  ) {
     final rows = [
-      ('Pack Size', product.packSize),
-      ('Wholesale Crate', '1 Crate = ${product.unitsPerCrate} units'),
+      (l10n.tr('Pack Size'), product.packSize),
       (
-        'Fat Content',
-        '${product.fatPercentage.toStringAsFixed(1)}% Standardized',
+        l10n.tr('Wholesale Crate'),
+        l10n.trParams(
+          '1 Crate = {units} units',
+          {'units': '${product.unitsPerCrate}'},
+        ),
       ),
       (
-        'SNF Content',
-        '${product.snfPercentage.toStringAsFixed(1)}% Solids-not-fat',
+        l10n.tr('Fat Content'),
+        l10n.trParams(
+          '{pct}% Standardized',
+          {'pct': product.fatPercentage.toStringAsFixed(1)},
+        ),
       ),
-      ('Minimum Order', 'Min 1 crate (${product.unitsPerCrate} pkts)'),
-      ('Storage Temperature', 'Chilled 2°C - 4°C (Do not freeze)'),
-      ('Shelf Life', '48 Hours from Dawn Dispatch'),
+      (
+        l10n.tr('SNF Content'),
+        l10n.trParams(
+          '{pct}% Solids-not-fat',
+          {'pct': product.snfPercentage.toStringAsFixed(1)},
+        ),
+      ),
+      (
+        l10n.tr('Minimum Order'),
+        l10n.trParams(
+          'Min 1 crate ({units} pkts)',
+          {'units': '${product.unitsPerCrate}'},
+        ),
+      ),
+      (
+        l10n.tr('Storage Temperature'),
+        l10n.tr('Chilled 2°C - 4°C (Do not freeze)'),
+      ),
+      (l10n.tr('Shelf Life'), l10n.tr('48 Hours from Dawn Dispatch')),
     ];
 
     return Container(
@@ -674,14 +719,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Product Specifications',
+                  l10n.tr('Product Specifications'),
                   style: AppTypography.titleSmall.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  'Batch Transparency',
+                  l10n.tr('Batch Transparency'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -736,7 +781,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildLabGuaranteeCard() {
+  Widget _buildLabGuaranteeCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -770,7 +815,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Purity & Lab Guarantee',
+                      l10n.tr('Purity & Lab Guarantee'),
                       style: AppTypography.titleSmall.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -786,7 +831,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         borderRadius: AppRadius.radiusPill,
                       ),
                       child: Text(
-                        'Verified',
+                        l10n.tr('Verified'),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.secondary,
                           fontWeight: FontWeight.w800,
@@ -798,14 +843,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Every dawn batch is tested by an accredited independent laboratory for A2 beta-casein purity, somatic cell count, and antibiotics.',
+                  l10n.tr(
+                    'Every dawn batch is tested by an accredited independent laboratory for A2 beta-casein purity, somatic cell count, and antibiotics.',
+                  ),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Certificate Stamp: Tested 31 Oct 2026',
+                  l10n.tr('Certificate Stamp: Tested 31 Oct 2026'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -847,6 +894,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   Widget _buildStickyBottomBar(
     BuildContext context,
+    AppLocalizations l10n,
     ProductEntity product,
     CartNotifier cartNotifier,
     int totalUnitsToAdd,
@@ -910,7 +958,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                             ),
                             Text(
-                              'crates',
+                              l10n.crates,
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.textSecondary,
                                 fontSize: 9,
@@ -939,12 +987,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 Expanded(
                   child: YogButton(
                     label: !isOrderingOpen
-                        ? 'Ordering Window Closed'
+                        ? l10n.orderingClosed
                         : !product.isAvailable
-                        ? 'Currently Out of Stock'
+                        ? l10n.tr('Currently Out of Stock')
                         : existingQty > 0
-                        ? 'Update Basket · ₹${totalCratesCost.toStringAsFixed(2)}'
-                        : 'Add to Basket · ₹${totalCratesCost.toStringAsFixed(2)}',
+                        ? l10n.trParams(
+                            'Update Basket · ₹{price}',
+                            {'price': totalCratesCost.toStringAsFixed(2)},
+                          )
+                        : l10n.trParams(
+                            'Add to Basket · ₹{price}',
+                            {'price': totalCratesCost.toStringAsFixed(2)},
+                          ),
                     icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
                     height: 48,
                     onPressed: (!product.isAvailable || !isOrderingOpen)
@@ -954,12 +1008,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Added $_selectedCrates crates ($totalUnitsToAdd units) to basket!',
+                                  l10n.trParams(
+                                    'Added {crates} crates ({units} units) to basket!',
+                                    {
+                                      'crates': '$_selectedCrates',
+                                      'units': '$totalUnitsToAdd',
+                                    },
+                                  ),
                                 ),
                                 backgroundColor: AppColors.textPrimary,
                                 action: SnackBarAction(
-                                  label: 'View Cart',
-                                  textColor: AppColors.primary,
+                                  label: l10n.tr('View Cart'),
+                                  textColor: AppColors.secondaryLight,
                                   onPressed: () {
                                     context.push('/cart');
                                   },

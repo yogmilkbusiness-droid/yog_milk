@@ -12,6 +12,7 @@ import '../../../core/design_system/widgets/yog_button.dart';
 import '../../../core/mock_engine/contracts/order_repository.dart';
 import '../../../core/mock_engine/contracts/payment_repository.dart';
 import '../../../core/supabase/supabase_config.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Modal bottom sheet displaying detailed payment transaction breakdown.
 class PaymentDetailSheet {
@@ -20,6 +21,7 @@ class PaymentDetailSheet {
     required PaymentTransactionEntity payment,
     VoidCallback? onSettleCod,
   }) {
+    final l10n = AppLocalizations.of(context);
     final isCOD = payment.methodType == PaymentMethodType.cod;
     final isSettled = payment.status == PaymentLifecycleStatus.paid;
     final isPending = payment.status == PaymentLifecycleStatus.pending;
@@ -27,8 +29,10 @@ class PaymentDetailSheet {
 
     YogBottomSheet.show(
       context,
-      title: 'Payment Details',
-      subtitle: 'Transaction Ref: ${payment.referenceNumber}',
+      title: l10n.tr('Payment Details'),
+      subtitle: l10n.trParams('Transaction Ref: {ref}', {
+        'ref': payment.referenceNumber,
+      }),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -57,7 +61,7 @@ class PaymentDetailSheet {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'TRANSACTION AMOUNT',
+                      l10n.tr('TRANSACTION AMOUNT'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -99,10 +103,10 @@ class PaymentDetailSheet {
                       const SizedBox(width: 4),
                       Text(
                         isSettled
-                            ? 'PAID'
+                            ? l10n.tr('PAID')
                             : isPending
-                                ? 'PENDING'
-                                : 'FAILED',
+                                ? l10n.tr('PENDING')
+                                : l10n.tr('FAILED'),
                         style: AppTypography.labelSmall.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -132,7 +136,7 @@ class PaymentDetailSheet {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      payment.failureReason!,
+                      l10n.tr(payment.failureReason!),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.onStatusError,
                         fontWeight: FontWeight.w600,
@@ -155,27 +159,30 @@ class PaymentDetailSheet {
             ),
             child: Column(
               children: [
-                _buildInfoRow('Associated Order', payment.orderCode, isMonospace: true),
+                _buildInfoRow(l10n.tr('Associated Order'), payment.orderCode, isMonospace: true),
                 const Divider(height: AppSpacing.md),
-                _buildInfoRow('Commercial Invoice', payment.invoiceNumber, isMonospace: true),
-                const Divider(height: AppSpacing.md),
-                _buildInfoRow('Payment Method', payment.methodType.displayLabel),
-                const Divider(height: AppSpacing.md),
-                _buildInfoRow('Gateway / Slip Ref', payment.referenceNumber, isMonospace: true, canCopy: true, context: context),
+                _buildInfoRow(l10n.tr('Commercial Invoice'), payment.invoiceNumber, isMonospace: true),
                 const Divider(height: AppSpacing.md),
                 _buildInfoRow(
-                  'Timestamp',
+                  l10n.tr('Payment Method'),
+                  l10n.paymentMethodLabel(payment.methodType.displayLabel),
+                ),
+                const Divider(height: AppSpacing.md),
+                _buildInfoRow(l10n.tr('Gateway / Slip Ref'), payment.referenceNumber, isMonospace: true, canCopy: true, context: context),
+                const Divider(height: AppSpacing.md),
+                _buildInfoRow(
+                  l10n.tr('Timestamp'),
                   '${payment.timestamp.day.toString().padLeft(2, '0')}/${payment.timestamp.month.toString().padLeft(2, '0')}/${payment.timestamp.year} · ${payment.timestamp.hour.toString().padLeft(2, '0')}:${payment.timestamp.minute.toString().padLeft(2, '0')}',
                 ),
                 if (payment.collectorStaffName != null) ...[
                   const Divider(height: AppSpacing.md),
-                  _buildInfoRow('Route Driver / Collector', payment.collectorStaffName!),
+                  _buildInfoRow(l10n.tr('Route Driver / Collector'), payment.collectorStaffName!),
                 ],
                 const Divider(height: AppSpacing.md),
-                _buildInfoRow('Amount Received', '₹${payment.amountReceived.toStringAsFixed(2)}', isBold: true),
+                _buildInfoRow(l10n.tr('Amount Received'), '₹${payment.amountReceived.toStringAsFixed(2)}', isBold: true),
                 const Divider(height: AppSpacing.md),
                 _buildInfoRow(
-                  'Balance Due',
+                  l10n.tr('Balance Due'),
                   '₹${payment.amountDue.toStringAsFixed(2)}',
                   valueColor: payment.amountDue > 0 ? AppColors.secondary : AppColors.statusSuccess,
                   isBold: true,
@@ -201,7 +208,7 @@ class PaymentDetailSheet {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      payment.settlementNote!,
+                      l10n.tr(payment.settlementNote!),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         fontSize: 11,
@@ -223,7 +230,7 @@ class PaymentDetailSheet {
               onSettleCod != null &&
               !SupabaseBootstrap.isInitialized) ...[
             YogButton(
-              label: 'Simulate Admin Depot Cash Settlement',
+              label: l10n.tr('Simulate Admin Depot Cash Settlement'),
               icon: const Icon(Icons.point_of_sale_rounded, size: 18),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -236,7 +243,7 @@ class PaymentDetailSheet {
             children: [
               Expanded(
                 child: YogButton.outline(
-                  label: 'View Order',
+                  label: l10n.tr('View Order'),
                   icon: const Icon(Icons.receipt_rounded, size: 16),
                   onPressed: () {
                     Navigator.of(context).pop();
@@ -247,7 +254,7 @@ class PaymentDetailSheet {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: YogButton(
-                  label: 'View Bill',
+                  label: l10n.tr('View Bill'),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                   onPressed: () {
                     Navigator.of(context).pop();
@@ -296,7 +303,11 @@ class PaymentDetailSheet {
                   Clipboard.setData(ClipboardData(text: value));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Copied $value'),
+                      content: Text(
+                        AppLocalizations.of(context).trParams('Copied {val}', {
+                          'val': value,
+                        }),
+                      ),
                       duration: const Duration(seconds: 1),
                     ),
                   );

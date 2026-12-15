@@ -163,7 +163,7 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
-                                    'SCHEDULED',
+                                    l10n.tr('SCHEDULED'),
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.secondary,
                                       fontWeight: FontWeight.w800,
@@ -224,8 +224,8 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                             SnackBar(
                               content: Text(
                                 val
-                                    ? 'Opening bell notification scheduled!'
-                                    : 'Opening bell notification muted.',
+                                    ? l10n.tr('Opening bell notification scheduled!')
+                                    : l10n.tr('Opening bell notification muted.'),
                               ),
                               duration: const Duration(seconds: 1),
                             ),

@@ -105,7 +105,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      AppConstants.appName,
+                      l10n.appTitle,
                       style: AppTypography.displayMedium.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w800,
@@ -114,7 +114,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      'B2B Wholesale Dairy Retailer Portal',
+                      l10n.tr('B2B Wholesale Dairy Retailer Portal'),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
@@ -148,7 +148,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 label: l10n.mobileNumberLabel,
                 hint: l10n.enterMobileHint,
                 controller: _phoneController,
-                errorText: _phoneError ?? auth.errorMessage,
+                errorText: _phoneError ??
+                    (auth.errorMessage != null
+                        ? l10n.tr(auth.errorMessage!)
+                        : null),
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -204,8 +207,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget _buildCountrySelector() {
     return PopupMenuButton<String>(
       onSelected: (code) => setState(() => _countryCode = code),
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: '+91', child: Text('🇮🇳 India (+91)')),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: '+91',
+          child: Text(AppLocalizations.of(context).tr('🇮🇳 India (+91)')),
+        ),
       ],
       child: Padding(
         padding: const EdgeInsets.only(left: AppSpacing.sm, right: 4),

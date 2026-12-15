@@ -170,19 +170,21 @@ class _RetailerRegistrationScreenState
     if (!mounted) return;
     setState(() => _isSubmitting = false);
     if (!ok) {
+      final l10n = AppLocalizations.of(context);
       final err = ref.read(authControllerProvider).errorMessage ??
           'Unable to submit registration. Please try again.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(err),
+          content: Text(l10n.tr(err)),
           backgroundColor: AppColors.statusError,
         ),
       );
       return;
     }
+    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Registration complete! Welcome to YOG MILK.'),
+      SnackBar(
+        content: Text(l10n.tr('Registration complete! Welcome to YOG MILK.')),
         backgroundColor: AppColors.statusSuccess,
       ),
     );
@@ -207,7 +209,7 @@ class _RetailerRegistrationScreenState
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Complete Retailer Profile'),
+        title: Text(l10n.tr('Complete Retailer Profile')),
         leading: _currentStep > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -334,7 +336,7 @@ class _RetailerRegistrationScreenState
                           ),
                         ),
                         child: Text(
-                          _stepError!,
+                          l10n.tr(_stepError!),
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.statusError,
                             fontWeight: FontWeight.w600,
@@ -342,8 +344,8 @@ class _RetailerRegistrationScreenState
                         ),
                       ),
                     ],
-                    if (_currentStep == 0) _buildStep1Owner(verifiedPhone),
-                    if (_currentStep == 1) _buildStep2Business(),
+                    if (_currentStep == 0) _buildStep1Owner(verifiedPhone, l10n),
+                    if (_currentStep == 1) _buildStep2Business(l10n),
                     if (_currentStep == 2) _buildStep3Address(l10n),
                     if (_currentStep == 3)
                       _buildStep4Review(verifiedPhone, l10n),
@@ -398,12 +400,12 @@ class _RetailerRegistrationScreenState
     );
   }
 
-  Widget _buildStep1Owner(String verifiedPhone) {
+  Widget _buildStep1Owner(String verifiedPhone, AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '1. Owner Information',
+          l10n.tr('1. Owner Information'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -411,7 +413,9 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Your mobile number has been verified via OTP and is locked to your account.',
+          l10n.tr(
+            'Your mobile number has been verified via OTP and is locked to your account.',
+          ),
           style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -440,7 +444,7 @@ class _RetailerRegistrationScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'VERIFIED MOBILE NUMBER',
+                      l10n.tr('VERIFIED MOBILE NUMBER'),
                       style: AppTypography.labelSmall.copyWith(
                         fontSize: 10,
                         color: AppColors.statusSuccess,
@@ -464,14 +468,14 @@ class _RetailerRegistrationScreenState
         const SizedBox(height: AppSpacing.md),
 
         YogTextField(
-          label: 'Proprietor / Owner Full Name *',
-          hint: 'e.g. Suresh Shinde',
+          label: l10n.tr('Proprietor / Owner Full Name *'),
+          hint: l10n.tr('e.g. Suresh Shinde'),
           controller: _ownerNameController,
           prefixIcon: const Icon(Icons.person_outline, color: AppColors.secondary, size: 20),
         ),
         const SizedBox(height: AppSpacing.md),
         YogTextField(
-          label: 'Email Address (Optional)',
+          label: l10n.tr('Email Address (Optional)'),
           hint: 'e.g. krishna.dairy@example.com',
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
@@ -481,12 +485,12 @@ class _RetailerRegistrationScreenState
     );
   }
 
-  Widget _buildStep2Business() {
+  Widget _buildStep2Business(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '2. Dairy Booth / Business Identity',
+          l10n.tr('2. Dairy Booth / Business Identity'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -494,25 +498,39 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'YOG MILK supplies pure non-GST agricultural dairy produce exclusively to verified businesses.',
+          l10n.tr(
+            'YOG MILK supplies pure non-GST agricultural dairy produce exclusively to verified businesses.',
+          ),
           style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.md),
         YogTextField(
-          label: 'Shop / Dairy Booth Name *',
-          hint: 'e.g. Shree Krishna Daily Dairy',
+          label: l10n.tr('Shop / Dairy Booth Name *'),
+          hint: l10n.tr('e.g. Shree Krishna Daily Dairy'),
           controller: _shopNameController,
           prefixIcon: const Icon(Icons.storefront_outlined, color: AppColors.secondary, size: 20),
         ),
         const SizedBox(height: AppSpacing.md),
         YogDropdown<String>(
-          label: 'Business Type',
+          label: l10n.tr('Business Type'),
           value: _businessType,
-          items: const [
-            DropdownMenuItem(value: 'Dairy Parlor', child: Text('Dairy Parlor / Milk Booth')),
-            DropdownMenuItem(value: 'Kirana & Daily Needs', child: Text('Kirana & Daily Needs Store')),
-            DropdownMenuItem(value: 'Sweet Mart', child: Text('Sweet Mart & Mithai')),
-            DropdownMenuItem(value: 'Institutional / Caterer', child: Text('Institutional / Hotel / Caterer')),
+          items: [
+            DropdownMenuItem(
+              value: 'Dairy Parlor',
+              child: Text(l10n.tr('Dairy Parlor / Milk Booth')),
+            ),
+            DropdownMenuItem(
+              value: 'Kirana & Daily Needs',
+              child: Text(l10n.tr('Kirana & Daily Needs Store')),
+            ),
+            DropdownMenuItem(
+              value: 'Sweet Mart',
+              child: Text(l10n.tr('Sweet Mart & Mithai')),
+            ),
+            DropdownMenuItem(
+              value: 'Institutional / Caterer',
+              child: Text(l10n.tr('Institutional / Hotel / Caterer')),
+            ),
           ],
           onChanged: (val) {
             if (val != null) setState(() => _businessType = val);
@@ -520,8 +538,8 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.md),
         YogTextField(
-          label: 'FSSAI License Number (Optional)',
-          hint: '14-digit FSSAI number (e.g. 11522036000192)',
+          label: l10n.tr('FSSAI License Number (Optional)'),
+          hint: l10n.tr('14-digit FSSAI number (e.g. 11522036000192)'),
           controller: _fssaiController,
           keyboardType: TextInputType.number,
           inputFormatters: [
@@ -539,7 +557,7 @@ class _RetailerRegistrationScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '3. Shop & Dawn Delivery Address',
+          l10n.tr('3. Shop & Dawn Delivery Address'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -547,13 +565,25 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.md),
         YogDropdown<String>(
-          label: 'Delivery Area / Locality',
+          label: l10n.tr('Delivery Area / Locality'),
           value: _selectedArea,
-          items: const [
-            DropdownMenuItem(value: 'Kothrud / Paud Road', child: Text('Kothrud & Paud Road')),
-            DropdownMenuItem(value: 'Deccan / Karve Road', child: Text('Deccan & Karve Road')),
-            DropdownMenuItem(value: 'Hadapsar / Gadital', child: Text('Hadapsar & Magarpatta')),
-            DropdownMenuItem(value: 'Wakad / Hinjewadi', child: Text('Wakad & Hinjewadi')),
+          items: [
+            DropdownMenuItem(
+              value: 'Kothrud / Paud Road',
+              child: Text(l10n.tr('Kothrud & Paud Road')),
+            ),
+            DropdownMenuItem(
+              value: 'Deccan / Karve Road',
+              child: Text(l10n.tr('Deccan & Karve Road')),
+            ),
+            DropdownMenuItem(
+              value: 'Hadapsar / Gadital',
+              child: Text(l10n.tr('Hadapsar & Magarpatta')),
+            ),
+            DropdownMenuItem(
+              value: 'Wakad / Hinjewadi',
+              child: Text(l10n.tr('Wakad & Hinjewadi')),
+            ),
           ],
           onChanged: (val) {
             if (val != null) setState(() => _selectedArea = val);
@@ -561,8 +591,8 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.sm),
         YogTextField(
-          label: 'Shop Address & Street / Locality *',
-          hint: 'Shop no., building, street, landmark',
+          label: l10n.tr('Shop Address & Street / Locality *'),
+          hint: l10n.tr('Shop no., building, street, landmark'),
           controller: _shopAddressController,
           maxLines: 2,
         ),
@@ -571,7 +601,7 @@ class _RetailerRegistrationScreenState
           children: [
             Expanded(
               child: YogTextField(
-                label: 'City *',
+                label: l10n.tr('City *'),
                 hint: 'Pune',
                 controller: _cityController,
               ),
@@ -579,7 +609,7 @@ class _RetailerRegistrationScreenState
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: YogTextField(
-                label: 'District *',
+                label: l10n.tr('District *'),
                 hint: 'Pune',
                 controller: _districtController,
               ),
@@ -591,7 +621,7 @@ class _RetailerRegistrationScreenState
           children: [
             Expanded(
               child: YogTextField(
-                label: 'State *',
+                label: l10n.tr('State *'),
                 hint: 'Maharashtra',
                 controller: _stateController,
               ),
@@ -599,7 +629,7 @@ class _RetailerRegistrationScreenState
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: YogTextField(
-                label: 'PIN Code *',
+                label: l10n.tr('PIN Code *'),
                 hint: '411038',
                 controller: _pincodeController,
                 keyboardType: TextInputType.number,
@@ -626,8 +656,8 @@ class _RetailerRegistrationScreenState
         if (!_sameAsShopAddress) ...[
           const SizedBox(height: AppSpacing.xs),
           YogTextField(
-            label: 'Separate Delivery Drop Address *',
-            hint: 'Cold-room / godown address for 5:30 AM drop',
+            label: l10n.tr('Separate Delivery Drop Address *'),
+            hint: l10n.tr('Cold-room / godown address for 5:30 AM drop'),
             controller: _deliveryAddressController,
             maxLines: 2,
           ),
@@ -647,7 +677,7 @@ class _RetailerRegistrationScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '4. Review & Submit Application',
+          l10n.tr('4. Review & Submit Application'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -655,39 +685,44 @@ class _RetailerRegistrationScreenState
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Upon submission, your YOG MILK retailer account becomes active immediately.',
+          l10n.tr(
+            'Upon submission, your YOG MILK retailer account becomes active immediately.',
+          ),
           style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.md),
         _reviewCard(
+          l10n: l10n,
           title: l10n.regStepOwner,
           onEdit: () => setState(() => _currentStep = 0),
           rows: [
-            ('Owner Name', _ownerNameController.text.trim()),
-            ('Verified Mobile', verifiedPhone),
+            (l10n.tr('Owner Name'), _ownerNameController.text.trim()),
+            (l10n.tr('Verified Mobile'), verifiedPhone),
             if (_emailController.text.trim().isNotEmpty)
-              ('Email', _emailController.text.trim()),
+              (l10n.tr('Email'), _emailController.text.trim()),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         _reviewCard(
+          l10n: l10n,
           title: l10n.regStepBusiness,
           onEdit: () => setState(() => _currentStep = 1),
           rows: [
-            ('Business Name', _shopNameController.text.trim()),
-            ('Business Type', _businessType),
+            (l10n.tr('Business Name'), _shopNameController.text.trim()),
+            (l10n.tr('Business Type'), l10n.tr(_businessType)),
             if (_fssaiController.text.trim().isNotEmpty)
-              ('FSSAI No.', _fssaiController.text.trim()),
+              (l10n.tr('FSSAI No.'), _fssaiController.text.trim()),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         _reviewCard(
+          l10n: l10n,
           title: l10n.regStepAddress,
           onEdit: () => setState(() => _currentStep = 2),
           rows: [
-            ('Route Zone', _selectedArea),
-            ('Shop Address', fullShop),
-            ('Delivery Drop', deliveryAddr),
+            (l10n.tr('Route Zone'), l10n.tr(_selectedArea)),
+            (l10n.tr('Shop Address'), fullShop),
+            (l10n.tr('Delivery Drop'), deliveryAddr),
           ],
         ),
       ],
@@ -695,6 +730,7 @@ class _RetailerRegistrationScreenState
   }
 
   Widget _reviewCard({
+    required AppLocalizations l10n,
     required String title,
     required VoidCallback onEdit,
     required List<(String, String)> rows,
@@ -727,7 +763,7 @@ class _RetailerRegistrationScreenState
                   minimumSize: const Size(40, 24),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Edit'),
+                child: Text(l10n.tr('Edit')),
               ),
             ],
           ),

@@ -7,6 +7,7 @@ import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/yog_button.dart';
 import '../../../core/design_system/widgets/yog_dairy_artwork.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/mock_engine/auth_controller.dart';
 import '../../../core/mock_engine/cart_controller.dart';
 import '../../../core/mock_engine/catalog_controller.dart';
@@ -27,6 +28,7 @@ class QuickAddSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final authState = ref.watch(authControllerProvider);
@@ -94,7 +96,7 @@ class QuickAddSheet extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Quick Add · Your Usual Items',
+                            l10n.tr('Quick Add · Your Usual Items'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.headlineSmall.copyWith(
@@ -104,7 +106,7 @@ class QuickAddSheet extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Daily morning essentials & fast re-stock',
+                            l10n.tr('Daily morning essentials & fast re-stock'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall.copyWith(
@@ -152,7 +154,7 @@ class QuickAddSheet extends ConsumerWidget {
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
-                          'Ordering open · closes today 5:00 PM',
+                          l10n.tr('Ordering open · closes today 5:00 PM'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelMedium.copyWith(
@@ -171,7 +173,7 @@ class QuickAddSheet extends ConsumerWidget {
                           borderRadius: AppRadius.radiusPill,
                         ),
                         child: Text(
-                          'Dawn Run',
+                          l10n.tr('Dawn Run'),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.secondary,
                             fontWeight: FontWeight.w800,
@@ -213,7 +215,7 @@ class QuickAddSheet extends ConsumerWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'FARM QUALITY CHECKED',
+                                l10n.tr('FARM QUALITY CHECKED'),
                                 style: AppTypography.labelSmall.copyWith(
                                   color: AppColors.secondary,
                                   fontWeight: FontWeight.w700,
@@ -232,7 +234,7 @@ class QuickAddSheet extends ConsumerWidget {
                               borderRadius: AppRadius.radiusPill,
                             ),
                             child: Text(
-                              'Morning Batch',
+                              l10n.tr('Morning Batch'),
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.onPrimaryContainer,
                                 fontWeight: FontWeight.w700,
@@ -243,7 +245,10 @@ class QuickAddSheet extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        "$shopName's Daily Basket",
+                        l10n.trParams(
+                          "{shop}'s Daily Basket",
+                          {'shop': shopName},
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleMedium.copyWith(
@@ -265,7 +270,7 @@ class QuickAddSheet extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Configured for Dawn 5:30 AM drop',
+                                  l10n.tr('Configured for Dawn 5:30 AM drop'),
                                   style: AppTypography.labelSmall.copyWith(
                                     color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w700,
@@ -292,7 +297,7 @@ class QuickAddSheet extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'USUAL MORNING RE-STOCK',
+                      l10n.tr('USUAL MORNING RE-STOCK'),
                       style: AppTypography.labelMedium.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w700,
@@ -300,7 +305,10 @@ class QuickAddSheet extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '${usualProducts.length} Items Detected',
+                      l10n.trParams(
+                        '{count} Items Detected',
+                        {'count': '${usualProducts.length}'},
+                      ),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -368,7 +376,10 @@ class QuickAddSheet extends ConsumerWidget {
                                   const SizedBox(width: 3),
                                   Flexible(
                                     child: Text(
-                                      'Ordered $repeatCount times this month',
+                                      l10n.trParams(
+                                        'Ordered {count} times this month',
+                                        {'count': '$repeatCount'},
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.labelSmall.copyWith(
@@ -391,14 +402,14 @@ class QuickAddSheet extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                '${product.packSize} • 1 Crate = ${product.unitsPerCrate} pkts',
+                                '${product.packSize} • ${l10n.trParams('1 Crate = {units} pkts', {'units': '${product.unitsPerCrate}'})}',
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '₹${product.wholesalePrice.toStringAsFixed(2)} / unit',
+                                '₹${product.wholesalePrice.toStringAsFixed(2)} ${l10n.tr('/ unit')}',
                                 style: AppTypography.labelSmall.copyWith(
                                   color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
@@ -423,7 +434,7 @@ class QuickAddSheet extends ConsumerWidget {
                                   borderRadius: AppRadius.radiusMd,
                                 ),
                                 child: Text(
-                                  'Out of Stock',
+                                  l10n.outOfStock,
                                   style: AppTypography.labelSmall.copyWith(
                                     color: AppColors.textMuted,
                                     fontWeight: FontWeight.w700,
@@ -434,7 +445,7 @@ class QuickAddSheet extends ConsumerWidget {
                               SizedBox(
                                 height: 36,
                                 child: YogButton(
-                                  label: '+ Crate',
+                                  label: l10n.tr('+ Crate'),
                                   variant: YogButtonVariant.outline,
                                   height: 36,
                                   isFullWidth: false,
@@ -526,8 +537,14 @@ class QuickAddSheet extends ConsumerWidget {
             ),
             child: YogButton(
               label: cartState.isEmpty
-                  ? 'Your Basket is Empty'
-                  : 'View Basket · ${cartState.totalUnits} items (₹${cartState.totalPayable.toStringAsFixed(2)})',
+                  ? l10n.emptyCartTitle
+                  : l10n.trParams(
+                      'View Basket · {units} items (₹{amount})',
+                      {
+                        'units': '${cartState.totalUnits}',
+                        'amount': cartState.totalPayable.toStringAsFixed(2),
+                      },
+                    ),
               icon: const Icon(Icons.shopping_bag_outlined, size: 18),
               isFullWidth: true,
               height: 50,

@@ -6,6 +6,7 @@ import '../../core/mock_engine/contracts/notification_repository.dart';
 import '../../core/mock_engine/notification_controller.dart';
 import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/localization/app_localizations.dart';
 import 'widgets/notification_detail_sheet.dart';
 
 /// Screen displaying the retailer's operational, billing, and order notifications.
@@ -22,6 +23,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final notifications = ref.watch(notificationsProvider);
     final meta = ref.watch(notificationMetaProvider);
     final notifier = ref.read(notificationsProvider.notifier);
@@ -61,7 +63,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          'Notifications',
+          l10n.tr('Notifications'),
           style: AppTypography.headlineMedium.copyWith(
             fontSize: 20,
             color: AppColors.textPrimary,
@@ -73,14 +75,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               onPressed: () {
                 notifier.markAllAsRead();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('All notifications marked as read'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text(l10n.tr('All notifications marked as read')),
+                    duration: const Duration(seconds: 2),
                   ),
                 );
               },
               child: Text(
-                'Mark all read',
+                l10n.tr('Mark all read'),
                 style: AppTypography.titleSmall.copyWith(
                   color: AppColors.secondary,
                 ),
@@ -98,10 +100,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Daily Dawn Insight Sub-Banner
-              _buildDailyInsightBanner(),
+              _buildDailyInsightBanner(l10n),
 
               // Filter Chips Horizontal Row
-              _buildFilterChipRow(notifications),
+              _buildFilterChipRow(l10n, notifications),
 
               const SizedBox(height: 8),
 
@@ -139,8 +141,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         const SizedBox(height: 10),
                         Text(
                           meta.isAuthError
-                              ? 'Session expired. Please sign in again.'
-                              : 'Unable to load notifications',
+                              ? l10n.tr('Session expired. Please sign in again.')
+                              : l10n.tr('Unable to load notifications'),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
@@ -148,7 +150,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          meta.errorMessage!,
+                          l10n.tr(meta.errorMessage!),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 12,
@@ -164,26 +166,28 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               notifier.refresh();
                             }
                           },
-                          child: Text(meta.isAuthError ? 'Sign In' : 'Retry'),
+                          child: Text(meta.isAuthError ? l10n.tr('Sign In') : l10n.tr('Retry')),
                         ),
                       ],
                     ),
                   ),
                 )
               else if (filteredNotifications.isEmpty)
-                _buildEmptyState()
+                _buildEmptyState(l10n)
               else ...[
                 if (todayNotifications.isNotEmpty) ...[
                   _buildGroupHeader(
-                    title: 'Today',
+                    title: l10n.tr('Today'),
                     indicatorColor: AppColors.secondary,
-                    subtext: '${todayNotifications.where((n) => !n.isRead).length} new alerts',
+                    subtext: l10n.trParams('{count} new alerts', {
+                      'count': '${todayNotifications.where((n) => !n.isRead).length}',
+                    }),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       children: todayNotifications
-                          .map((n) => _buildNotificationCard(n, notifier))
+                          .map((n) => _buildNotificationCard(l10n, n, notifier))
                           .toList(),
                     ),
                   ),
@@ -191,15 +195,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ],
                 if (earlierNotifications.isNotEmpty) ...[
                   _buildGroupHeader(
-                    title: 'Earlier',
+                    title: l10n.tr('Earlier'),
                     indicatorColor: AppColors.outlineVariant,
-                    subtext: '${earlierNotifications.where((n) => n.isRead).length} read',
+                    subtext: l10n.trParams('{count} read', {
+                      'count': '${earlierNotifications.where((n) => n.isRead).length}',
+                    }),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       children: earlierNotifications
-                          .map((n) => _buildNotificationCard(n, notifier))
+                          .map((n) => _buildNotificationCard(l10n, n, notifier))
                           .toList(),
                     ),
                   ),
@@ -215,7 +221,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ? null
                             : () => notifier.loadMore(),
                         child: Text(
-                          meta.isLoadingMore ? 'Loading...' : 'Load More',
+                          meta.isLoadingMore
+                              ? l10n.tr('Loading...')
+                              : l10n.tr('Load More'),
                         ),
                       ),
                     ),
@@ -229,7 +237,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _buildDailyInsightBanner() {
+  Widget _buildDailyInsightBanner(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Container(
@@ -258,21 +266,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  text: 'Morning milk deliveries leave the dairy at ',
+                  text: l10n.tr('Morning milk deliveries leave the dairy at '),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.onInfoLightBlue,
                     height: 1.3,
                   ),
-                  children: const [
+                  children: [
                     TextSpan(
-                      text: '5:30 AM',
-                      style: TextStyle(
+                      text: l10n.tr('5:30 AM'),
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
                     TextSpan(
-                      text: '. Pure Gir cow A2 milk tested Sattvic pure.',
+                      text: l10n.tr('. Pure Gir cow A2 milk tested Sattvic pure.'),
                     ),
                   ],
                 ),
@@ -284,7 +292,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _buildFilterChipRow(List<NotificationEntity> allNotifications) {
+  Widget _buildFilterChipRow(
+    AppLocalizations l10n,
+    List<NotificationEntity> allNotifications,
+  ) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -292,13 +303,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         children: [
           _buildChip(
             category: NotificationCategory.all,
-            label: 'All',
+            label: l10n.tr('All'),
             count: allNotifications.length,
           ),
           const SizedBox(width: 8),
           _buildChip(
             category: NotificationCategory.ordersAndDelivery,
-            label: 'Orders & Delivery',
+            label: l10n.tr('Orders & Delivery'),
             count: allNotifications
                 .where((n) => n.category == NotificationCategory.ordersAndDelivery)
                 .length,
@@ -306,7 +317,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const SizedBox(width: 8),
           _buildChip(
             category: NotificationCategory.billing,
-            label: 'Billing',
+            label: l10n.tr('Billing'),
             count: allNotifications
                 .where((n) => n.category == NotificationCategory.billing)
                 .length,
@@ -314,7 +325,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const SizedBox(width: 8),
           _buildChip(
             category: NotificationCategory.updates,
-            label: 'Updates',
+            label: l10n.tr('Updates'),
             count: allNotifications
                 .where((n) => n.category == NotificationCategory.updates)
                 .length,
@@ -376,7 +387,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white.withValues(alpha: 0.45)
+                    ? AppColors.secondary
                     : AppColors.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -445,7 +456,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _buildNotificationCard(NotificationEntity notif, NotificationNotifier notifier) {
+  Widget _buildNotificationCard(
+    AppLocalizations l10n,
+    NotificationEntity notif,
+    NotificationNotifier notifier,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -494,7 +509,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              notif.title,
+                              l10n.tr(notif.title),
                               style: AppTypography.titleSmall.copyWith(
                                 fontWeight: notif.isRead ? FontWeight.w600 : FontWeight.bold,
                                 color: notif.isRead
@@ -506,7 +521,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ),
                           ),
                           Text(
-                            _formatRelativeTime(notif.timestamp),
+                            _formatRelativeTime(l10n, notif.timestamp),
                             style: AppTypography.labelSmall.copyWith(
                               fontWeight: FontWeight.w400,
                               color: AppColors.outline,
@@ -516,7 +531,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        notif.body,
+                        l10n.tr(notif.body),
                         style: AppTypography.bodySmall.copyWith(
                           color: notif.isRead
                               ? AppColors.onSurfaceVariant
@@ -532,7 +547,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                notif.actionLabel!,
+                                l10n.tr(notif.actionLabel!),
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.labelSmall.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -640,20 +655,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  String _formatRelativeTime(DateTime timestamp) {
+  String _formatRelativeTime(AppLocalizations l10n, DateTime timestamp) {
     final diff = DateTime.now().difference(timestamp);
     if (diff.inMinutes < 60) {
-      return '${diff.inMinutes}m ago';
+      return l10n.trParams('{count}m ago', {'count': '${diff.inMinutes}'});
     } else if (diff.inHours < 24) {
-      return '${diff.inHours}h ago';
+      return l10n.trParams('{count}h ago', {'count': '${diff.inHours}'});
     } else if (diff.inDays == 1) {
-      return 'Yesterday';
+      return l10n.tr('Yesterday');
     } else {
-      return '${diff.inDays}d ago';
+      return l10n.trParams('{count}d ago', {'count': '${diff.inDays}'});
     }
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 24),
@@ -675,14 +690,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'No notifications here',
+            l10n.tr('No notifications here'),
             style: AppTypography.headlineMedium.copyWith(
               color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'You are completely up to date. New updates and alerts will appear here.',
+            l10n.tr('You are completely up to date. New updates and alerts will appear here.'),
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
               fontSize: 13,
@@ -702,7 +717,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text('Show All Notifications'),
+            child: Text(l10n.tr('Show All Notifications')),
           ),
         ],
       ),

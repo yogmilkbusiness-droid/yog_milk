@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -21,6 +22,7 @@ class YogSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -39,7 +41,7 @@ class YogSearchBar extends StatelessWidget {
         onChanged: onChanged,
         style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
         decoration: InputDecoration(
-          hintText: hintText,
+          hintText: l10n.tr(hintText),
           hintStyle: AppTypography.bodyMedium.copyWith(
             color: AppColors.textMuted,
           ),

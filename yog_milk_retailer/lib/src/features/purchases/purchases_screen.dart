@@ -74,7 +74,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  analytics.monthlyOverview.period,
+                  l10n.tr(analytics.monthlyOverview.period),
                   style: AppTypography.labelSmall.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -121,7 +121,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     padding: const EdgeInsets.all(AppSpacing.base),
                     children: [
                       // 1. Top Metrics Ribbon (3-Card Stats Grid)
-                      _buildTopMetricsRibbon(analytics.monthlyOverview),
+                      _buildTopMetricsRibbon(l10n, analytics.monthlyOverview),
                       const SizedBox(height: AppSpacing.md),
 
                       // 2. Settlement Health Bar / Payment Summary
@@ -158,16 +158,19 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
   }
 
   // 1. Top Metrics Ribbon
-  Widget _buildTopMetricsRibbon(MonthlyPurchasingOverview overview) {
+  Widget _buildTopMetricsRibbon(
+    AppLocalizations l10n,
+    MonthlyPurchasingOverview overview,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Row(
           children: [
             Expanded(
               child: _buildMetricTile(
-                title: 'This Month',
+                title: l10n.tr('This Month'),
                 value: '₹${overview.totalSpend.toStringAsFixed(0)}',
-                badgeText: overview.growthNote,
+                badgeText: l10n.tr(overview.growthNote),
                 badgeColor: AppColors.statusSuccess,
                 badgeIcon: Icons.trending_up_rounded,
               ),
@@ -175,9 +178,11 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: _buildMetricTile(
-                title: 'Total Drops',
-                value: '${overview.totalDrops} Drops',
-                badgeText: 'Dawn logged',
+                title: l10n.tr('Total Drops'),
+                value: l10n.trParams('{count} Drops', {
+                  'count': '${overview.totalDrops}',
+                }),
+                badgeText: l10n.tr('Dawn logged'),
                 badgeColor: AppColors.secondary,
                 badgeIcon: Icons.wb_twilight_rounded,
               ),
@@ -185,9 +190,9 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: _buildMetricTile(
-                title: 'Avg Drop',
+                title: l10n.tr('Avg Drop'),
                 value: '₹${overview.avgDrop.toStringAsFixed(0)}',
-                badgeText: '100% Pure',
+                badgeText: l10n.tr('100% Pure'),
                 badgeColor: AppColors.secondary,
                 badgeIcon: Icons.spa_rounded,
               ),
@@ -327,7 +332,9 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     borderRadius: AppRadius.radiusPill,
                   ),
                   child: Text(
-                    '${summary.pendingOrdersCount} Pending COD',
+                    l10n.trParams('{count} Pending COD', {
+                      'count': '${summary.pendingOrdersCount}',
+                    }),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.onStatusWarning,
                       fontWeight: FontWeight.w800,
@@ -382,7 +389,9 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
-                      'Cleared (Online): ₹${summary.clearedAmount.toStringAsFixed(0)}',
+                      l10n.trParams('Cleared (Online): ₹{amount}', {
+                        'amount': summary.clearedAmount.toStringAsFixed(0),
+                      }),
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textPrimary,
@@ -405,7 +414,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    'COD Due: ',
+                    '${l10n.tr('COD Due')}: ',
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -438,8 +447,8 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               Expanded(
                 child: Text(
                   summary.pendingOrdersCount > 0
-                      ? 'Doorstep cash collection active for morning dawn drop. Hand exact change to the delivery sahayak.'
-                      : 'All accounts completely settled. 100% compliant with YOG MILK non-credit wholesale terms.',
+                      ? l10n.tr('Doorstep cash collection active for morning dawn drop. Hand exact change to the delivery sahayak.')
+                      : l10n.tr('All accounts completely settled. 100% compliant with YOG MILK non-credit wholesale terms.'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -486,7 +495,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'Weekly ordering consistency',
+                      l10n.tr('Weekly ordering consistency'),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -530,7 +539,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      p.label,
+                      l10n.tr(p.label),
                       style: AppTypography.labelSmall.copyWith(
                         fontWeight: p.isCurrent ? FontWeight.w800 : FontWeight.w600,
                         color: p.isCurrent ? AppColors.textPrimary : AppColors.textSecondary,
@@ -586,7 +595,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Oct 2026',
+                l10n.tr('Oct 2026'),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w600,
@@ -600,7 +609,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               padding: const EdgeInsets.all(AppSpacing.base),
               child: Center(
                 child: Text(
-                  'No purchase items recorded this month.',
+                  l10n.tr('No purchase items recorded this month.'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -608,13 +617,13 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               ),
             )
           else
-            ...staples.map((stat) => _buildStapleItemRow(stat)),
+            ...staples.map((stat) => _buildStapleItemRow(l10n, stat)),
         ],
       ),
     );
   }
 
-  Widget _buildStapleItemRow(ProductPurchaseStat stat) {
+  Widget _buildStapleItemRow(AppLocalizations l10n, ProductPurchaseStat stat) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
@@ -669,7 +678,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${stat.totalQuantity} ${stat.unit}',
+                '${stat.totalQuantity} ${l10n.tr(stat.unit)}',
                 style: AppTypography.titleSmall.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -682,7 +691,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  stat.frequencyNote,
+                  l10n.tr(stat.frequencyNote),
                   style: AppTypography.labelSmall.copyWith(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
@@ -711,7 +720,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
           children: [
             Expanded(
               child: Text(
-                'Recent Drops & History',
+                l10n.tr('Recent Drops & History'),
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -724,7 +733,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
             GestureDetector(
               onTap: () => context.push('/orders'),
               child: Text(
-                'View All',
+                l10n.tr('View All'),
                 style: AppTypography.labelMedium.copyWith(
                   color: AppColors.secondary,
                   fontWeight: FontWeight.w700,
@@ -734,12 +743,12 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        ...orders.map((o) => _buildRecentOrderCard(context, o)),
+        ...orders.map((o) => _buildRecentOrderCard(context, l10n, o)),
       ],
     );
   }
 
-  Widget _buildRecentOrderCard(BuildContext context, OrderEntity order) {
+  Widget _buildRecentOrderCard(BuildContext context, AppLocalizations l10n, OrderEntity order) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -768,7 +777,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      '${order.items.length} items · ${order.deliveryReference}',
+                      '${l10n.trParams('{count} items', {'count': '${order.items.length}'})} · ${order.deliveryReference}',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -794,7 +803,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               Row(
                 children: [
                   Text(
-                    'Total: ',
+                    '${l10n.tr('Total')}: ',
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -813,7 +822,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 child: Row(
                   children: [
                     Text(
-                      'Track Drop',
+                      l10n.tr('Track Drop'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.secondary,
                         fontWeight: FontWeight.w700,
@@ -836,6 +845,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
 
   // 6. Sattvic Purity Reassurance Card
   Widget _buildSattvicAssuranceCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -856,7 +866,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'PURE FARM ORIGIN',
+                  l10n.tr('PURE FARM ORIGIN'),
                   style: AppTypography.labelSmall.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -864,7 +874,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                   ),
                 ),
                 Text(
-                  '100% pure A2 Gir cow milk from our farms in Devlali, Nashik.',
+                  l10n.tr('100% pure A2 Gir cow milk from our farms in Devlali, Nashik.'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 10.5,
@@ -925,7 +935,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'No Purchases Recorded Yet',
+              l10n.tr('No Purchases Recorded Yet'),
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -933,7 +943,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Once you place dawn dairy orders, your monthly spend rhythm and staple analytics will appear here.',
+              l10n.tr('Once you place dawn dairy orders, your monthly spend rhythm and staple analytics will appear here.'),
               textAlign: TextAlign.center,
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
@@ -947,7 +957,7 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
                 foregroundColor: AppColors.onPrimary,
                 shape: const StadiumBorder(),
               ),
-              child: const Text('Browse Dairy Catalog'),
+              child: Text(l10n.tr('Browse Dairy Catalog')),
             ),
           ],
         ),

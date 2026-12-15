@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -23,6 +24,7 @@ class PendingPaymentAlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -44,7 +46,7 @@ class PendingPaymentAlertCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Pending Payment Restriction',
+                  l10n.debtBlockTitle,
                   style: AppTypography.titleMedium.copyWith(
                     color: AppColors.onStatusError,
                     fontWeight: FontWeight.w700,
@@ -61,7 +63,10 @@ class PendingPaymentAlertCard extends StatelessWidget {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  '₹${pendingAmount.toStringAsFixed(2)} DUE',
+                  l10n.trParams(
+                    '₹{amount} DUE',
+                    {'amount': pendingAmount.toStringAsFixed(2)},
+                  ),
                   style: AppTypography.labelSmall.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -72,7 +77,13 @@ class PendingPaymentAlertCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'You cannot place a new order yet. You have an unpaid bill on Order #$orderCode ($paymentMethod). Once our team marks this paid, you can order again.',
+            l10n.trParams(
+              'You cannot place a new order yet. You have an unpaid bill on Order #{orderCode} ({method}). Once our team marks this paid, you can order again.',
+              {
+                'orderCode': orderCode,
+                'method': l10n.paymentMethodLabel(paymentMethod),
+              },
+            ),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.onStatusError,
               height: 1.4,
@@ -100,7 +111,10 @@ class PendingPaymentAlertCard extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      'View Order #$orderCode Details',
+                      l10n.trParams(
+                        'View Order #{orderCode} Details',
+                        {'orderCode': orderCode},
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelMedium.copyWith(

@@ -7,6 +7,7 @@ import '../../../core/mock_engine/contracts/notification_repository.dart';
 import '../../../core/mock_engine/notification_controller.dart';
 import '../../../core/design_system/tokens/app_colors.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
+import '../../../core/localization/app_localizations.dart';
 
 /// Modal bottom sheet displaying detailed content of an operational notification.
 class NotificationDetailSheet extends ConsumerWidget {
@@ -28,6 +29,7 @@ class NotificationDetailSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final dateFormat = DateFormat('EEE, d MMM yyyy • h:mm a');
     final formattedDate = dateFormat.format(notification.timestamp);
 
@@ -66,7 +68,7 @@ class NotificationDetailSheet extends ConsumerWidget {
             spacing: 8,
             runSpacing: 4,
             children: [
-              _buildCategoryBadge(notification.category),
+              _buildCategoryBadge(l10n, notification.category),
               TextButton.icon(
                 onPressed: () {
                   if (notification.isRead) {
@@ -82,7 +84,9 @@ class NotificationDetailSheet extends ConsumerWidget {
                   color: AppColors.secondary,
                 ),
                 label: Text(
-                  notification.isRead ? 'Mark as Unread' : 'Mark as Read',
+                  notification.isRead
+                      ? l10n.tr('Mark as Unread')
+                      : l10n.tr('Mark as Read'),
                   style: AppTypography.titleSmall.copyWith(
                     color: AppColors.secondary,
                   ),
@@ -95,7 +99,7 @@ class NotificationDetailSheet extends ConsumerWidget {
 
           // Title
           Text(
-            notification.title,
+            l10n.tr(notification.title),
             style: AppTypography.headlineMedium.copyWith(
               fontSize: 20,
               color: AppColors.textPrimary,
@@ -135,7 +139,7 @@ class NotificationDetailSheet extends ConsumerWidget {
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
-              notification.body,
+              l10n.tr(notification.body),
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.onSurface,
                 height: 1.45,
@@ -147,7 +151,7 @@ class NotificationDetailSheet extends ConsumerWidget {
           if (notification.relatedOrderCode != null || notification.relatedInvoiceNumber != null) ...[
             const SizedBox(height: 16),
             Text(
-              'Linked Transaction Details',
+              l10n.tr('Linked Transaction Details'),
               style: AppTypography.labelMedium.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.outline,
@@ -158,9 +162,9 @@ class NotificationDetailSheet extends ConsumerWidget {
             if (notification.relatedOrderCode != null)
               _buildReferenceCard(
                 icon: Icons.receipt_long_rounded,
-                label: 'Order Reference',
+                label: l10n.tr('Order Reference'),
                 value: notification.relatedOrderCode!,
-                actionLabel: 'View Order',
+                actionLabel: l10n.tr('View Order'),
                 onAction: () {
                   Navigator.of(context).pop();
                   context.push('/orders/${notification.relatedOrderCode}');
@@ -170,9 +174,9 @@ class NotificationDetailSheet extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildReferenceCard(
                 icon: Icons.request_quote_rounded,
-                label: 'Non-GST Commercial Bill',
+                label: l10n.tr('Non-GST Commercial Bill'),
                 value: notification.relatedInvoiceNumber!,
-                actionLabel: 'View Bill',
+                actionLabel: l10n.tr('View Bill'),
                 onAction: () {
                   Navigator.of(context).pop();
                   context.push('/invoices/${notification.relatedInvoiceNumber}');
@@ -195,7 +199,7 @@ class NotificationDetailSheet extends ConsumerWidget {
                 },
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 label: Text(
-                  notification.actionLabel!,
+                  l10n.tr(notification.actionLabel!),
                   style: AppTypography.labelLarge.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.onPrimary,
@@ -227,7 +231,7 @@ class NotificationDetailSheet extends ConsumerWidget {
                 ),
               ),
               child: Text(
-                'Close',
+                l10n.tr('Close'),
                 style: AppTypography.labelLarge.copyWith(
                   color: AppColors.onSurface,
                 ),
@@ -239,7 +243,7 @@ class NotificationDetailSheet extends ConsumerWidget {
     );
   }
 
-  Widget _buildCategoryBadge(NotificationCategory category) {
+  Widget _buildCategoryBadge(AppLocalizations l10n, NotificationCategory category) {
     Color bg;
     Color fg;
     IconData icon;
@@ -275,7 +279,7 @@ class NotificationDetailSheet extends ConsumerWidget {
           Icon(icon, size: 14, color: fg),
           const SizedBox(width: 5),
           Text(
-            category.displayLabel,
+            l10n.tr(category.displayLabel),
             style: AppTypography.labelMedium.copyWith(
               color: fg,
             ),

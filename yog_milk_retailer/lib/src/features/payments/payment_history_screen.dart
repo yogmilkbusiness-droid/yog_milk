@@ -11,6 +11,7 @@ import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/contracts/payment_repository.dart';
 import '../../core/mock_engine/payment_controller.dart';
+import '../../core/localization/app_localizations.dart';
 import 'widgets/payment_detail_sheet.dart';
 
 /// Payment History Screen matching Stitch reference:
@@ -28,6 +29,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final payments = ref.watch(paymentsProvider);
     final paymentNotifier = ref.read(paymentsProvider.notifier);
 
@@ -60,7 +62,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
-                'Payment History',
+                l10n.tr('Payment History'),
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
@@ -73,7 +75,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.receipt_long_rounded, color: AppColors.textPrimary),
-            tooltip: 'View Invoices',
+            tooltip: l10n.tr('View Invoices'),
             onPressed: () => context.push('/invoices'),
           ),
         ],
@@ -101,7 +103,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Recent Activity & Records',
+                  l10n.tr('Recent Activity & Records'),
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -112,7 +114,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Sattvic Ledger · Oct 2026',
+                  l10n.tr('Sattvic Ledger · Oct 2026'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -127,8 +129,11 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
           // 5. Transactions List
           if (filteredPayments.isEmpty)
             YogEmptyState(
-              title: 'No Transactions Found',
-              message: 'There are no $_selectedTab transactions in this period.',
+              title: l10n.tr('No Transactions Found'),
+              message: l10n.trParams(
+                'There are no {tab} transactions in this period.',
+                {'tab': l10n.tr(_selectedTab).toLowerCase()},
+              ),
               icon: Icons.payments_outlined,
             )
           else
@@ -146,6 +151,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
     double pendingTotal,
     int pendingCount,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -172,7 +178,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Payment Summary',
+                        l10n.tr('Payment Summary'),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textSecondary,
                           fontWeight: FontWeight.w700,
@@ -191,7 +197,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  'Oct 2026',
+                  l10n.tr('Oct 2026'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -217,7 +223,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Settled Payments',
+                        l10n.tr('Settled Payments'),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textMuted,
                           fontSize: 10,
@@ -242,7 +248,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '/ $settledCount ops',
+                            l10n.trParams('/ {count} ops', {'count': '$settledCount'}),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textMuted,
                               fontSize: 10,
@@ -257,7 +263,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'Morning drops clear',
+                              l10n.tr('Morning drops clear'),
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.statusSuccess,
                                 fontSize: 10,
@@ -293,7 +299,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Active COD Due',
+                              l10n.tr('Active COD Due'),
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSmall.copyWith(
                                 color: pendingTotal > 0 ? AppColors.secondary : AppColors.textMuted,
@@ -332,7 +338,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'due',
+                            l10n.tr('due'),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textMuted,
                               fontSize: 10,
@@ -342,7 +348,9 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        pendingTotal > 0 ? 'Cash payment pending' : 'All paid up',
+                        pendingTotal > 0
+                            ? l10n.tr('Cash payment pending')
+                            : l10n.tr('All paid up'),
                         style: AppTypography.labelSmall.copyWith(
                           color: pendingTotal > 0 ? AppColors.secondary : AppColors.textSecondary,
                           fontSize: 10,
@@ -361,6 +369,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
   }
 
   Widget _buildPendingPaymentAlert(double pendingAmount) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -377,7 +386,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  'Pending Cash on Delivery Collection',
+                  l10n.tr('Pending Cash on Delivery Collection'),
                   style: AppTypography.titleSmall.copyWith(
                     color: AppColors.onStatusError,
                     fontWeight: FontWeight.w800,
@@ -390,16 +399,19 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   color: AppColors.statusError,
                   borderRadius: AppRadius.radiusPill,
                 ),
-                child: const Text(
-                  'Payment Due',
-                  style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                child: Text(
+                  l10n.tr('Payment Due'),
+                  style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '₹${pendingAmount.toStringAsFixed(2)} is waiting for payment confirmation. Please complete or settle this payment before placing a new order.',
+            l10n.trParams(
+              '₹{amount} is waiting for payment confirmation. Please complete or settle this payment before placing a new order.',
+              {'amount': pendingAmount.toStringAsFixed(2)},
+            ),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
               height: 1.4,
@@ -411,14 +423,15 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
   }
 
   Widget _buildFilterTabs(int total, int settled, int pending, int failed) {
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildFilterChip('ALL', 'All Payments', total),
-          _buildFilterChip('SUCCESSFUL', 'Successful', settled),
-          _buildFilterChip('PENDING', 'Pending COD', pending, isWarning: pending > 0),
-          _buildFilterChip('FAILED', 'Failed', failed, isError: failed > 0),
+          _buildFilterChip('ALL', l10n.tr('All Payments'), total),
+          _buildFilterChip('SUCCESSFUL', l10n.tr('Successful'), settled),
+          _buildFilterChip('PENDING', l10n.tr('Pending COD'), pending, isWarning: pending > 0),
+          _buildFilterChip('FAILED', l10n.tr('Failed'), failed, isError: failed > 0),
         ],
       ),
     );
@@ -457,7 +470,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.45)
+                      ? AppColors.secondary
                       : isError
                           ? AppColors.statusErrorContainer
                           : isWarning
@@ -492,6 +505,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
     PaymentTransactionEntity payment,
     PaymentNotifier notifier,
   ) {
+    final l10n = AppLocalizations.of(context);
     final isSettled = payment.status == PaymentLifecycleStatus.paid;
     final isPending = payment.status == PaymentLifecycleStatus.pending;
     final isFailed = payment.status == PaymentLifecycleStatus.failed;
@@ -561,10 +575,10 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                           Flexible(
                             child: Text(
                               isSettled
-                                  ? 'Paid'
+                                  ? l10n.tr('Paid')
                                   : isPending
-                                      ? 'Pending COD'
-                                      : 'Failed',
+                                      ? l10n.tr('Pending COD')
+                                      : l10n.tr('Failed'),
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSmall.copyWith(
                                 color: isSettled
@@ -595,7 +609,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'Order Code',
+                    l10n.tr('Order Code'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textMuted,
                       fontSize: 9,
@@ -625,20 +639,20 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
             child: Column(
               children: [
                 _buildRow(
-                  'Method:',
-                  payment.methodType.displayLabel,
+                  l10n.tr('Method:'),
+                  l10n.paymentMethodLabel(payment.methodType.displayLabel),
                   icon: Icons.payments_outlined,
                 ),
                 const SizedBox(height: 3),
                 _buildRow(
-                  'Reference:',
+                  l10n.tr('Reference:'),
                   payment.referenceNumber,
                   icon: Icons.tag_rounded,
                   isMonospace: true,
                 ),
                 const SizedBox(height: 3),
                 _buildRow(
-                  'Timestamp:',
+                  l10n.tr('Timestamp:'),
                   '${payment.timestamp.day.toString().padLeft(2, '0')}/${payment.timestamp.month.toString().padLeft(2, '0')}/${payment.timestamp.year} · ${payment.timestamp.hour.toString().padLeft(2, '0')}:${payment.timestamp.minute.toString().padLeft(2, '0')}',
                   icon: Icons.schedule_rounded,
                 ),
@@ -661,7 +675,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      payment.failureReason!,
+                      l10n.tr(payment.failureReason!),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.onStatusError,
                         fontSize: 10,
@@ -689,7 +703,12 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                               notifier.settleCodPayment(payment.id);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('COD Payment for ${payment.orderCode} recorded as PAID! Rule 4.4 restriction released.'),
+                                  content: Text(
+                                    l10n.trParams(
+                                      'COD Payment for {code} recorded as PAID! Rule 4.4 restriction released.',
+                                      {'code': payment.orderCode},
+                                    ),
+                                  ),
                                   backgroundColor: AppColors.statusSuccess,
                                 ),
                               );
@@ -703,7 +722,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
-                  child: const Text('View Details', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                  child: Text(l10n.tr('View Details'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -712,7 +731,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => context.push('/cart'),
                     icon: const Icon(Icons.refresh_rounded, size: 14),
-                    label: const Text('Retry Pay', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    label: Text(l10n.tr('Retry Pay'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.onPrimary,
@@ -728,13 +747,18 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                       notifier.settleCodPayment(payment.id);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('COD Payment for ${payment.orderCode} marked PAID! Rule 4.4 restriction released.'),
+                          content: Text(
+                            l10n.trParams(
+                              'COD Payment for {code} marked PAID! Rule 4.4 restriction released.',
+                              {'code': payment.orderCode},
+                            ),
+                          ),
                           backgroundColor: AppColors.statusSuccess,
                         ),
                       );
                     },
                     icon: const Icon(Icons.check_circle_outline_rounded, size: 14),
-                    label: const Text('Simulate Paid', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    label: Text(l10n.tr('Simulate Paid'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.statusSuccess,
                       foregroundColor: Colors.white,
@@ -748,7 +772,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/invoices/${payment.invoiceNumber}/preview'),
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 14),
-                    label: const Text('Bill PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    label: Text(l10n.tr('Bill PDF'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.textPrimary,
                       side: const BorderSide(color: AppColors.borderOutline),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -20,8 +21,11 @@ class YogStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final style = _resolveStatusStyle(status.toUpperCase().trim());
-    final displayText = customLabel ?? _formatStatusText(status);
+    final displayText = customLabel != null
+        ? l10n.tr(customLabel!)
+        : l10n.statusLabel(status);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -61,18 +65,6 @@ class YogStatusBadge extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatStatusText(String raw) {
-    return raw
-        .replaceAll('_', ' ')
-        .split(' ')
-        .map(
-          (w) => w.isEmpty
-              ? ''
-              : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}',
-        )
-        .join(' ');
   }
 
   _StatusVisuals _resolveStatusStyle(String normalized) {

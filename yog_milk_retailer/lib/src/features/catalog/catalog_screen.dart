@@ -9,6 +9,7 @@ import '../../core/design_system/widgets/yog_bottom_navigation_bar.dart';
 import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/design_system/widgets/yog_product_card.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/catalog_controller.dart';
@@ -62,6 +63,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final catalogState = ref.watch(catalogProvider);
@@ -194,7 +196,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    'Morning Batch Ready · Kept Cold at 4°C',
+                                    l10n.tr('Morning Batch Ready · Kept Cold at 4°C'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelSmall.copyWith(
@@ -272,7 +274,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Yog Milk',
+                                        l10n.tr('Yog Milk'),
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.titleMedium
                                             .copyWith(
@@ -281,7 +283,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                             ),
                                       ),
                                       Text(
-                                        'FROM NATURE TO NOURISH YOU',
+                                        l10n.tr('FROM NATURE TO NOURISH YOU'),
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.labelSmall
                                             .copyWith(
@@ -306,8 +308,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       : AppColors.textMuted,
                                 ),
                                 tooltip: scheduleState.isWindowOpen
-                                    ? 'Quick Add Usual'
-                                    : 'Ordering Window Closed',
+                                    ? l10n.tr('Quick Add Usual')
+                                    : l10n.orderingClosed,
                                 onPressed: scheduleState.isWindowOpen
                                     ? () => QuickAddSheet.show(context)
                                     : null,
@@ -319,7 +321,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       Icons.shopping_bag_outlined,
                                       color: AppColors.textPrimary,
                                     ),
-                                    tooltip: 'Cart',
+                                    tooltip: l10n.cart,
                                     onPressed: () => context.push('/cart'),
                                   ),
                                   if (cartState.itemCount > 0)
@@ -382,8 +384,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       setState(() => _searchQuery = val);
                                     },
                                     decoration: InputDecoration(
-                                      hintText:
-                                          'Search milk, ghee, chaas, paneer...',
+                                      hintText: l10n.tr(
+                                        'Search milk, ghee, chaas, paneer...',
+                                      ),
                                       hintStyle: AppTypography.bodyMedium
                                           .copyWith(color: AppColors.textMuted),
                                       prefixIcon: const Icon(
@@ -430,7 +433,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                   ),
                                 ),
                                 child: IconButton(
-                                  tooltip: 'Filter & Sort',
+                                  tooltip: l10n.tr('Filter & Sort'),
                                   icon: Icon(
                                     Icons.tune_rounded,
                                     size: 20,
@@ -453,7 +456,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               child: Row(
                                 children: [
                                   Text(
-                                    'Recent: ',
+                                    '${l10n.tr('Recent')}: ',
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.textMuted,
                                       fontSize: 10,
@@ -505,10 +508,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           children: [
                             _buildCategoryPill(
                               'all',
-                              'All (${approvedProducts.length})',
+                              '${l10n.tr('All')} (${approvedProducts.length})',
                             ),
                             ...approvedCategories.map(
-                              (c) => _buildCategoryPill(c.slug, c.name),
+                              (c) => _buildCategoryPill(
+                                c.slug,
+                                l10n.categoryLabel(c.name),
+                              ),
                             ),
                           ],
                         ),
@@ -551,7 +557,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
-                                      'Order by 5:00 PM for 5:30 AM Morning Delivery',
+                                      l10n.tr(
+                                        'Order by 5:00 PM for 5:30 AM Morning Delivery',
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.labelSmall.copyWith(
@@ -576,7 +584,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 borderRadius: AppRadius.radiusPill,
                               ),
                               child: Text(
-                                'YogMilk Pure',
+                                l10n.tr('YogMilk Pure'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.labelSmall.copyWith(
@@ -620,8 +628,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  scheduleState.closureReason ??
-                                      'Ordering window is closed. Next opening: ${scheduleState.nextOpenDisplay}.',
+                                  scheduleState.closureReason != null
+                                      ? l10n.tr(scheduleState.closureReason!)
+                                      : l10n.trParams(
+                                          'Ordering window is closed. Next opening: {time}.',
+                                          {
+                                            'time': l10n.tr(
+                                              scheduleState.nextOpenDisplay,
+                                            ),
+                                          },
+                                        ),
                                   style: AppTypography.labelSmall.copyWith(
                                     color: AppColors.onStatusError,
                                     fontWeight: FontWeight.w600,
@@ -672,10 +688,10 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.xxl),
                         child: YogEmptyState(
-                          title: 'Unable to Load Catalogue',
-                          message: catalogState.errorMessage!,
+                          title: l10n.tr('Unable to Load Catalogue'),
+                          message: l10n.tr(catalogState.errorMessage!),
                           icon: Icons.cloud_off_rounded,
-                          actionLabel: 'Retry',
+                          actionLabel: l10n.retryLabel,
                           onAction: () =>
                               ref.read(catalogProvider.notifier).refresh(),
                         ),
@@ -686,11 +702,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.xxl),
                         child: YogEmptyState(
-                          title: 'No Dairy Products Found',
-                          message:
-                              'No items match your filter "$_searchQuery". Try resetting the search or category filter.',
+                          title: l10n.tr('No Dairy Products Found'),
+                          message: l10n.trParams(
+                            'No items match your filter "{query}". Try resetting the search or category filter.',
+                            {'query': _searchQuery},
+                          ),
                           icon: Icons.search_off_rounded,
-                          actionLabel: 'Reset Filters',
+                          actionLabel: l10n.tr('Reset Filters'),
                           onAction: () {
                             setState(() {
                               _searchController.clear();
@@ -775,7 +793,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           offset: Offset(0, 5),
                         ),
                       ],
-                      border: Border.all(color: AppColors.borderOutline),
+                      border: Border.all(color: AppColors.primaryBorder),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -805,7 +823,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       children: [
                                         Flexible(
                                           child: Text(
-                                            'View Basket',
+                                            l10n.tr('View Basket'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.titleSmall
@@ -818,13 +836,18 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                         const SizedBox(width: 6),
                                         Flexible(
                                           child: Text(
-                                            '• ${cartState.totalUnits} items (${cartState.totalCrates} crates)',
+                                            l10n.trParams(
+                                              '• {units} items ({crates} crates)',
+                                              {
+                                                'units': '${cartState.totalUnits}',
+                                                'crates': '${cartState.totalCrates}',
+                                              },
+                                            ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: AppTypography.labelSmall
                                                 .copyWith(
-                                                  color: AppColors
-                                                      .onPrimaryContainer,
+                                                  color: AppColors.onPrimary,
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                           ),
@@ -832,11 +855,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       ],
                                     ),
                                     Text(
-                                      'Morning Delivery · Tomorrow 5:30 AM',
+                                      l10n.tr('Morning Delivery · Tomorrow 5:30 AM'),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTypography.labelSmall.copyWith(
-                                        color: AppColors.onPrimaryContainer,
+                                        color: AppColors.onPrimary,
                                         fontSize: 10,
                                       ),
                                     ),
@@ -917,6 +940,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   }
 
   void _showFilterAndSortSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -947,7 +971,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Filter & Sort',
+                          l10n.tr('Filter & Sort'),
                           style: AppTypography.titleLarge.copyWith(
                             color: AppColors.textPrimary,
                           ),
@@ -960,13 +984,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                               _availableOnly = false;
                             });
                           },
-                          child: const Text('Reset All'),
+                          child: Text(l10n.tr('Reset All')),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Milk Fat Level',
+                      l10n.tr('Milk Fat Level'),
                       style: AppTypography.labelMedium.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -976,19 +1000,19 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       spacing: 8,
                       children: [
                         ChoiceChip(
-                          label: const Text('All'),
+                          label: Text(l10n.tr('All')),
                           selected: _selectedFatFilter == 'all',
                           onSelected: (_) =>
                               updateFilters(() => _selectedFatFilter = 'all'),
                         ),
                         ChoiceChip(
-                          label: const Text('Rich Fat (>4%)'),
+                          label: Text(l10n.tr('Rich Fat (>4%)')),
                           selected: _selectedFatFilter == 'high',
                           onSelected: (_) =>
                               updateFilters(() => _selectedFatFilter = 'high'),
                         ),
                         ChoiceChip(
-                          label: const Text('Light Fat (<=3%)'),
+                          label: Text(l10n.tr('Light Fat (<=3%)')),
                           selected: _selectedFatFilter == 'low',
                           onSelected: (_) =>
                               updateFilters(() => _selectedFatFilter = 'low'),
@@ -997,7 +1021,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'Sort By',
+                      l10n.tr('Sort By'),
                       style: AppTypography.labelMedium.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -1008,25 +1032,25 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       runSpacing: 8,
                       children: [
                         ChoiceChip(
-                          label: const Text('Recommended'),
+                          label: Text(l10n.tr('Recommended')),
                           selected: _sortBy == 'featured',
                           onSelected: (_) =>
                               updateFilters(() => _sortBy = 'featured'),
                         ),
                         ChoiceChip(
-                          label: const Text('Price: Low to High'),
+                          label: Text(l10n.tr('Price: Low to High')),
                           selected: _sortBy == 'price_low',
                           onSelected: (_) =>
                               updateFilters(() => _sortBy = 'price_low'),
                         ),
                         ChoiceChip(
-                          label: const Text('Price: High to Low'),
+                          label: Text(l10n.tr('Price: High to Low')),
                           selected: _sortBy == 'price_high',
                           onSelected: (_) =>
                               updateFilters(() => _sortBy = 'price_high'),
                         ),
                         ChoiceChip(
-                          label: const Text('Name A-Z'),
+                          label: Text(l10n.tr('Name A-Z')),
                           selected: _sortBy == 'name',
                           onSelected: (_) =>
                               updateFilters(() => _sortBy = 'name'),
@@ -1037,7 +1061,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        'Show In-Stock Items Only',
+                        l10n.tr('Show In-Stock Items Only'),
                         style: AppTypography.bodyMedium.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -1051,7 +1075,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () => Navigator.of(sheetCtx).pop(),
-                        child: const Text('Apply'),
+                        child: Text(l10n.tr('Apply')),
                       ),
                     ),
                   ],

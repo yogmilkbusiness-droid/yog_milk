@@ -36,7 +36,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
     final customerId = retailer.accountCode ?? 'YM-ACC-0942';
     final businessName = retailer.businessName;
     final reason = retailer.holdReason ??
-        'Morning route restructuring in your sector / pending dawn verification.';
+        l10n.tr('Morning route restructuring in your sector / pending dawn verification.');
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -54,7 +54,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
           },
         ),
         title: Text(
-          'Yog Milk',
+          l10n.tr('Yog Milk'),
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -63,7 +63,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.help_outline_rounded, color: AppColors.textSecondary),
-            tooltip: 'Support Help',
+            tooltip: l10n.tr('Support Help'),
             onPressed: () => _showHelpInfoDialog(context),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -188,7 +188,12 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                         setState(() => _isCopied = true);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Customer ID $customerId copied to clipboard'),
+                            content: Text(
+                              l10n.trParams(
+                                'Customer ID {id} copied to clipboard',
+                                {'id': customerId},
+                              ),
+                            ),
                             duration: const Duration(seconds: 2),
                           ),
                         );
@@ -208,7 +213,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              _isCopied ? 'Copied' : 'Copy',
+                              _isCopied ? l10n.tr('Copied') : l10n.tr('Copy'),
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.secondary,
                                 fontWeight: FontWeight.w700,
@@ -288,7 +293,10 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                     ),
                     const Divider(height: AppSpacing.lg),
                     Text(
-                      'We have temporarily paused new dispatches for $businessName to complete a sector route restructuring. Your past order history, records, and invoices remain completely safe.',
+                      l10n.trParams(
+                        'We have temporarily paused new dispatches for {business} to complete a sector route restructuring. Your past order history, records, and invoices remain completely safe.',
+                        {'business': businessName},
+                      ),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         height: 1.45,
@@ -312,7 +320,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'Verified Partner Facility · Non-GST Agricultural Supply',
+                              l10n.tr('Verified Partner Facility · Non-GST Agricultural Supply'),
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.textSecondary,
                                 fontSize: 10.5,
@@ -337,9 +345,11 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                     icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening WhatsApp support channel (+91 98201 54321)... (Simulated)'),
-                          duration: Duration(seconds: 2),
+                        SnackBar(
+                          content: Text(
+                            l10n.tr('Opening WhatsApp support channel (+91 98201 54321)... (Simulated)'),
+                          ),
+                          duration: const Duration(seconds: 2),
                         ),
                       );
                     },
@@ -352,9 +362,11 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                     icon: const Icon(Icons.phone_outlined, size: 18),
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Connecting to YOG MILK Operations Desk 1800-123-456... (Simulated)'),
-                          duration: Duration(seconds: 2),
+                        SnackBar(
+                          content: Text(
+                            l10n.tr('Connecting to YOG MILK Operations Desk 1800-123-456... (Simulated)'),
+                          ),
+                          duration: const Duration(seconds: 2),
                         ),
                       );
                     },
@@ -386,7 +398,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      'Pure A2 Farm Milk • Safe Account Data',
+                      l10n.tr('Pure A2 Farm Milk • Safe Account Data'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -398,7 +410,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                'Yog Milk Dairy Operations & Logistics • Sector 14 Dawn Hub',
+                l10n.tr('Yog Milk Dairy Operations & Logistics • Sector 14 Dawn Hub'),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textMuted,
                   fontSize: 9.5,
@@ -509,6 +521,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
   }
 
   void _showHelpInfoDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -516,17 +529,22 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
           children: [
             const Icon(Icons.info_outline_rounded, color: AppColors.secondary),
             const SizedBox(width: 8),
-            Text('Account Support', style: AppTypography.titleMedium),
+            Flexible(
+              child: Text(
+                l10n.tr('Account Support'),
+                style: AppTypography.titleMedium,
+              ),
+            ),
           ],
         ),
         content: Text(
-          'Your account is temporarily placed on hold for route verification. You can continue to view past invoices and payment records. For urgent re-dispatch, please connect with your route coordinator.',
+          l10n.tr('Your account is temporarily placed on hold for route verification. You can continue to view past invoices and payment records. For urgent re-dispatch, please connect with your route coordinator.'),
           style: AppTypography.bodySmall,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(l10n.tr('Close')),
           ),
         ],
       ),

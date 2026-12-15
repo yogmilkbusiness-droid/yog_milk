@@ -12,6 +12,7 @@ import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Comprehensive Order Detail Screen matching Stitch references:
 /// - `yog_milk_order_detail_cod_pending`
@@ -25,6 +26,7 @@ class OrderDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final orders = ref.watch(ordersProvider);
     final ordersMeta = ref.watch(ordersMetaProvider);
     final ordersNotifier = ref.read(ordersProvider.notifier);
@@ -47,7 +49,7 @@ class OrderDetailScreen extends ConsumerWidget {
             ),
             onPressed: () => context.pop(),
           ),
-          title: const Text('Order Details'),
+          title: Text(l10n.tr('Order Details')),
         ),
         body: Center(
           child: ordersMeta.isLoading
@@ -64,7 +66,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        ordersMeta.errorMessage ?? 'Order not found.',
+                        l10n.tr(ordersMeta.errorMessage ?? 'Order not found.'),
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textSecondary,
@@ -72,7 +74,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       YogButton(
-                        label: 'Retry',
+                        label: l10n.tr('Retry'),
                         isFullWidth: false,
                         onPressed: () => ref
                             .read(ordersProvider.notifier)
@@ -100,7 +102,7 @@ class OrderDetailScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          'Order Details',
+          l10n.tr('Order Details'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -112,11 +114,15 @@ class OrderDetailScreen extends ConsumerWidget {
               Icons.share_outlined,
               color: AppColors.textSecondary,
             ),
-            tooltip: 'Share Order',
+            tooltip: l10n.tr('Share Order'),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Sharing reference for ${order.orderCode}'),
+                  content: Text(
+                    l10n.trParams('Sharing reference for {code}', {
+                      'code': order.orderCode,
+                    }),
+                  ),
                   duration: const Duration(seconds: 1),
                 ),
               );
@@ -124,7 +130,7 @@ class OrderDetailScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.receipt_long_rounded, color: AppColors.textPrimary),
-            tooltip: 'View Invoice',
+            tooltip: l10n.tr('View Invoice'),
             onPressed: () {
               final refId = order.invoiceNumber ?? order.orderCode;
               context.push('/invoices/$refId');
@@ -145,16 +151,18 @@ class OrderDetailScreen extends ConsumerWidget {
               if (canCancel) ...[
                 Expanded(
                   child: YogButton.outline(
-                    label: 'Cancel Order',
+                    label: l10n.tr('Cancel Order'),
                     icon: const Icon(Icons.cancel_outlined, size: 16),
                     height: 48,
                     onPressed: () {
                       YogConfirmationDialog.show(
                         context,
-                        title: 'Cancel Order',
-                        message:
-                            'Are you sure you want to cancel ${order.orderCode}? This can only be done before morning batch dispatch.',
-                        confirmLabel: 'Confirm Cancel',
+                        title: l10n.tr('Cancel Order'),
+                        message: l10n.trParams(
+                          'Are you sure you want to cancel {code}? This can only be done before morning batch dispatch.',
+                          {'code': order.orderCode},
+                        ),
+                        confirmLabel: l10n.tr('Confirm Cancel'),
                         isDestructive: true,
                       ).then((confirmed) async {
                         if (confirmed == true && context.mounted) {
@@ -167,8 +175,11 @@ class OrderDetailScreen extends ConsumerWidget {
                                 content: Text(
                                   cancelled != null ||
                                           ordersNotifier.isLiveBacked
-                                      ? 'Order ${order.orderCode} has been cancelled.'
-                                      : 'This order can no longer be cancelled.',
+                                      ? l10n.trParams(
+                                          'Order {code} has been cancelled.',
+                                          {'code': order.orderCode},
+                                        )
+                                      : l10n.tr('This order can no longer be cancelled.'),
                                 ),
                                 backgroundColor: AppColors.statusError,
                               ),
@@ -178,7 +189,7 @@ class OrderDetailScreen extends ConsumerWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  e.toString().replaceFirst('Exception: ', ''),
+                                  l10n.tr(e.toString().replaceFirst('Exception: ', '')),
                                 ),
                                 backgroundColor: AppColors.statusError,
                               ),
@@ -193,7 +204,7 @@ class OrderDetailScreen extends ConsumerWidget {
               ],
               Expanded(
                 child: YogButton(
-                  label: 'Track Delivery',
+                  label: l10n.tr('Track Delivery'),
                   icon: const Icon(Icons.local_shipping_outlined, size: 18),
                   height: 48,
                   onPressed: () {
@@ -213,11 +224,11 @@ class OrderDetailScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
 
           // 2. Status Summary Banner (Amber for COD Pending, Green for Online Paid)
-          _buildStatusBanner(order, isPaymentPending),
+          _buildStatusBanner(l10n, order, isPaymentPending),
           const SizedBox(height: AppSpacing.sm),
 
           // 3. Three Independent Status Chips (Order, Payment, Delivery)
-          _buildTriadStatusRow(order, isPaymentPending),
+          _buildTriadStatusRow(l10n, order, isPaymentPending),
           const SizedBox(height: AppSpacing.md),
 
           // 4. Delivery Drop Details Card (With Delivery Reference)
@@ -225,7 +236,7 @@ class OrderDetailScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
 
           // 5. Items Ordered Card (Name, packSize, quantities, rates, line totals)
-          _buildItemsOrderedCard(order),
+          _buildItemsOrderedCard(l10n, order),
           const SizedBox(height: AppSpacing.md),
 
           // 6. Commercial Non-GST Bill Breakdown
@@ -233,11 +244,11 @@ class OrderDetailScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
 
           // 7. Payment Mode & Settlement Ref
-          _buildPaymentSection(order, isCOD, isPaymentPending),
+          _buildPaymentSection(l10n, order, isCOD, isPaymentPending),
           const SizedBox(height: AppSpacing.md),
 
           // 8. Vertical Order Progression Timeline (Status History)
-          _buildOrderProgressionTimeline(order),
+          _buildOrderProgressionTimeline(l10n, order),
           const SizedBox(height: 100), // Space for sticky bottom bar
         ],
       ),
@@ -245,6 +256,7 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildOrderReferenceCard(BuildContext context, OrderEntity order) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -277,7 +289,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'ORDER REFERENCE',
+                        l10n.tr('ORDER REFERENCE'),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textMuted,
                           fontSize: 10,
@@ -304,13 +316,17 @@ class OrderDetailScreen extends ConsumerWidget {
               Clipboard.setData(ClipboardData(text: order.orderCode));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Order code ${order.orderCode} copied!'),
+                  content: Text(
+                    l10n.trParams('Order code {code} copied!', {
+                      'code': order.orderCode,
+                    }),
+                  ),
                   duration: const Duration(seconds: 1),
                 ),
               );
             },
             icon: const Icon(Icons.content_copy_rounded, size: 14),
-            label: const Text('Copy'),
+            label: Text(l10n.tr('Copy')),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               backgroundColor: AppColors.surfaceVedic,
@@ -322,7 +338,7 @@ class OrderDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusBanner(OrderEntity order, bool isPending) {
+  Widget _buildStatusBanner(AppLocalizations l10n, OrderEntity order, bool isPending) {
     if (isPending) {
       return Container(
         padding: const EdgeInsets.all(AppSpacing.base),
@@ -359,7 +375,7 @@ class OrderDetailScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Payment Pending',
+                              l10n.tr('Payment Pending'),
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.titleMedium.copyWith(
                                 fontWeight: FontWeight.w800,
@@ -382,7 +398,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Payment stays pending until our delivery partner collects cash at your doorstep and admin confirms recording.',
+                        l10n.tr('Payment stays pending until our delivery partner collects cash at your doorstep and admin confirms recording.'),
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.onStatusWarning,
                           fontSize: 11,
@@ -415,7 +431,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          'Awaiting Dawn Handover',
+                          l10n.tr('Awaiting Dawn Handover'),
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.onStatusWarning,
@@ -428,7 +444,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Doorstep Cash (COD)',
+                  l10n.tr('Doorstep Cash (COD)'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onStatusWarning,
                     fontWeight: FontWeight.w700,
@@ -473,7 +489,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Payment Confirmed',
+                        l10n.tr('Payment Confirmed'),
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.onStatusSuccess,
@@ -489,7 +505,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     ],
                   ),
                   Text(
-                    'Settled online via Razorpay Gateway · Invoice Generated',
+                    l10n.tr('Settled online via Razorpay Gateway · Invoice Generated'),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.onStatusSuccess.withValues(alpha: 0.8),
                       fontSize: 11,
@@ -504,7 +520,7 @@ class OrderDetailScreen extends ConsumerWidget {
     }
   }
 
-  Widget _buildTriadStatusRow(OrderEntity order, bool isPending) {
+  Widget _buildTriadStatusRow(AppLocalizations l10n, OrderEntity order, bool isPending) {
     return Row(
       children: [
         // Order Status
@@ -519,7 +535,7 @@ class OrderDetailScreen extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  'Order',
+                  l10n.tr('Order'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -529,7 +545,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    order.orderStatusLabel,
+                    l10n.statusLabel(order.orderStatusLabel),
                     maxLines: 1,
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.onPrimaryContainer,
@@ -561,7 +577,7 @@ class OrderDetailScreen extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  'Payment',
+                  l10n.tr('Payment'),
                   style: AppTypography.labelSmall.copyWith(
                     color: isPending
                         ? AppColors.onStatusWarning
@@ -573,7 +589,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    order.paymentStatusLabel,
+                    l10n.statusLabel(order.paymentStatusLabel),
                     maxLines: 1,
                     style: AppTypography.labelSmall.copyWith(
                       color: isPending
@@ -601,7 +617,7 @@ class OrderDetailScreen extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  'Delivery',
+                  l10n.tr('Delivery'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -611,7 +627,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    order.deliveryStatusLabel,
+                    l10n.statusLabel(order.deliveryStatusLabel),
                     maxLines: 1,
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textPrimary,
@@ -628,6 +644,7 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildDeliveryDropCard(BuildContext context, OrderEntity order) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -652,7 +669,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'DELIVERY DROP DETAILS',
+                        l10n.tr('DELIVERY DROP DETAILS'),
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textSecondary,
@@ -691,7 +708,9 @@ class OrderDetailScreen extends ConsumerWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            'Delivery Ref ${order.deliveryReference} copied!',
+                            l10n.trParams('Delivery Ref {ref} copied!', {
+                              'ref': order.deliveryReference,
+                            }),
                           ),
                           duration: const Duration(seconds: 1),
                         ),
@@ -729,7 +748,9 @@ class OrderDetailScreen extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Special Instruction: "${order.specialInstructions}"',
+                      l10n.trParams('Special Instruction: "{note}"', {
+                        'note': order.specialInstructions!,
+                      }),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textPrimary,
                         fontSize: 11,
@@ -745,7 +766,7 @@ class OrderDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildItemsOrderedCard(OrderEntity order) {
+  Widget _buildItemsOrderedCard(AppLocalizations l10n, OrderEntity order) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -768,7 +789,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Items Ordered',
+                    l10n.tr('Items Ordered'),
                     style: AppTypography.titleMedium.copyWith(
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
@@ -777,7 +798,10 @@ class OrderDetailScreen extends ConsumerWidget {
                 ],
               ),
               Text(
-                '${order.items.length} Items · ${order.totalUnits} Units',
+                l10n.trParams('{items} Items · {units} Units', {
+                  'items': '${order.items.length}',
+                  'units': '${order.totalUnits}',
+                }),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w600,
@@ -804,14 +828,17 @@ class OrderDetailScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '${item.packSize} • Qty: ${item.quantity} (${item.crateCount} crates)',
+                          '${item.packSize} • ${l10n.trParams('Qty: {qty} ({crates} crates)', {
+                            'qty': '${item.quantity}',
+                            'crates': '${item.crateCount}',
+                          })}',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 11,
                           ),
                         ),
                         Text(
-                          '₹${item.unitPrice.toStringAsFixed(2)} / unit',
+                          '₹${item.unitPrice.toStringAsFixed(2)} / ${l10n.tr('unit')}',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 10,
@@ -837,6 +864,7 @@ class OrderDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildBillBreakdownCard(BuildContext context, OrderEntity order) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -851,7 +879,7 @@ class OrderDetailScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Bill Breakdown',
+                l10n.tr('Bill Breakdown'),
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -864,7 +892,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  'Non-GST Farm Bill',
+                  l10n.tr('Non-GST Farm Bill'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontSize: 9,
@@ -878,7 +906,7 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Items Total', style: AppTypography.bodySmall),
+              Text(l10n.tr('Items Total'), style: AppTypography.bodySmall),
               Text(
                 '₹${order.subtotal.toStringAsFixed(2)}',
                 style: AppTypography.bodyMedium.copyWith(
@@ -891,10 +919,10 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Delivery Charge', style: AppTypography.bodySmall),
+              Text(l10n.tr('Delivery Charge'), style: AppTypography.bodySmall),
               Text(
                 order.deliveryCharge == 0
-                    ? 'FREE'
+                    ? l10n.tr('FREE')
                     : '₹${order.deliveryCharge.toStringAsFixed(2)}',
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w700,
@@ -909,7 +937,7 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Chilled Packing', style: AppTypography.bodySmall),
+              Text(l10n.tr('Chilled Packing'), style: AppTypography.bodySmall),
               Text(
                 '₹0.00',
                 style: AppTypography.bodyMedium.copyWith(
@@ -923,7 +951,7 @@ class OrderDetailScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total Payable',
+                l10n.tr('Total Payable'),
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
@@ -962,7 +990,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'View Non-GST Commercial Bill (PDF)',
+                    l10n.tr('View Non-GST Commercial Bill (PDF)'),
                     style: AppTypography.labelMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
@@ -983,7 +1011,7 @@ class OrderDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildPaymentSection(OrderEntity order, bool isCOD, bool isPending) {
+  Widget _buildPaymentSection(AppLocalizations l10n, OrderEntity order, bool isCOD, bool isPending) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -1006,7 +1034,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Payment Details',
+                    l10n.tr('Payment Details'),
                     style: AppTypography.titleMedium.copyWith(
                       fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
@@ -1023,7 +1051,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
-                  isPending ? 'Pending Handover' : 'Paid & Settled',
+                  isPending ? l10n.tr('Pending Handover') : l10n.tr('Paid & Settled'),
                   style: AppTypography.labelSmall.copyWith(
                     color: isPending
                         ? AppColors.onStatusWarning
@@ -1039,9 +1067,11 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Payment Mode', style: AppTypography.bodySmall),
+              Text(l10n.tr('Payment Mode'), style: AppTypography.bodySmall),
               Text(
-                isCOD ? 'Cash on Delivery (COD)' : 'Razorpay Gateway (Online)',
+                isCOD
+                    ? l10n.tr('Cash on Delivery (COD)')
+                    : l10n.tr('Razorpay Gateway (Online)'),
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1053,7 +1083,7 @@ class OrderDetailScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                isPending ? 'Amount Due' : 'Amount Paid',
+                isPending ? l10n.tr('Amount Due') : l10n.tr('Amount Paid'),
                 style: AppTypography.bodySmall,
               ),
               Text(
@@ -1069,7 +1099,7 @@ class OrderDetailScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Settlement Ref', style: AppTypography.bodySmall),
+              Text(l10n.tr('Settlement Ref'), style: AppTypography.bodySmall),
               Text(
                 isCOD
                     ? 'COD-PENDING-${order.orderCode.split('-').last}'
@@ -1086,7 +1116,7 @@ class OrderDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildOrderProgressionTimeline(OrderEntity order) {
+  Widget _buildOrderProgressionTimeline(AppLocalizations l10n, OrderEntity order) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -1106,7 +1136,7 @@ class OrderDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Order Progression',
+                l10n.tr('Order Progression'),
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -1149,7 +1179,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              milestone.title,
+                              l10n.tr(milestone.title),
                               style: AppTypography.titleSmall.copyWith(
                                 color: isDone
                                     ? AppColors.textPrimary
@@ -1167,7 +1197,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           ],
                         ),
                         Text(
-                          milestone.description,
+                          l10n.tr(milestone.description),
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 11,

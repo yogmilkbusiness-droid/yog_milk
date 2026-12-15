@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -31,6 +32,7 @@ class YogOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isPaymentPending = paymentStatus.toUpperCase() == 'PENDING';
 
     return Container(
@@ -116,7 +118,7 @@ class YogOrderCard extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            '$paymentMethod • ',
+                            '${l10n.paymentMethodLabel(paymentMethod)} • ',
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -124,8 +126,8 @@ class YogOrderCard extends StatelessWidget {
                           YogStatusBadge(
                             status: paymentStatus,
                             customLabel: isPaymentPending
-                                ? 'Payment Due'
-                                : 'Paid',
+                                ? l10n.tr('Payment Due')
+                                : l10n.tr('Paid'),
                           ),
                         ],
                       ),
@@ -145,7 +147,7 @@ class YogOrderCard extends StatelessWidget {
                 SizedBox(
                   height: 36,
                   child: YogButton(
-                    label: 'Details',
+                    label: l10n.tr('Details'),
                     variant: YogButtonVariant.outline,
                     height: 36,
                     isFullWidth: false,

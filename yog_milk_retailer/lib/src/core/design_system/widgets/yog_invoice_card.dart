@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -27,6 +28,7 @@ class YogInvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -79,7 +81,7 @@ class YogInvoiceCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Order #$orderCode • $invoiceDate',
+                              '${l10n.tr('Order')} #$orderCode • $invoiceDate',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSmall.copyWith(
@@ -111,7 +113,7 @@ class YogInvoiceCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Non-GST Commercial Bill',
+                      l10n.tr('Non-GST Commercial Bill'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
@@ -136,7 +138,7 @@ class YogInvoiceCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             YogButton(
-              label: 'Download Commercial Bill PDF',
+              label: l10n.tr('Download Commercial Bill PDF'),
               variant: YogButtonVariant.outline,
               height: 40,
               icon: const Icon(Icons.download_rounded, size: 18),

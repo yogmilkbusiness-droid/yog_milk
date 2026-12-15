@@ -17,6 +17,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fadeAnimation;
+  bool _hasStartedFade = false;
 
   @override
   void initState() {
@@ -27,8 +28,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     );
 
     _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-
-    _controller.forward();
 
     // Exact 2-second custom Flutter splash + wait for live Supabase session restore if in flight
     Future.delayed(const Duration(milliseconds: 2000), () async {
@@ -55,6 +54,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         // Safe fallback when running in isolated test without router
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasStartedFade) {
+      _hasStartedFade = true;
+      precacheImage(MemoryImage(_flutterSplashBytes), context).whenComplete(() {
+        if (mounted && !_controller.isAnimating && _controller.isDismissed) {
+          _controller.forward();
+        }
+      });
+    }
   }
 
   @override

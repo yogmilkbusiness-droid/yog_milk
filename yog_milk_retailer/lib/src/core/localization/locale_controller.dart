@@ -4,13 +4,16 @@ import '../mock_engine/persistence/mock_storage_service.dart';
 
 /// Riverpod controller managing current active locale (en, hi, mr).
 class LocaleNotifier extends StateNotifier<Locale> {
-  LocaleNotifier() : super(const Locale('en')) {
+  LocaleNotifier([Locale initialLocale = const Locale('en')])
+      : super(initialLocale) {
     _loadSaved();
   }
 
   Future<void> _loadSaved() async {
     final savedCode = await MockStorageService.getLocaleCode();
-    if (savedCode != null && ['en', 'hi', 'mr'].contains(savedCode)) {
+    if (savedCode != null &&
+        ['en', 'hi', 'mr'].contains(savedCode) &&
+        state.languageCode != savedCode) {
       state = Locale(savedCode);
     }
   }

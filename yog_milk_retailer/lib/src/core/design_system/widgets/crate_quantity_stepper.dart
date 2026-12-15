@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -26,6 +27,7 @@ class CrateQuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final crateCount = quantity ~/ unitsPerCrate;
     final looseCount = quantity % unitsPerCrate;
 
@@ -76,7 +78,7 @@ class CrateQuantityStepper extends StatelessWidget {
         if (showCrateCalculation && quantity > 0) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(
-            _buildCrateText(crateCount, looseCount),
+            l10n.crateBreakdown(crateCount, looseCount),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.labelSmall.copyWith(
@@ -111,15 +113,5 @@ class CrateQuantityStepper extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _buildCrateText(int crates, int loose) {
-    if (crates > 0 && loose > 0) {
-      return '$crates ${crates == 1 ? 'Crate' : 'Crates'} + $loose loose';
-    } else if (crates > 0) {
-      return '$crates ${crates == 1 ? 'Crate' : 'Crates'}';
-    } else {
-      return '$loose loose pkts';
-    }
   }
 }

@@ -6,6 +6,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/localization/locale_controller.dart';
 
 class OnboardingSlide {
@@ -67,6 +68,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final currentLocale = ref.watch(localeControllerProvider);
+    final l10n = AppLocalizations.of(context);
+    final localizedSlides = _slides
+        .map(
+          (s) => OnboardingSlide(
+            tag: l10n.tr(s.tag),
+            title: l10n.tr(s.title),
+            description: l10n.tr(s.description),
+            icon: s.icon,
+          ),
+        )
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -85,10 +97,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: _slides.length,
+                itemCount: localizedSlides.length,
                 onPageChanged: (idx) => setState(() => _currentIndex = idx),
                 itemBuilder: (context, index) {
-                  final slide = _slides[index];
+                  final slide = localizedSlides[index];
                   return Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xl,
@@ -200,8 +212,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   YogButton(
                     label: _currentIndex == _slides.length - 1
-                        ? 'Get Started'
-                        : 'Continue',
+                        ? l10n.tr('Get Started')
+                        : l10n.continueBtn,
                     onPressed: () {
                       if (_currentIndex < _slides.length - 1) {
                         _pageController.nextPage(
@@ -215,7 +227,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   YogButton.text(
-                    label: 'Already a Registered Retailer? Sign In',
+                    label: l10n.tr('Already a Registered Retailer? Sign In'),
                     onPressed: () => context.go('/welcome'),
                   ),
                   const SizedBox(height: AppSpacing.base),

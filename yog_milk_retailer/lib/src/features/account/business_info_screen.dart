@@ -23,11 +23,11 @@ class BusinessInfoScreen extends ConsumerWidget {
     final ownerName = profile?.ownerName ?? 'Ramesh Patil';
     final phone = profile?.phone ?? '+91 98220 12345';
     final email = profile?.email ?? 'ramesh.patil.dairy@gmail.com';
-    final fssaiLicense = (profile?.fssaiNumber?.trim().isNotEmpty ?? false)
+    final hasFssai = (profile?.fssaiNumber?.trim().isNotEmpty ?? false);
+    final fssaiLicense = hasFssai
         ? profile!.fssaiNumber!.trim()
-        : 'Not Provided';
-    final hasFssai = fssaiLicense != 'Not Provided';
-    final accountCode = profile?.accountCode ?? 'Active Account';
+        : l10n.tr('Not Provided');
+    final accountCode = profile?.accountCode ?? l10n.tr('Active Account');
     final registeredAddress = profile?.deliveryAddress ??
         'Shop No. 4, Anand Nagar, Paud Road, Kothrud, Pune 411038';
 
@@ -120,8 +120,8 @@ class BusinessInfoScreen extends ConsumerWidget {
                                 Flexible(
                                   child: Text(
                                     hasFssai
-                                        ? 'Active Retailer · FSSAI Provided'
-                                        : 'Active Retailer',
+                                        ? l10n.tr('Active Retailer · FSSAI Provided')
+                                        : l10n.tr('Active Retailer'),
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.onStatusSuccess,
@@ -161,7 +161,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Regulatory Credentials',
+                        l10n.tr('Regulatory Credentials'),
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -188,39 +188,39 @@ class BusinessInfoScreen extends ConsumerWidget {
                         profile?.fssaiNumber,
                       ),
                       icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: Text(hasFssai ? 'Edit' : 'Add'),
+                      label: Text(hasFssai ? l10n.tr('Edit') : l10n.tr('Add')),
                     ),
                   ],
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
                   context,
-                  label: 'Retailer Account Code',
+                  label: l10n.tr('Retailer Account Code'),
                   value: accountCode,
                   isCopyable: profile?.accountCode != null,
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
                   context,
-                  label: 'Proprietor / Owner',
+                  label: l10n.tr('Proprietor / Owner'),
                   value: ownerName,
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
                   context,
-                  label: 'Registered Phone',
+                  label: l10n.tr('Registered Phone'),
                   value: phone,
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
                   context,
-                  label: 'Email',
+                  label: l10n.tr('Email'),
                   value: email,
                 ),
                 const Divider(height: 16, color: AppColors.borderSubtle),
                 _buildInfoRow(
                   context,
-                  label: 'Registered Shop Address',
+                  label: l10n.tr('Registered Shop Address'),
                   value: registeredAddress,
                 ),
               ],
@@ -274,7 +274,7 @@ class BusinessInfoScreen extends ConsumerWidget {
                     borderRadius: AppRadius.radiusMd,
                   ),
                   child: Text(
-                    'Commercial non-GST delivery memos / farm bills are issued sequentially with FSSAI Reg. No. 11519036000281. No GSTIN, SAC/HSN codes, or tax liabilities are charged or collected.',
+                    l10n.tr('Commercial non-GST delivery memos / farm bills are issued sequentially with FSSAI Reg. No. 11519036000281. No GSTIN, SAC/HSN codes, or tax liabilities are charged or collected.'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textSecondary,
                       fontSize: 10,
@@ -334,7 +334,12 @@ class BusinessInfoScreen extends ConsumerWidget {
                     Clipboard.setData(ClipboardData(text: value));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('$label copied to clipboard!'),
+                        content: Text(
+                          AppLocalizations.of(context).trParams(
+                            '{label} copied to clipboard!',
+                            {'label': label},
+                          ),
+                        ),
                         duration: const Duration(seconds: 2),
                       ),
                     );
@@ -358,6 +363,7 @@ class BusinessInfoScreen extends ConsumerWidget {
     WidgetRef ref,
     String? currentFssai,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController(text: currentFssai ?? '');
     String? errorText;
     var saving = false;
@@ -366,14 +372,14 @@ class BusinessInfoScreen extends ConsumerWidget {
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('FSSAI Number (Optional)'),
+          title: Text(l10n.tr('FSSAI Number (Optional)')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Enter your 14-digit FSSAI license number, or leave blank to remove it.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.tr('Enter your 14-digit FSSAI license number, or leave blank to remove it.'),
+                style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -385,8 +391,8 @@ class BusinessInfoScreen extends ConsumerWidget {
                   LengthLimitingTextInputFormatter(14),
                 ],
                 decoration: InputDecoration(
-                  labelText: 'FSSAI Number (Optional)',
-                  hintText: '14-digit FSSAI number',
+                  labelText: l10n.tr('FSSAI Number (Optional)'),
+                  hintText: l10n.tr('14-digit FSSAI number'),
                   errorText: errorText,
                   border: const OutlineInputBorder(),
                 ),
@@ -396,7 +402,7 @@ class BusinessInfoScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.of(dialogCtx).pop(),
-              child: const Text('Cancel'),
+              child: Text(l10n.tr('Cancel')),
             ),
             ElevatedButton(
               onPressed: saving
@@ -406,8 +412,9 @@ class BusinessInfoScreen extends ConsumerWidget {
                       if (trimmed.isNotEmpty &&
                           !RegExp(r'^\d{14}$').hasMatch(trimmed)) {
                         setDialogState(
-                          () => errorText =
-                              'FSSAI number must be 14 digits if provided.',
+                          () => errorText = l10n.tr(
+                            'FSSAI number must be 14 digits if provided.',
+                          ),
                         );
                         return;
                       }
@@ -426,15 +433,15 @@ class BusinessInfoScreen extends ConsumerWidget {
                             content: Text(
                               ok
                                   ? (trimmed.isEmpty
-                                      ? 'FSSAI number cleared.'
-                                      : 'FSSAI number updated.')
-                                  : 'Unable to update FSSAI number.',
+                                      ? l10n.tr('FSSAI number cleared.')
+                                      : l10n.tr('FSSAI number updated.'))
+                                  : l10n.tr('Unable to update FSSAI number.'),
                             ),
                           ),
                         );
                       }
                     },
-              child: Text(saving ? 'Saving...' : 'Save'),
+              child: Text(saving ? l10n.tr('Saving...') : l10n.tr('Save')),
             ),
           ],
         ),

@@ -12,6 +12,7 @@ import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Orders List & History Screen matching Stitch reference:
 /// `yog_milk_orders_list`
@@ -35,6 +36,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final allOrders = ref.watch(ordersProvider);
     final ordersMeta = ref.watch(ordersMetaProvider);
     final cartState = ref.watch(cartProvider);
@@ -110,14 +112,14 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Your Orders',
+                              l10n.tr('Your Orders'),
                               style: AppTypography.headlineMedium.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
-                              'Fresh milk sent every morning',
+                              l10n.tr('Fresh milk sent every morning'),
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.textSecondary,
@@ -161,7 +163,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         setState(() => _searchQuery = val);
                       },
                       decoration: InputDecoration(
-                        hintText: 'Search by Order Code (e.g. YM-2026-...)',
+                        hintText: l10n.tr('Search by Order Code (e.g. YM-2026-...)'),
                         hintStyle: AppTypography.bodySmall.copyWith(
                           color: AppColors.textMuted,
                         ),
@@ -193,10 +195,10 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        _buildTabChip('ALL', 'All', allOrders.length),
-                        _buildTabChip('ACTIVE', 'Active', activeCount),
-                        _buildTabChip('DELIVERED', 'Delivered', deliveredCount),
-                        _buildTabChip('CANCELLED', 'Cancelled', cancelledCount),
+                        _buildTabChip('ALL', l10n.tr('All'), allOrders.length),
+                        _buildTabChip('ACTIVE', l10n.tr('Active'), activeCount),
+                        _buildTabChip('DELIVERED', l10n.tr('Delivered'), deliveredCount),
+                        _buildTabChip('CANCELLED', l10n.tr('Cancelled'), cancelledCount),
                       ],
                     ),
                   ),
@@ -228,10 +230,10 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         padding: const EdgeInsets.all(AppSpacing.xl),
                         children: [
                           YogEmptyState(
-                            title: 'Unable to Load Orders',
-                            message: ordersMeta.errorMessage!,
+                            title: l10n.tr('Unable to Load Orders'),
+                            message: l10n.tr(ordersMeta.errorMessage!),
                             icon: Icons.cloud_off_rounded,
-                            actionLabel: 'Retry',
+                            actionLabel: l10n.tr('Retry'),
                             onAction: () =>
                                 ref.read(ordersProvider.notifier).loadOrders(),
                           ),
@@ -242,12 +244,17 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         padding: const EdgeInsets.all(AppSpacing.xl),
                         children: [
                           YogEmptyState(
-                            title: 'No Orders Found',
+                            title: l10n.tr('No Orders Found'),
                             message: _searchQuery.isNotEmpty
-                                ? 'No orders match "$_searchQuery".'
-                                : 'You have no $_selectedTab orders currently.',
+                                ? l10n.trParams('No orders match "{query}".', {
+                                    'query': _searchQuery,
+                                  })
+                                : l10n.trParams(
+                                    'You have no {tab} orders currently.',
+                                    {'tab': l10n.tr(_selectedTab).toLowerCase()},
+                                  ),
                             icon: Icons.receipt_long_outlined,
-                            actionLabel: 'Browse Morning Catalog',
+                            actionLabel: l10n.tr('Browse Morning Catalog'),
                             onAction: () => context.go('/catalog'),
                           ),
                         ],
@@ -310,7 +317,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.45)
+                      ? AppColors.secondary
                       : AppColors.surfaceContainerHigh,
                   borderRadius: AppRadius.radiusPill,
                 ),
@@ -333,6 +340,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
   }
 
   Widget _buildOrderCard(BuildContext context, OrderEntity order) {
+    final l10n = AppLocalizations.of(context);
     final isPaymentPending =
         order.paymentStatus == PaymentLifecycleStatus.pending;
 
@@ -391,7 +399,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Order code ${order.orderCode} copied!',
+                              l10n.trParams('Order code {code} copied!', {
+                                'code': order.orderCode,
+                              }),
                             ),
                             duration: const Duration(seconds: 1),
                           ),
@@ -446,7 +456,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      order.orderStatusLabel,
+                      l10n.statusLabel(order.orderStatusLabel),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.onPrimaryContainer,
                         fontWeight: FontWeight.w700,
@@ -485,7 +495,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                       ),
                     ),
                     Text(
-                      order.paymentStatusLabel,
+                      l10n.statusLabel(order.paymentStatusLabel),
                       style: AppTypography.labelSmall.copyWith(
                         color: isPaymentPending
                             ? AppColors.onStatusWarning
@@ -510,7 +520,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   children: [
                     const Text('🚚 ', style: TextStyle(fontSize: 10)),
                     Text(
-                      order.deliveryStatusLabel,
+                      l10n.statusLabel(order.deliveryStatusLabel),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w700,
@@ -561,7 +571,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
               }),
               if (order.items.length > 3)
                 Text(
-                  '+${order.items.length - 3} more',
+                  l10n.trParams('+{count} more', {
+                    'count': '${order.items.length - 3}',
+                  }),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -581,7 +593,10 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${order.items.length} items · ${order.totalUnits} units',
+                      l10n.trParams('{items} items · {units} units', {
+                        'items': '${order.items.length}',
+                        'units': '${order.totalUnits}',
+                      }),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
@@ -610,7 +625,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   SizedBox(
                     height: 36,
                     child: YogButton.outline(
-                      label: 'Details',
+                      label: l10n.tr('Details'),
                       height: 36,
                       isFullWidth: false,
                       onPressed: () {
@@ -622,7 +637,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   SizedBox(
                     height: 36,
                     child: YogButton(
-                      label: 'Track',
+                      label: l10n.tr('Track'),
                       icon: const Icon(
                         Icons.location_searching_rounded,
                         size: 14,

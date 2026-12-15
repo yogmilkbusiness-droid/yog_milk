@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'app_localizations_phrases.dart';
 
 /// Trilingual Localization implementation for YOG MILK Retailer Application.
 /// Fully supports English (en), Hindi (hi), and regional Marathi (mr) dairy terms.
@@ -537,6 +538,169 @@ class AppLocalizations {
     return _localizedValues[langCode]?[key] ??
         _localizedValues['en']?[key] ??
         key;
+  }
+
+  /// Centralized phrase lookup for UI strings.
+  /// Returns [english] as-is when locale is 'en', or the localized Hindi/Marathi translation.
+  String tr(String english) {
+    final langCode = locale.languageCode;
+    if (langCode == 'en' || english.isEmpty) return english;
+    final exact = kLocalizedPhrases[langCode]?[english];
+    if (exact != null) return exact;
+
+    // Handle common dynamic phrases emitted by controllers/repositories
+    final ordersMatch = RegExp(r'^(\d+) orders$').firstMatch(english);
+    if (ordersMatch != null) {
+      return trParams('{count} orders', {'count': ordersMatch.group(1)!});
+    }
+    final basketPctMatch = RegExp(r'^(\d+)% of Basket$').firstMatch(english);
+    if (basketPctMatch != null) {
+      return trParams('{pct}% of Basket', {'pct': basketPctMatch.group(1)!});
+    }
+    final dayAtMatch = RegExp(r'^(Today|Tomorrow) at (.+)$').firstMatch(english);
+    if (dayAtMatch != null) {
+      return trParams('{day} at {time}', {
+        'day': tr(dayAtMatch.group(1)!),
+        'time': dayAtMatch.group(2)!,
+      });
+    }
+    final monthYearMatch = RegExp(
+      r'^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})$',
+    ).firstMatch(english);
+    if (monthYearMatch != null) {
+      return trParams('{month} {year}', {
+        'month': tr(monthYearMatch.group(1)!),
+        'year': monthYearMatch.group(2)!,
+      });
+    }
+    final driverMatch = RegExp(r'^Driver: (.+) • (.+)$').firstMatch(english);
+    if (driverMatch != null) {
+      return trParams('Driver: {name} • {phone}', {
+        'name': driverMatch.group(1)!,
+        'phone': driverMatch.group(2)!,
+      });
+    }
+    final updatedByMatch = RegExp(r'^Updated by (.+)$').firstMatch(english);
+    if (updatedByMatch != null) {
+      return trParams('Updated by {actor}', {'actor': updatedByMatch.group(1)!});
+    }
+
+    return english;
+  }
+
+  /// Replaces `{key}` placeholders in a localized phrase.
+  String trParams(String englishTemplate, Map<String, String> params) {
+    var result = tr(englishTemplate);
+    params.forEach((key, value) {
+      result = result.replaceAll('{$key}', value);
+    });
+    return result;
+  }
+
+  String statusLabel(String rawStatus) {
+    final normalized = rawStatus.toUpperCase().trim().replaceAll(' ', '_');
+    switch (normalized) {
+      case 'PLACED':
+        return translate('status_placed');
+      case 'CONFIRMED':
+        return translate('status_confirmed');
+      case 'PROCESSING':
+        return translate('status_processing');
+      case 'OUT_FOR_DELIVERY':
+        return translate('status_out_for_delivery');
+      case 'DELIVERED':
+        return translate('status_delivered');
+      case 'CANCELLED':
+        return translate('status_cancelled');
+      case 'PENDING':
+        return translate('status_pending');
+      case 'PAID':
+        return translate('status_paid');
+      case 'FAILED':
+        return tr('Failed');
+      case 'DELIVERY_FAILED':
+        return tr('Delivery Failed');
+      case 'OPEN':
+        return tr('Open');
+      case 'APPROVED':
+        return tr('Approved');
+      case 'ACTIVE':
+        return translate('active_status');
+      case 'BLOCKED':
+        return tr('Blocked');
+      case 'REJECTED':
+        return tr('Rejected');
+      case 'CLOSED':
+        return tr('Closed');
+      case 'WAITING_APPROVAL':
+        return tr('Waiting Approval');
+      case 'READY_FOR_DELIVERY':
+        return tr('Ready For Delivery');
+      case 'PICKED_UP':
+        return tr('Picked Up');
+      case 'ASSIGNED':
+        return tr('Assigned');
+      case 'NOT_ASSIGNED':
+        return tr('Not Assigned');
+      case 'RETURNED':
+        return tr('Returned');
+      default:
+        return rawStatus
+            .replaceAll('_', ' ')
+            .split(' ')
+            .map(
+              (w) => w.isEmpty
+                  ? ''
+                  : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}',
+            )
+            .join(' ');
+    }
+  }
+
+  String paymentMethodLabel(String rawMethod) {
+    final upper = rawMethod.toUpperCase();
+    if (upper.contains('COD') || upper.contains('CASH')) {
+      return tr('Cash on Delivery (COD)');
+    }
+    if (upper.contains('ONLINE') || upper.contains('RAZORPAY') || upper.contains('UPI')) {
+      return tr('Online Payment');
+    }
+    return tr(rawMethod);
+  }
+
+  String categoryLabel(String rawCategory) {
+    final lower = rawCategory.toLowerCase();
+    if (lower.contains('cow')) return cowMilk;
+    if (lower.contains('buffalo')) return buffaloMilk;
+    if (lower.contains('curd') || lower.contains('taak') || lower.contains('dahi') || lower.contains('chaas')) {
+      return curdTaak;
+    }
+    if (lower.contains('paneer') || lower.contains('butter') || lower.contains('makhan')) {
+      return paneerButter;
+    }
+    if (lower.contains('ghee')) return artisanalGhee;
+    return tr(rawCategory);
+  }
+
+  String crateBreakdown(int crateCount, int looseCount) {
+    if (crateCount > 0 && looseCount > 0) {
+      return '$crateCount ${crateCount == 1 ? crate : crates} + $looseCount $loosePkts';
+    } else if (crateCount > 0) {
+      return '$crateCount ${crateCount == 1 ? crate : crates}';
+    } else {
+      return '$looseCount $loosePkts';
+    }
+  }
+
+  String crateRuleLabel(int unitsPerCrate, double cratePrice) {
+    return trParams(
+      '1 Crate = {units} pkts (₹{price})',
+      {'units': '$unitsPerCrate', 'price': cratePrice.toStringAsFixed(2)},
+    );
+  }
+
+  String greeting(String ownerName) {
+    return trParams('Namaste, {name} 🙏', {'name': ownerName});
   }
 
   // Getters for frequently used strings

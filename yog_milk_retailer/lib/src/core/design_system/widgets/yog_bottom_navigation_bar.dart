@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
@@ -18,6 +19,7 @@ class YogBottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -43,31 +45,31 @@ class YogBottomNavigationBar extends StatelessWidget {
                 index: 0,
                 icon: Icons.home_outlined,
                 activeIcon: Icons.home_rounded,
-                label: 'Home',
+                label: l10n.home,
               ),
               _buildNavItem(
                 index: 1,
                 icon: Icons.grid_view_outlined,
                 activeIcon: Icons.grid_view_rounded,
-                label: 'Catalog',
+                label: l10n.catalog,
               ),
               _buildNavItem(
                 index: 2,
                 icon: Icons.receipt_long_outlined,
                 activeIcon: Icons.receipt_long_rounded,
-                label: 'Orders',
+                label: l10n.orders,
               ),
               _buildNavItem(
                 index: 3,
                 icon: Icons.description_outlined,
                 activeIcon: Icons.description_rounded,
-                label: 'Invoices',
+                label: l10n.invoices,
               ),
               _buildNavItem(
                 index: 4,
                 icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
-                label: 'Profile',
+                label: l10n.profile,
               ),
             ],
           ),

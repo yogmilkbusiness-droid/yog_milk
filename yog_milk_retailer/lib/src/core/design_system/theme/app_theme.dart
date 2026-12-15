@@ -228,7 +228,7 @@ class AppTheme {
         contentTextStyle: AppTypography.bodyMedium.copyWith(
           color: Colors.white,
         ),
-        actionTextColor: AppColors.primary,
+        actionTextColor: AppColors.secondaryLight,
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
       ),

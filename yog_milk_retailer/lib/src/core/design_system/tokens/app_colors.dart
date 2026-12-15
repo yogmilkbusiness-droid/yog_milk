@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 
 /// Centralized color tokens for YOG MILK Retailer App.
-/// Brand Identity: Warm Orange (#EFA36B) & Soft Cream (#FFF5E8),
+/// Brand Identity: Teal & Turquoise (#128F83, #126E68, #E5F5F2, #B5DED7) & Soft Cream (#FFF5E8),
 /// balanced with Pure White (#FFFFFF) and rare Very Light Blue (#EAF6FF).
 class AppColors {
   AppColors._();
 
-  // Primary Brand Identity - Warm Orange
-  static const Color primary = Color(0xFFEFA36B);
-  static const Color primaryContainer = Color(0xFFFADCC2);
-  static const Color onPrimary = Color(0xFF2B2118);
-  static const Color onPrimaryContainer = Color(0xFF5C3414);
+  // Primary Brand Identity - Primary Teal & Light Teal
+  static const Color primary = Color(0xFF128F83);
+  static const Color primaryContainer = Color(0xFFE5F5F2);
+  static const Color primaryBorder = Color(0xFFB5DED7);
+  static const Color onPrimary = Color(0xFFFFFFFF);
+  static const Color onPrimaryContainer = Color(0xFF126E68);
 
-  // Secondary Brand Accent - Accessible Deep Warm Orange (for text, links, icons on light surfaces)
-  static const Color secondary = Color(0xFFA65218);
-  static const Color secondaryContainer = Color(0xFFFCECD9);
-  static const Color secondaryLight = Color(0xFFF8D4B4);
+  // Secondary Brand Accent - Dark Teal (for text, links, icons on light surfaces)
+  static const Color secondary = Color(0xFF126E68);
+  static const Color secondaryContainer = Color(0xFFE5F5F2);
+  static const Color secondaryLight = Color(0xFFB5DED7);
   static const Color onSecondary = Color(0xFFFFFFFF);
-  static const Color onSecondaryContainer = Color(0xFF5C3414);
+  static const Color onSecondaryContainer = Color(0xFF126E68);
 
   // Pure White Page Background & Selective Cream Highlights
   static const Color background = Color(0xFFFFFFFF); // Pure White Page Background
@@ -25,7 +26,7 @@ class AppColors {
   static const Color surface = Color(0xFFFFFFFF); // Pure White Card Surface
   static const Color surfaceContainerLow = Color(0xFFFFFBF7); // Soft Ivory Tint
   static const Color surfaceContainerHigh = Color(0xFFFFF5E8); // Soft Cream Highlight
-  static const Color surfaceContainerHighest = Color(0xFFFCECD9);
+  static const Color surfaceContainerHighest = Color(0xFFE5F5F2);
 
   // Rare Supporting Accent - Very Light Blue (use sparingly for cold-chain / info)
   static const Color infoLightBlue = Color(0xFFEAF6FF);

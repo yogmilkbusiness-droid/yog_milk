@@ -55,7 +55,7 @@ class AccountStatusScreen extends ConsumerWidget {
 
     final customerId = profile?.accountCode ?? 'YM-ACC-0942';
     final reason = profile?.holdReason ??
-        'Please contact YOG MILK Central Operations for account verification and assistance.';
+        l10n.tr('Please contact YOG MILK Central Operations for account verification and assistance.');
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -66,7 +66,7 @@ class AccountStatusScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
-            tooltip: 'Refresh Account Status',
+            tooltip: l10n.tr('Refresh Account Status'),
             onPressed: authState.isLoading
                 ? null
                 : () => ref
@@ -174,7 +174,13 @@ class AccountStatusScreen extends ConsumerWidget {
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: customerId));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Copied ID: $customerId')),
+                          SnackBar(
+                            content: Text(
+                              l10n.trParams('Copied ID: {id}', {
+                                'id': customerId,
+                              }),
+                            ),
+                          ),
                         );
                       },
                     ),
@@ -221,9 +227,9 @@ class AccountStatusScreen extends ConsumerWidget {
                 icon: const Icon(Icons.support_agent_rounded, size: 18),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text(
-                        'Opening YOG MILK Support Desk (+91 20 2560 9900)...',
+                        l10n.tr('Opening YOG MILK Support Desk (+91 20 2560 9900)...'),
                       ),
                     ),
                   );

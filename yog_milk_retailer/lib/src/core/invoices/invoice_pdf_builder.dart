@@ -22,7 +22,7 @@ class InvoicePdfBuilder {
           pw.Container(
             padding: const pw.EdgeInsets.all(14),
             decoration: const pw.BoxDecoration(
-              color: PdfColor.fromInt(0xFFEFA36B),
+              color: PdfColor.fromInt(0xFF128F83),
             ),
             child: pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -34,7 +34,7 @@ class InvoicePdfBuilder {
                     pw.Text(
                       invoice.supplierBusinessName,
                       style: pw.TextStyle(
-                        color: const PdfColor.fromInt(0xFF2B2118),
+                        color: const PdfColor.fromInt(0xFFFFFFFF),
                         fontSize: 16,
                         fontWeight: pw.FontWeight.bold,
                       ),
@@ -43,7 +43,7 @@ class InvoicePdfBuilder {
                     pw.Text(
                       invoice.supplierTagline,
                       style: const pw.TextStyle(
-                        color: PdfColor.fromInt(0xFF2B2118),
+                        color: PdfColor.fromInt(0xFFFFFFFF),
                         fontSize: 8,
                       ),
                     ),
@@ -52,7 +52,7 @@ class InvoicePdfBuilder {
                       pw.Text(
                         'FSSAI: ${invoice.supplierFssaiNumber}',
                         style: const pw.TextStyle(
-                          color: PdfColor.fromInt(0xFF2B2118),
+                          color: PdfColor.fromInt(0xFFFFFFFF),
                           fontSize: 8,
                         ),
                       ),
@@ -65,7 +65,7 @@ class InvoicePdfBuilder {
                     pw.Text(
                       'INVOICE',
                       style: pw.TextStyle(
-                        color: const PdfColor.fromInt(0xFF2B2118),
+                        color: const PdfColor.fromInt(0xFFFFFFFF),
                         fontSize: 15,
                         fontWeight: pw.FontWeight.bold,
                       ),
@@ -73,7 +73,7 @@ class InvoicePdfBuilder {
                     pw.Text(
                       'Commercial Invoice (Non-GST)',
                       style: const pw.TextStyle(
-                        color: PdfColor.fromInt(0xFF2B2118),
+                        color: PdfColor.fromInt(0xFFFFFFFF),
                         fontSize: 8,
                       ),
                     ),
@@ -81,7 +81,7 @@ class InvoicePdfBuilder {
                     pw.Text(
                       'Status: ${invoice.invoiceStatus}',
                       style: pw.TextStyle(
-                        color: const PdfColor.fromInt(0xFF2B2118),
+                        color: const PdfColor.fromInt(0xFFFFFFFF),
                         fontSize: 8,
                         fontWeight: pw.FontWeight.bold,
                       ),

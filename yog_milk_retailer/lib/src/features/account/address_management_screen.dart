@@ -70,7 +70,7 @@ class _AddressManagementScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'DAWN DISPATCH DROP POINT',
+                        l10n.tr('DAWN DISPATCH DROP POINT'),
                         style: AppTypography.labelSmall.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.secondary,
@@ -79,7 +79,7 @@ class _AddressManagementScreenState
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Your default address is automatically loaded for 5:30 AM cold-chain drops. Ensure delivery drop instructions specify where morning crates should be placed.',
+                        l10n.tr('Your default address is automatically loaded for 5:30 AM cold-chain drops. Ensure delivery drop instructions specify where morning crates should be placed.'),
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                           fontSize: 11,
@@ -177,7 +177,7 @@ class _AddressManagementScreenState
                     borderRadius: AppRadius.radiusPill,
                   ),
                   child: Text(
-                    'Default Drop',
+                    l10n.tr('Default Drop'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.onPrimaryContainer,
                       fontWeight: FontWeight.w800,
@@ -217,7 +217,7 @@ class _AddressManagementScreenState
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Drop Note: ${address.dropInstructions}',
+                    '${l10n.tr('Drop Note')}: ${l10n.tr(address.dropInstructions)}',
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textSecondary,
                       fontSize: 10.5,
@@ -289,7 +289,12 @@ class _AddressManagementScreenState
                       ref.read(addressProvider.notifier).setDefault(address.id);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Set ${address.title} as default drop point.'),
+                          content: Text(
+                            l10n.trParams(
+                              'Set {title} as default drop point.',
+                              {'title': address.title},
+                            ),
+                          ),
                           duration: const Duration(seconds: 2),
                         ),
                       );
@@ -299,7 +304,7 @@ class _AddressManagementScreenState
               else
                 Flexible(
                   child: Text(
-                    'Primary 5:30 AM drop destination',
+                    l10n.tr('Primary 5:30 AM drop destination'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.statusSuccess,
                       fontWeight: FontWeight.w700,
@@ -338,6 +343,7 @@ class _AddressManagementScreenState
     BuildContext context,
     DeliveryAddressEntity? existing,
   ) {
+    final l10n = AppLocalizations.of(context);
     final titleCtrl = TextEditingController(text: existing?.title ?? '');
     final streetCtrl = TextEditingController(text: existing?.street ?? '');
     final areaCtrl = TextEditingController(text: existing?.area ?? '');
@@ -387,7 +393,9 @@ class _AddressManagementScreenState
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      existing == null ? 'Add Delivery Drop Point' : 'Edit Drop Point',
+                      existing == null
+                          ? l10n.tr('Add Delivery Drop Point')
+                          : l10n.tr('Edit Drop Point'),
                       style: AppTypography.titleLarge.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -396,20 +404,20 @@ class _AddressManagementScreenState
                     const SizedBox(height: 12),
                     TextField(
                       controller: titleCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Address Label (e.g. Main Booth, Godown #2)',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        labelText: l10n.tr('Address Label (e.g. Main Booth, Godown #2)'),
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: streetCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Street Address & Shop No.',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        labelText: l10n.tr('Street Address & Shop No.'),
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                       ),
                     ),
@@ -419,10 +427,10 @@ class _AddressManagementScreenState
                         Expanded(
                           child: TextField(
                             controller: areaCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Area / Landmark',
-                              border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(
+                            decoration: InputDecoration(
+                              labelText: l10n.tr('Area / Landmark'),
+                              border: const OutlineInputBorder(),
+                              contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 10),
                             ),
                           ),
@@ -431,10 +439,10 @@ class _AddressManagementScreenState
                         Expanded(
                           child: TextField(
                             controller: cityCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'City',
-                              border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(
+                            decoration: InputDecoration(
+                              labelText: l10n.tr('City'),
+                              border: const OutlineInputBorder(),
+                              contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 10),
                             ),
                           ),
@@ -445,20 +453,20 @@ class _AddressManagementScreenState
                     TextField(
                       controller: pincodeCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Pincode',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        labelText: l10n.tr('Pincode'),
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: noteCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Dawn Drop Instructions (Where to place crates)',
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        labelText: l10n.tr('Dawn Drop Instructions (Where to place crates)'),
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                       ),
                     ),
@@ -468,10 +476,10 @@ class _AddressManagementScreenState
                         Expanded(
                           child: TextField(
                             controller: contactCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Contact Person',
-                              border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(
+                            decoration: InputDecoration(
+                              labelText: l10n.tr('Contact Person'),
+                              border: const OutlineInputBorder(),
+                              contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 10),
                             ),
                           ),
@@ -480,10 +488,10 @@ class _AddressManagementScreenState
                         Expanded(
                           child: TextField(
                             controller: phoneCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Phone',
-                              border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(
+                            decoration: InputDecoration(
+                              labelText: l10n.tr('Phone'),
+                              border: const OutlineInputBorder(),
+                              contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 10),
                             ),
                           ),
@@ -498,7 +506,7 @@ class _AddressManagementScreenState
                         setSheetState(() => isDefault = v ?? false);
                       },
                       title: Text(
-                        'Set as primary dawn drop point',
+                        l10n.tr('Set as primary dawn drop point'),
                         style: AppTypography.bodySmall.copyWith(
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -508,13 +516,13 @@ class _AddressManagementScreenState
                     ),
                     const SizedBox(height: 12),
                     YogButton(
-                      label: 'Save Address',
+                      label: l10n.tr('Save Address'),
                       onPressed: () {
                         if (titleCtrl.text.trim().isEmpty ||
                             streetCtrl.text.trim().isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Please fill in label and street address.'),
+                            SnackBar(
+                              content: Text(l10n.tr('Please fill in label and street address.')),
                             ),
                           );
                           return;

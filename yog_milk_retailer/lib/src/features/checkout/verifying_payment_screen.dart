@@ -13,6 +13,7 @@ import '../../core/mock_engine/contracts/payment_repository.dart';
 import '../../core/mock_engine/notification_controller.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/payment_controller.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Verifying Payment Screen matching Stitch reference:
 /// `yog_milk_verifying_payment`
@@ -73,6 +74,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
         ref.read(cartProvider).totalPayable;
 
     if (!isSuccess) {
+      final l10n = AppLocalizations.of(context);
       final failRef = 'RZP_FAIL_${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}';
       ref.read(paymentsProvider.notifier).recordTransaction(
             orderId: 'ord-attempt',
@@ -82,15 +84,18 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
             methodType: PaymentMethodType.razorpayUpi,
             status: PaymentLifecycleStatus.failed,
             referenceNumber: failRef,
-            failureReason: 'Simulated bank gateway timeout. No money was deducted.',
-            settlementNote: 'Online payment attempt did not complete.',
+            failureReason: l10n.tr('Simulated bank gateway timeout. No money was deducted.'),
+            settlementNote: l10n.tr('Online payment attempt did not complete.'),
           );
       ref.read(notificationsProvider.notifier).addNotification(
-            title: 'Payment Could Not Complete',
-            body: 'Your online payment attempt of ₹${totalAmount.toStringAsFixed(2)} failed. Your cart is saved so you can retry or pay by cash.',
+            title: l10n.tr('Payment Could Not Complete'),
+            body: l10n.trParams(
+              'Your online payment attempt of ₹{amount} failed. Your cart is saved so you can retry or pay by cash.',
+              {'amount': totalAmount.toStringAsFixed(2)},
+            ),
             category: NotificationCategory.billing,
             actionRoute: '/cart',
-            actionLabel: 'Back to Cart',
+            actionLabel: l10n.tr('Back to Cart'),
           );
       context.pushReplacement('/checkout/failed');
       return;
@@ -116,6 +121,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final totalAmount = (widget.checkoutData?['totalAmount'] as double?) ??
         ref.watch(cartProvider).totalPayable;
 
@@ -144,7 +150,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           Text(
-                            'Yog Milk',
+                            l10n.tr('Yog Milk'),
                             style: AppTypography.titleMedium.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
@@ -154,7 +160,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'FROM NATURE TO NOURISH YOU',
+                        l10n.tr('FROM NATURE TO NOURISH YOU'),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textMuted,
                           fontSize: 9,
@@ -222,7 +228,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                     const SizedBox(height: AppSpacing.xl),
 
                     Text(
-                      'Verifying your payment...',
+                      l10n.tr('Verifying your payment...'),
                       style: AppTypography.headlineMedium.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
@@ -231,7 +237,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      "Please don't close the app or tap back while we securely verify your dawn batch reservation with Razorpay Gateway.",
+                      l10n.tr("Please don't close the app or tap back while we securely verify your dawn batch reservation with Razorpay Gateway."),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         height: 1.5,
@@ -272,7 +278,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Order Confirmation',
+                                    l10n.tr('Order Confirmation'),
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.textSecondary,
                                     ),
@@ -289,7 +295,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                   borderRadius: AppRadius.radiusPill,
                                 ),
                                 child: Text(
-                                  'A2 Pure Fresh Milk',
+                                  l10n.tr('A2 Pure Fresh Milk'),
                                   style: AppTypography.labelSmall.copyWith(
                                     color: AppColors.onPrimaryContainer,
                                     fontWeight: FontWeight.w700,
@@ -304,7 +310,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Amount',
+                                l10n.tr('Amount'),
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -323,7 +329,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Method',
+                                l10n.tr('Method'),
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -337,7 +343,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'UPI / Razorpay Gateway',
+                                    l10n.tr('UPI / Razorpay Gateway'),
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.w700,
@@ -352,7 +358,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Target Drop',
+                                l10n.tr('Target Drop'),
                                 style: AppTypography.bodySmall.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -366,7 +372,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Tomorrow Dawn 5:30 AM',
+                                    l10n.tr('Tomorrow Dawn 5:30 AM'),
                                     style: AppTypography.labelSmall.copyWith(
                                       color: AppColors.secondary,
                                       fontWeight: FontWeight.w700,
@@ -391,7 +397,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                       _completeVerification(isSuccess: false);
                     },
                     child: Text(
-                      'Simulate Gateway Failure (Testing Only)',
+                      l10n.tr('Simulate Gateway Failure (Testing Only)'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,

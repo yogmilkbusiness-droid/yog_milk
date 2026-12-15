@@ -90,7 +90,11 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Saved ${inv.invoiceNumber}.pdf'),
+          content: Text(
+            AppLocalizations.of(context).trParams('Saved {file}', {
+              'file': '${inv.invoiceNumber}.pdf',
+            }),
+          ),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -98,7 +102,11 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Save failed: $e'),
+          content: Text(
+            AppLocalizations.of(context).trParams('Save failed: {error}', {
+              'error': '$e',
+            }),
+          ),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -190,7 +198,7 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _errorMessage!,
+                          l10n.tr(_errorMessage!),
                           textAlign: TextAlign.center,
                           style: AppTypography.bodySmall
                               .copyWith(color: AppColors.textMuted),

@@ -11,6 +11,7 @@ import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Dawn Delivery Tracking Screen matching Stitch reference:
 /// `yog_milk_delivery_tracking`
@@ -21,6 +22,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final orders = ref.watch(ordersProvider);
     final ordersMeta = ref.watch(ordersMetaProvider);
     final isLive = ref.read(ordersProvider.notifier).isLiveBacked;
@@ -42,7 +44,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             ),
             onPressed: () => context.pop(),
           ),
-          title: const Text('Dawn Delivery Tracking'),
+          title: Text(l10n.tr('Dawn Delivery Tracking')),
         ),
         body: Center(
           child: ordersMeta.isLoading
@@ -59,8 +61,10 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        ordersMeta.errorMessage ??
-                            'Delivery tracking details are unavailable.',
+                        l10n.tr(
+                          ordersMeta.errorMessage ??
+                              'Delivery tracking details are unavailable.',
+                        ),
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textSecondary,
@@ -68,7 +72,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       YogButton(
-                        label: 'Retry',
+                        label: l10n.tr('Retry'),
                         isFullWidth: false,
                         onPressed: () => ref
                             .read(ordersProvider.notifier)
@@ -97,7 +101,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Dawn Delivery Tracking',
+              l10n.tr('Dawn Delivery Tracking'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.titleMedium.copyWith(
@@ -106,7 +110,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               ),
             ),
             Text(
-              'Order ${order.orderCode}',
+              l10n.trParams('Order {code}', {'code': order.orderCode}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.labelSmall.copyWith(
@@ -118,7 +122,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
-            tooltip: 'Refresh Delivery Status',
+            tooltip: l10n.tr('Refresh Delivery Status'),
             onPressed: () =>
                 ref.read(ordersProvider.notifier).fetchOrderById(orderId),
           ),
@@ -138,7 +142,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Sattvic A2',
+                  l10n.tr('Sattvic A2'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -171,11 +175,11 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
 
             // 2. 5-Stage Doorstep Delivery Timeline Stepper
-            _buildDeliveryTimelineStepper(order),
+            _buildDeliveryTimelineStepper(l10n, order),
             const SizedBox(height: AppSpacing.md),
 
             // 3. Special Delivery Instructions Card
-            _buildSpecialInstructionsCard(order),
+            _buildSpecialInstructionsCard(l10n, order),
             const SizedBox(height: AppSpacing.md),
 
             // 4. Operations Team & Support Actions
@@ -183,7 +187,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
 
             // 5. Sacred Dairy Assurance Footer
-            _buildVedicFooter(),
+            _buildVedicFooter(l10n),
             const SizedBox(height: AppSpacing.xl),
           ],
         ),
@@ -192,6 +196,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
   }
 
   Widget _buildFailedDeliveryAlert(BuildContext context, OrderEntity order) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -223,7 +228,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'DELIVERY STATUS',
+                      l10n.tr('DELIVERY STATUS'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.error,
                         fontWeight: FontWeight.w800,
@@ -232,7 +237,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'Delivery Attempt Unsuccessful',
+                      l10n.tr('Delivery Attempt Unsuccessful'),
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
@@ -263,7 +268,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Drop Issue Noted',
+                      l10n.tr('Drop Issue Noted'),
                       style: AppTypography.titleSmall.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
@@ -273,7 +278,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Shop shutter was closed during morning delivery. Our team will call to deliver it again.',
+                  l10n.tr('Shop shutter was closed during morning delivery. Our team will call to deliver it again.'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     height: 1.35,
@@ -292,6 +297,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
     OrderEntity order,
     bool isOutForDelivery,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -319,7 +325,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'DISPATCH REF CODE',
+                    l10n.tr('DISPATCH REF CODE'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textMuted,
                       fontSize: 10,
@@ -353,7 +359,9 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Dispatch ref ${order.deliveryReference} copied!',
+                                l10n.trParams('Dispatch ref {ref} copied!', {
+                                  'ref': order.deliveryReference,
+                                }),
                               ),
                               duration: const Duration(seconds: 1),
                             ),
@@ -385,7 +393,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                   children: [
                     const Text('🚚 ', style: TextStyle(fontSize: 12)),
                     Text(
-                      order.deliveryStatusLabel,
+                      l10n.statusLabel(order.deliveryStatusLabel),
                       style: AppTypography.labelSmall.copyWith(
                         color: isOutForDelivery
                             ? AppColors.onInfoLightBlue
@@ -423,7 +431,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Drop Destination',
+                      l10n.tr('Drop Destination'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -448,18 +456,19 @@ class DeliveryTrackingScreen extends ConsumerWidget {
 
   /// Displays ONLY the assigned Driver Name and Driver Phone Number to the retailer.
   Widget _buildDriverInfoCard(BuildContext context, OrderEntity order) {
+    final l10n = AppLocalizations.of(context);
     final isAssigned =
         order.deliveryStatus != DeliveryLifecycleStatus.notAssigned;
     final driverName = isAssigned
         ? (order.driverName?.isNotEmpty == true
               ? order.driverName!
-              : 'Yog Milk Delivery Van')
-        : 'Pending Assignment';
+              : l10n.tr('Yog Milk Delivery Van'))
+        : l10n.tr('Pending Assignment');
     final driverPhone = isAssigned
         ? (order.driverPhone?.isNotEmpty == true
               ? order.driverPhone!
-              : 'Contact Operations')
-        : 'Will be shared once assigned';
+              : l10n.tr('Contact Operations'))
+        : l10n.tr('Will be shared once assigned');
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -489,7 +498,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'DELIVERY DRIVER',
+                  l10n.tr('DELIVERY DRIVER'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -521,11 +530,16 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 Icons.phone_in_talk_rounded,
                 color: AppColors.secondary,
               ),
-              tooltip: 'Call Driver',
+              tooltip: l10n.tr('Call Driver'),
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Calling $driverName ($driverPhone)...'),
+                    content: Text(
+                      l10n.trParams('Calling {name} ({phone})...', {
+                        'name': driverName,
+                        'phone': driverPhone,
+                      }),
+                    ),
                   ),
                 );
               },
@@ -535,39 +549,42 @@ class DeliveryTrackingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDeliveryTimelineStepper(OrderEntity order) {
+  Widget _buildDeliveryTimelineStepper(AppLocalizations l10n, OrderEntity order) {
     final driverName = order.driverName ?? 'Santosh Jadhav';
     final driverPhone = order.driverPhone ?? '+91 98230 11223';
     final stages = [
       (
         DeliveryLifecycleStatus.notAssigned,
-        'Not assigned',
-        'Order received and waiting for driver',
-        'Morning Batch Ready',
+        l10n.tr('Not assigned'),
+        l10n.tr('Order received and waiting for driver'),
+        l10n.tr('Morning Batch Ready'),
       ),
       (
         DeliveryLifecycleStatus.assigned,
-        'Assigned',
-        'Delivery driver assigned for morning delivery',
-        'Driver: $driverName • $driverPhone',
+        l10n.tr('Assigned'),
+        l10n.tr('Delivery driver assigned for morning delivery'),
+        l10n.trParams('Driver: {name} • {phone}', {
+          'name': driverName,
+          'phone': driverPhone,
+        }),
       ),
       (
         DeliveryLifecycleStatus.pickedUp,
-        'Picked up',
-        'Order picked up from dairy hub',
-        'Packed for morning shop delivery',
+        l10n.tr('Picked up'),
+        l10n.tr('Order picked up from dairy hub'),
+        l10n.tr('Packed for morning shop delivery'),
       ),
       (
         DeliveryLifecycleStatus.outForDelivery,
-        'Out for delivery',
-        'On the way to your shop',
-        '“Packed safely in chilled crates.”',
+        l10n.tr('Out for delivery'),
+        l10n.tr('On the way to your shop'),
+        l10n.tr('“Packed safely in chilled crates.”'),
       ),
       (
         DeliveryLifecycleStatus.delivered,
-        'Delivered',
-        'Delivered in morning slot',
-        'Delivered to shop & empty crates collected',
+        l10n.tr('Delivered'),
+        l10n.tr('Delivered in morning slot'),
+        l10n.tr('Delivered to shop & empty crates collected'),
       ),
     ];
 
@@ -610,7 +627,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Delivery Status Progress',
+                        l10n.tr('Delivery Status Progress'),
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -624,7 +641,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Stage ${activeIndex + 1} of 5',
+                l10n.trParams('Stage {step} of 5', {'step': '${activeIndex + 1}'}),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textMuted,
                   fontWeight: FontWeight.w600,
@@ -736,9 +753,9 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                                       color: AppColors.primary,
                                       borderRadius: AppRadius.radiusPill,
                                     ),
-                                    child: const Text(
-                                      'Active Now',
-                                      style: TextStyle(
+                                    child: Text(
+                                      l10n.tr('Active Now'),
+                                      style: const TextStyle(
                                         color: AppColors.onPrimary,
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
@@ -794,7 +811,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSpecialInstructionsCard(OrderEntity order) {
+  Widget _buildSpecialInstructionsCard(AppLocalizations l10n, OrderEntity order) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -814,7 +831,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Special Delivery Instructions',
+                l10n.tr('Special Delivery Instructions'),
                 style: AppTypography.titleSmall.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
@@ -834,7 +851,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '“${order.specialInstructions ?? 'Insulated drop crate outside store shutter.'}”',
+                  '“${order.specialInstructions ?? l10n.tr('Insulated drop crate outside store shutter.')}”',
                   style: AppTypography.bodyMedium.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -842,7 +859,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Please leave yesterday’s rinsed glass bottles and empty crates inside the designated canvas pouch for sterilization & refund.',
+                  l10n.tr('Please leave yesterday’s rinsed glass bottles and empty crates inside the designated canvas pouch for sterilization & refund.'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -857,17 +874,18 @@ class DeliveryTrackingScreen extends ConsumerWidget {
   }
 
   Widget _buildOperationsContactButtons(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         YogButton(
-          label: 'Call Operations Dispatch (5:00 AM – 10:00 PM)',
+          label: l10n.tr('Call Operations Dispatch (5:00 AM – 10:00 PM)'),
           icon: const Icon(Icons.call_rounded, size: 18),
           height: 48,
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Calling YOG MILK Pune Operations Desk (+91 20 2500 0000)...',
+                  l10n.tr('Calling YOG MILK Pune Operations Desk (+91 20 2500 0000)...'),
                 ),
               ),
             );
@@ -875,14 +893,14 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         YogButton.outline(
-          label: 'WhatsApp Operations Helpdesk',
+          label: l10n.tr('WhatsApp Operations Helpdesk'),
           icon: const Icon(Icons.chat_rounded, size: 18),
           height: 46,
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
-                  'Opening WhatsApp support channel (+91 98765 43210)...',
+                  l10n.tr('Opening WhatsApp support channel (+91 98765 43210)...'),
                 ),
               ),
             );
@@ -892,7 +910,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildVedicFooter() {
+  Widget _buildVedicFooter(AppLocalizations l10n) {
     return Column(
       children: [
         Row(
@@ -901,7 +919,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             const Icon(Icons.spa_rounded, size: 14, color: AppColors.secondary),
             const SizedBox(width: 4),
             Text(
-              'YOG MILK · FROM NATURE TO NOURISH YOU',
+              l10n.tr('YOG MILK · FROM NATURE TO NOURISH YOU'),
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 letterSpacing: 1.0,
@@ -912,7 +930,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'Direct Farm Line: Western Maharashtra Agro Corridor · Pure Gir A2 Dairy Heritage',
+          l10n.tr('Direct Farm Line: Western Maharashtra Agro Corridor · Pure Gir A2 Dairy Heritage'),
           style: AppTypography.labelSmall.copyWith(
             color: AppColors.textMuted,
             fontSize: 9,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -54,6 +55,7 @@ class YogConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Dialog(
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusLg),
       backgroundColor: Colors.white,
@@ -84,14 +86,14 @@ class YogConfirmationDialog extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
             ],
             Text(
-              title,
+              l10n.tr(title),
               style: AppTypography.headlineSmall.copyWith(
                 color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              message,
+              l10n.tr(message),
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
                 height: 1.4,
@@ -102,7 +104,7 @@ class YogConfirmationDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: YogButton(
-                    label: cancelLabel,
+                    label: l10n.tr(cancelLabel),
                     variant: YogButtonVariant.outline,
                     height: 44,
                     onPressed: () {
@@ -117,7 +119,7 @@ class YogConfirmationDialog extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: YogButton(
-                    label: confirmLabel,
+                    label: l10n.tr(confirmLabel),
                     variant: isDestructive
                         ? YogButtonVariant.destructive
                         : YogButtonVariant.primary,

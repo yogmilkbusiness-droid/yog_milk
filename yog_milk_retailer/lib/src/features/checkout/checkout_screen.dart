@@ -15,6 +15,7 @@ import '../../core/mock_engine/mock_schedule_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
 import '../../core/orders/supabase_order_repository.dart';
+import '../../core/localization/app_localizations.dart';
 import 'widgets/mid_checkout_closed_dialog.dart';
 
 /// Checkout Screen matching Stitch reference:
@@ -52,6 +53,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProvider);
+    final l10n = AppLocalizations.of(context);
     final scheduleState = ref.watch(scheduleProvider);
     final authState = ref.watch(authControllerProvider);
     final orders = ref.watch(ordersProvider);
@@ -104,7 +106,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
-                'Checkout',
+                l10n.tr('Checkout'),
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
@@ -134,7 +136,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  '256-bit Secure',
+                  l10n.tr('256-bit Secure'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -272,7 +274,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         runSpacing: 2,
                         children: [
                           Text(
-                            'ORDERING HOURS',
+                            l10n.tr('ORDERING HOURS'),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.secondary,
                               fontWeight: FontWeight.w800,
@@ -289,7 +291,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             ),
                           ),
                           Text(
-                            'Morning Batch',
+                            l10n.tr('Morning Batch'),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textSecondary,
                               fontSize: 10,
@@ -299,7 +301,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Tomorrow Morning · 5:30 AM – 7:00 AM',
+                        l10n.tr('Tomorrow Morning · 5:30 AM – 7:00 AM'),
                         style: AppTypography.titleMedium.copyWith(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w800,
@@ -322,6 +324,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     String phone,
     String address,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -344,7 +347,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'DELIVERY ADDRESS',
+                    l10n.tr('DELIVERY ADDRESS'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w700,
@@ -358,7 +361,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   _showAddressEditSheet(context, address);
                 },
                 child: Text(
-                  'Change',
+                  l10n.tr('Change'),
                   style: AppTypography.labelMedium.copyWith(
                     color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -415,7 +418,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Cold-chain insulated crate drop configured at 4°C',
+                    l10n.tr('Cold-chain insulated crate drop configured at 4°C'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.onInfoLightBlue,
                       fontWeight: FontWeight.w600,
@@ -431,6 +434,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildPaymentMethodSection() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -438,14 +442,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Select Payment Option',
+              l10n.tr('Select Payment Option'),
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
               ),
             ),
             Text(
-              'Trusted Gateway',
+              l10n.tr('Trusted Gateway'),
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
               ),
@@ -474,7 +478,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               boxShadow: _selectedPaymentMethod == 'ONLINE'
                   ? const [
                       BoxShadow(
-                        color: Color(0x14EFA36B),
+                        color: Color(0x14128F83),
                         blurRadius: 10,
                         offset: Offset(0, 3),
                       ),
@@ -515,7 +519,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Pay Online (UPI, Cards, Netbanking)',
+                        l10n.tr('Pay Online (UPI, Cards, Netbanking)'),
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
@@ -532,7 +536,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'Instant verified confirmation · Mock Gateway',
+                              l10n.tr('Instant verified confirmation · Mock Gateway'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSmall.copyWith(
@@ -556,7 +560,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Zero convenience fees & instant receipt generation.',
+                        l10n.tr('Zero convenience fees & instant receipt generation.'),
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                           fontSize: 11,
@@ -591,7 +595,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               boxShadow: _selectedPaymentMethod == 'COD'
                   ? const [
                       BoxShadow(
-                        color: Color(0x14EFA36B),
+                        color: Color(0x14128F83),
                         blurRadius: 10,
                         offset: Offset(0, 3),
                       ),
@@ -636,7 +640,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Cash on Delivery (COD)',
+                              l10n.tr('Cash on Delivery (COD)'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.titleMedium.copyWith(
@@ -656,7 +660,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               borderRadius: AppRadius.radiusPill,
                             ),
                             child: Text(
-                              'Offline Handover',
+                              l10n.tr('Offline Handover'),
                               style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.onPrimaryContainer,
                                 fontWeight: FontWeight.w700,
@@ -675,7 +679,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           border: Border.all(color: AppColors.borderSubtle),
                         ),
                         child: Text(
-                          'Rule 4.3: Pay cash at morning delivery. Payment status stays PENDING until authorized YOG MILK administrator manually logs receipt.',
+                          l10n.tr('Rule 4.3: Pay cash at morning delivery. Payment status stays PENDING until authorized YOG MILK administrator manually logs receipt.'),
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSecondary,
                             fontSize: 11,
@@ -714,6 +718,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildOrderSummaryAccordion(CartState cart) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -747,14 +752,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Order Summary (${cart.itemCount} items · ${cart.totalUnits} units)',
+                            l10n.trParams(
+                              'Order Summary ({items} items · {units} units)',
+                              {
+                                'items': '${cart.itemCount}',
+                                'units': '${cart.totalUnits}',
+                              },
+                            ),
                             style: AppTypography.titleMedium.copyWith(
                               color: AppColors.textPrimary,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           Text(
-                            'Batch No: YOG-SAT-0491',
+                            l10n.tr('Batch No: YOG-SAT-0491'),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textMuted,
                               fontSize: 10,
@@ -808,7 +819,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${item.packSize} · ${item.crateCount} crates (${item.looseCount} pkts)',
+                                    '${item.packSize} · ${l10n.crateBreakdown(item.crateCount, item.looseCount)}',
                                     style: AppTypography.bodySmall.copyWith(
                                       color: AppColors.textSecondary,
                                       fontSize: 11,
@@ -829,7 +840,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 ),
                               ),
                               Text(
-                                '×${item.quantity} units',
+                                l10n.trParams('×{qty} units', {'qty': '${item.quantity}'}),
                                 style: AppTypography.labelSmall.copyWith(
                                   color: AppColors.textMuted,
                                   fontSize: 10,
@@ -846,7 +857,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Items Total',
+                        l10n.tr('Items Total'),
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -864,14 +875,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Morning Delivery',
+                        l10n.tr('Morning Delivery'),
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
                         ),
                       ),
                       Text(
                         cart.deliveryFee == 0
-                            ? 'FREE (Threshold Reached)'
+                            ? l10n.tr('FREE (Threshold Reached)')
                             : '₹${cart.deliveryFee.toStringAsFixed(2)}',
                         style: AppTypography.bodySmall.copyWith(
                           fontWeight: FontWeight.w700,
@@ -892,6 +903,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildPurityReassurance() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -913,7 +925,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '100% Single-Origin A2 Vedic Dairy Batch',
+                  l10n.tr('100% Single-Origin A2 Vedic Dairy Batch'),
                   style: AppTypography.titleSmall.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -921,7 +933,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Prices confirmed at order placement. Guaranteed hormone-free milk chilled within 45 mins. Non-GST commercial agricultural memo generated upon dispatch.',
+                  l10n.tr('Prices confirmed at order placement. Guaranteed hormone-free milk chilled within 45 mins. Non-GST commercial agricultural memo generated upon dispatch.'),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -946,6 +958,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     OrdersNotifier ordersNotifier,
     String address,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: const BoxDecoration(
@@ -972,7 +985,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'TOTAL PAYABLE',
+                        l10n.tr('TOTAL PAYABLE'),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textMuted,
                           fontSize: 10,
@@ -1006,7 +1019,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          'Chilled Doorstep Delivery',
+                          l10n.tr('Chilled Doorstep Delivery'),
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textSecondary,
@@ -1022,14 +1035,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             const SizedBox(height: AppSpacing.sm),
             YogButton(
               label: !isWindowOpen
-                  ? 'Ordering Closed'
+                  ? l10n.tr('Ordering Closed')
                   : hasPendingBlock
-                  ? 'Pending Payment Blocked'
+                  ? l10n.tr('Pending Payment Blocked')
                   : cart.isEmpty
-                  ? 'Basket is Empty'
+                  ? l10n.tr('Basket is Empty')
                   : _selectedPaymentMethod == 'ONLINE'
-                  ? 'Pay & Confirm · ₹${cart.totalPayable.toStringAsFixed(2)}'
-                  : 'Place COD Order · ₹${cart.totalPayable.toStringAsFixed(2)}',
+                  ? l10n.trParams('Pay & Confirm · ₹{amount}', {
+                      'amount': cart.totalPayable.toStringAsFixed(2),
+                    })
+                  : l10n.trParams('Place COD Order · ₹{amount}', {
+                      'amount': cart.totalPayable.toStringAsFixed(2),
+                    }),
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               height: 50,
               isLoading: _isSubmitting,
@@ -1052,9 +1069,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       if (_selectedPaymentMethod == 'ONLINE') {
                         if (isLive) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Online Razorpay checkout is pending activation (YM-017 / YM-022). Please select Cash on Delivery (COD).',
+                                l10n.tr('Online Razorpay checkout is pending activation (YM-017 / YM-022). Please select Cash on Delivery (COD).'),
                               ),
                             ),
                           );
@@ -1116,7 +1133,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           messenger.showSnackBar(
                             SnackBar(
                               content: Text(
-                                e.toString().replaceFirst('Exception: ', ''),
+                                l10n.tr(e.toString().replaceFirst('Exception: ', '')),
                               ),
                               backgroundColor: AppColors.statusError,
                             ),
@@ -1136,9 +1153,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         if (newOrder == null) {
                           setState(() => _isSubmitting = false);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'Some items in your basket are currently unavailable. Please review your cart.',
+                                l10n.tr('Some items in your basket are currently unavailable. Please review your cart.'),
                               ),
                             ),
                           );
@@ -1150,7 +1167,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'By placing this order you agree to Yog Milk Morning Delivery terms',
+              l10n.tr('By placing this order you agree to Yog Milk Morning Delivery terms'),
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 fontSize: 10,
@@ -1164,6 +1181,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _showAddressEditSheet(BuildContext context, String currentAddress) {
+    final l10n = AppLocalizations.of(context);
     final textController = TextEditingController(text: currentAddress);
 
     showModalBottomSheet(
@@ -1188,7 +1206,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Edit Delivery Address',
+                  l10n.tr('Edit Delivery Address'),
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -1209,18 +1227,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   borderRadius: AppRadius.radiusMd,
                   borderSide: const BorderSide(color: AppColors.borderSubtle),
                 ),
-                hintText: 'Enter shop number, street, area, city, pincode',
+                hintText: l10n.tr('Enter shop number, street, area, city, pincode'),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             YogButton(
-              label: 'Update Address',
+              label: l10n.tr('Update Address'),
               onPressed: () {
                 final updated = textController.text.trim();
                 if (updated.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please enter a valid delivery address.'),
+                    SnackBar(
+                      content: Text(l10n.tr('Please enter a valid delivery address.')),
                     ),
                   );
                   return;
@@ -1228,8 +1246,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 setState(() => _customDeliveryAddress = updated);
                 Navigator.of(sheetCtx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Delivery address updated for this order.'),
+                  SnackBar(
+                    content: Text(l10n.tr('Delivery address updated for this order.')),
                   ),
                 );
               },

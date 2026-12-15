@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -26,6 +27,7 @@ class OperationalGateBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final bgColor = isOpen
         ? AppColors.statusSuccessContainer
         : AppColors.statusErrorContainer;
@@ -37,12 +39,19 @@ class OperationalGateBanner extends StatelessWidget {
         ? AppColors.onStatusSuccess
         : AppColors.onStatusError;
 
+    final localizedNextOpen =
+        (nextOpenTime != null && nextOpenTime!.isNotEmpty)
+            ? l10n.tr(nextOpenTime!)
+            : l10n.tr('Tomorrow at 07:00 AM');
     final nextSuffix = (nextOpenTime != null && nextOpenTime!.isNotEmpty)
-        ? ' Next opening: $nextOpenTime.'
+        ? ' ${l10n.trParams('Next opening: {time}.', {'time': localizedNextOpen})}'
         : '';
     final closedBody = (closedReason != null && closedReason!.isNotEmpty)
-        ? '$closedReason$nextSuffix'
-        : 'The ordering window is closed. We’ll notify you when ordering opens again (${nextOpenTime ?? 'Tomorrow at 07:00 AM'}).';
+        ? '${l10n.tr(closedReason!)}$nextSuffix'
+        : l10n.trParams(
+            'The ordering window is closed. We’ll notify you when ordering opens again ({time}).',
+            {'time': localizedNextOpen},
+          );
 
     return Container(
       width: double.infinity,
@@ -71,10 +80,10 @@ class OperationalGateBanner extends StatelessWidget {
               children: [
                 Text(
                   isOpen
-                      ? 'Ordering Window Open'
+                      ? l10n.orderingOpen
                       : (exceptionName != null && exceptionName!.isNotEmpty
-                            ? 'Ordering Closed · $exceptionName'
-                            : 'Ordering Window Closed'),
+                            ? '${l10n.tr('Ordering Closed')} · $exceptionName'
+                            : l10n.orderingClosed),
                   style: AppTypography.titleMedium.copyWith(
                     color: textColor,
                     fontWeight: FontWeight.w700,
@@ -83,7 +92,10 @@ class OperationalGateBanner extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   isOpen
-                      ? 'Orders accepted until ${closesAtTime ?? '05:00 PM'}. Fresh morning dispatch guaranteed.'
+                      ? l10n.trParams(
+                          'Orders accepted until {time}. Fresh morning dispatch guaranteed.',
+                          {'time': closesAtTime ?? '05:00 PM'},
+                        )
                       : closedBody,
                   style: AppTypography.bodySmall.copyWith(
                     color: textColor.withValues(alpha: 0.9),

@@ -92,7 +92,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Yog Milk',
+              l10n.tr('Yog Milk'),
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w900,
                 color: AppColors.textPrimary,
@@ -100,7 +100,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
             ),
             Text(
-              'FRESH DAIRY WHOLESALE',
+              l10n.tr('FRESH DAIRY WHOLESALE'),
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 fontSize: 8.5,
@@ -224,32 +224,43 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             _buildMenuTile(
               icon: Icons.receipt_long_rounded,
               title: l10n.orders,
-              subtitle: 'Active: $activeOrdersCount · Delivered: $deliveredOrdersCount',
+              subtitle: l10n.trParams(
+                'Active: {active} · Delivered: {delivered}',
+                {
+                  'active': '$activeOrdersCount',
+                  'delivered': '$deliveredOrdersCount',
+                },
+              ),
               onTap: () => context.push('/orders'),
             ),
             _buildMenuTile(
               icon: Icons.description_outlined,
               title: l10n.invoices,
-              subtitle: 'Commercial Non-GST farm bills & delivery memos',
+              subtitle: l10n.tr('Commercial Non-GST farm bills & delivery memos'),
               onTap: () => context.push('/invoices'),
             ),
             _buildMenuTile(
               icon: Icons.account_balance_wallet_outlined,
               title: l10n.paymentsLedger,
-              subtitle:
-                  'Settled: ₹${settledAmount.toStringAsFixed(0)} · COD Due: ₹${pendingAmount.toStringAsFixed(0)}',
+              subtitle: l10n.trParams(
+                'Settled: ₹{settled} · COD Due: ₹{due}',
+                {
+                  'settled': settledAmount.toStringAsFixed(0),
+                  'due': pendingAmount.toStringAsFixed(0),
+                },
+              ),
               onTap: () => context.push('/payments'),
             ),
             _buildMenuTile(
               icon: Icons.bar_chart_rounded,
               title: l10n.myPurchases,
-              subtitle: 'Monthly purchasing overview & farm staples',
+              subtitle: l10n.tr('Monthly purchasing overview & farm staples'),
               onTap: () => context.push('/purchases'),
             ),
             _buildMenuTile(
               icon: Icons.location_on_outlined,
               title: l10n.deliveryAddresses,
-              subtitle: defaultAddress.title,
+              subtitle: l10n.tr(defaultAddress.title),
               onTap: () => context.push('/account/addresses'),
             ),
           ]),
@@ -263,8 +274,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               icon: Icons.storefront_outlined,
               title: businessName,
               subtitle: (profile?.fssaiNumber?.trim().isNotEmpty ?? false)
-                  ? 'FSSAI Lic. ${profile!.fssaiNumber!.trim()} · Non-GST Certified'
-                  : 'FSSAI: Not Provided · Non-GST Certified',
+                  ? l10n.trParams(
+                      'FSSAI Lic. {lic} · Non-GST Certified',
+                      {'lic': profile!.fssaiNumber!.trim()},
+                    )
+                  : l10n.tr('FSSAI: Not Provided · Non-GST Certified'),
               onTap: () => context.push('/account/business'),
             ),
           ]),
@@ -308,7 +322,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               ),
                             ),
                             Text(
-                              'Selected: ${currentLocale.languageCode == 'mr' ? 'मराठी' : currentLocale.languageCode == 'hi' ? 'हिंदी' : 'English'}',
+                              l10n.trParams('Selected: {lang}', {
+                                'lang': currentLocale.languageCode == 'mr'
+                                    ? 'मराठी'
+                                    : currentLocale.languageCode == 'hi'
+                                        ? 'हिंदी'
+                                        : 'English',
+                              }),
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.textSecondary,
                               ),
@@ -359,7 +379,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ),
               ),
               subtitle: Text(
-                'Receive dispatch notifications when the cold-chain van approaches your booth.',
+                l10n.tr('Receive dispatch notifications when the cold-chain van approaches your booth.'),
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
                   fontSize: 11,
@@ -382,7 +402,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ),
               ),
               subtitle: Text(
-                'Daily morning alert when the wholesale dairy booking window opens.',
+                l10n.tr('Daily morning alert when the wholesale dairy booking window opens.'),
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
                   fontSize: 11,
@@ -399,7 +419,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             _buildMenuTile(
               icon: Icons.support_agent_rounded,
               title: l10n.helpSupport,
-              subtitle: 'Morning ops dispatch desk & WhatsApp assistance',
+              subtitle: l10n.tr('Morning ops dispatch desk & WhatsApp assistance'),
               onTap: () => _showSupportSheet(context),
             ),
             _buildMenuTile(
@@ -414,13 +434,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ),
               ),
               title: l10n.aboutYogMilk,
-              subtitle: 'Ahimsa Gaushala & Cold-chain standards',
+              subtitle: l10n.tr('Ahimsa Gaushala & Cold-chain standards'),
               onTap: () => _showAboutDialog(context),
             ),
             _buildMenuTile(
               icon: Icons.shield_outlined,
               title: l10n.legalPolicies,
-              subtitle: 'Agricultural exemption & purity certifications',
+              subtitle: l10n.tr('Agricultural exemption & purity certifications'),
               onTap: () => context.push('/account/business'),
             ),
           ]),
@@ -657,7 +677,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            'DELIVERY DROP POINT',
+                            l10n.tr('DELIVERY DROP POINT'),
                             style: AppTypography.labelSmall.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.secondary,
@@ -815,6 +835,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   void _showSupportSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -840,7 +861,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Morning Logistics Support',
+                l10n.tr('Morning Logistics Support'),
                 style: AppTypography.titleLarge.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -848,7 +869,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Available daily from 4:30 AM to 6:00 PM for dispatch assistance.',
+                l10n.tr('Available daily from 4:30 AM to 6:00 PM for dispatch assistance.'),
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -857,15 +878,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ListTile(
                 leading: const Icon(Icons.phone_in_talk_rounded,
                     color: AppColors.statusSuccess),
-                title: const Text('Call Dispatch Desk'),
+                title: Text(l10n.tr('Call Dispatch Desk')),
                 subtitle: const Text('+91 20 2588 4100'),
                 onTap: () => Navigator.of(ctx).pop(),
               ),
               ListTile(
                 leading:
                     const Icon(Icons.chat_rounded, color: AppColors.statusSuccess),
-                title: const Text('WhatsApp Operations Sahayak'),
-                subtitle: const Text('Immediate route updates'),
+                title: Text(l10n.tr('WhatsApp Operations Sahayak')),
+                subtitle: Text(l10n.tr('Immediate route updates')),
                 onTap: () => Navigator.of(ctx).pop(),
               ),
               const SizedBox(height: 16),
@@ -877,26 +898,27 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   void _showAboutDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.spa_rounded, color: AppColors.secondary),
-              SizedBox(width: 8),
-              Text('About YOG MILK'),
+              const Icon(Icons.spa_rounded, color: AppColors.secondary),
+              const SizedBox(width: 8),
+              Flexible(child: Text(l10n.tr('About YOG MILK'))),
             ],
           ),
-          content: const Text(
-            'YOG MILK supplies fresh Cow Milk and Buffalo Milk from our farms in Devlali, Nashik and Satara, delivered chilled every morning.',
+          content: Text(
+            l10n.tr('YOG MILK supplies fresh Cow Milk and Buffalo Milk from our farms in Devlali, Nashik and Satara, delivered chilled every morning.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Close'),
+              child: Text(l10n.tr('Close')),
             ),
           ],
         );

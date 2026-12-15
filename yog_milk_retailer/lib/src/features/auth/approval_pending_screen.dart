@@ -7,6 +7,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/auth_controller.dart';
 
 /// Approval Pending Screen matching Stitch: yog_milk_approval_pending.
@@ -15,17 +16,19 @@ class ApprovalPendingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final auth = ref.watch(authControllerProvider);
-    final shopName = auth.profile?.businessName ?? 'Your Dairy Booth';
+    final shopName =
+        auth.profile?.businessName ?? l10n.tr('Your Dairy Booth');
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Application Status'),
+        title: Text(l10n.tr('Application Status')),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh Approval Status',
+            tooltip: l10n.tr('Refresh Approval Status'),
             onPressed: auth.isLoading
                 ? null
                 : () => ref
@@ -75,7 +78,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                           borderRadius: AppRadius.radiusPill,
                         ),
                         child: Text(
-                          'UNDER VERIFICATION',
+                          l10n.tr('UNDER VERIFICATION'),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.onStatusWarning,
                             fontWeight: FontWeight.w800,
@@ -87,7 +90,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
 
                       // Headline
                       Text(
-                        'Application Submitted',
+                        l10n.tr('Application Submitted'),
                         style: AppTypography.headlineMedium.copyWith(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w800,
@@ -95,7 +98,10 @@ class ApprovalPendingScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Registration details for $shopName have been received by YOG MILK Central Operations.',
+                        l10n.trParams(
+                          'Registration details for {shopName} have been received by YOG MILK Central Operations.',
+                          {'shopName': shopName},
+                        ),
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textSecondary,
@@ -119,7 +125,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'Application Reference',
+                                    l10n.tr('Application Reference'),
                                     style: AppTypography.bodySmall,
                                   ),
                                 ),
@@ -139,13 +145,13 @@ class ApprovalPendingScreen extends ConsumerWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'Expected Turnaround',
+                                    l10n.tr('Expected Turnaround'),
                                     style: AppTypography.bodySmall,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Within 24 Hours',
+                                  l10n.tr('Within 24 Hours'),
                                   style: AppTypography.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.secondary,
@@ -159,7 +165,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xl),
 
                       // 3-Stage Timeline
-                      _buildTimeline(),
+                      _buildTimeline(l10n),
                       const SizedBox(height: AppSpacing.xl),
 
                       // Phone Support
@@ -174,7 +180,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                           const SizedBox(width: AppSpacing.xs),
                           Flexible(
                             child: Text(
-                              'Support: ${AppConstants.supportPhone}',
+                              '${l10n.tr('Support')}: ${AppConstants.supportPhone}',
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelMedium.copyWith(
                                 color: AppColors.textPrimary,
@@ -193,7 +199,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
               Column(
                 children: [
                   YogButton(
-                    label: 'Sign Out & Use Another Number',
+                    label: l10n.signOutUseAnother,
                     icon: const Icon(Icons.logout_rounded, size: 20),
                     onPressed: () async {
                       await ref.read(authControllerProvider.notifier).signOut();
@@ -205,8 +211,8 @@ class ApprovalPendingScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   YogButton.text(
                     label: auth.isLoading
-                        ? 'Checking Status...'
-                        : 'Refresh Approval Status',
+                        ? l10n.tr('Checking Status...')
+                        : l10n.tr('Refresh Approval Status'),
                     onPressed: auth.isLoading
                         ? null
                         : () => ref
@@ -222,7 +228,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTimeline() {
+  Widget _buildTimeline(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
@@ -234,22 +240,23 @@ class ApprovalPendingScreen extends ConsumerWidget {
         children: [
           _buildTimelineItem(
             step: 1,
-            title: 'Shop & FSSAI Details Sent',
-            subtitle: 'Details received by our team',
+            title: l10n.tr('Shop & FSSAI Details Sent'),
+            subtitle: l10n.tr('Details received by our team'),
             isCompleted: true,
           ),
           const SizedBox(height: AppSpacing.md),
           _buildTimelineItem(
             step: 2,
-            title: 'Account Review & Approval',
-            subtitle: 'Our team is checking your shop details',
+            title: l10n.tr('Account Review & Approval'),
+            subtitle: l10n.tr('Our team is checking your shop details'),
             isCurrent: true,
           ),
           const SizedBox(height: AppSpacing.md),
           _buildTimelineItem(
             step: 3,
-            title: 'Start Ordering',
-            subtitle: 'You will get an SMS when your account is approved',
+            title: l10n.tr('Start Ordering'),
+            subtitle:
+                l10n.tr('You will get an SMS when your account is approved'),
             isUpcoming: true,
           ),
         ],

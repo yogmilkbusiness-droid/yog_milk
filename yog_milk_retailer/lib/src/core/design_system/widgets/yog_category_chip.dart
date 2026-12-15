@@ -45,7 +45,7 @@ class YogCategoryChip extends StatelessWidget {
             boxShadow: isSelected
                 ? const [
                     BoxShadow(
-                      color: Color(0x1AEFA36B),
+                      color: Color(0x1A128F83),
                       blurRadius: 8,
                       offset: Offset(0, 2),
                     ),
@@ -75,7 +75,7 @@ class YogCategoryChip extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? Colors.white.withValues(alpha: 0.45)
+                        ? AppColors.secondary
                         : AppColors.surfaceContainerHigh,
                     borderRadius: AppRadius.radiusPill,
                   ),

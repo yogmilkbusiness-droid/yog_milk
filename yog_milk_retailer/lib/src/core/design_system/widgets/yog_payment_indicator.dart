@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
@@ -20,6 +21,7 @@ class YogPaymentIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isCod = paymentMethod.toUpperCase().contains('COD');
     final isPaid = paymentStatus.toUpperCase() == 'PAID';
 
@@ -49,7 +51,9 @@ class YogPaymentIndicator extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                isCod ? 'Cash on Delivery (COD)' : 'Online Payment',
+                isCod
+                    ? l10n.tr('Cash on Delivery (COD)')
+                    : l10n.tr('Online Payment'),
                 style: AppTypography.labelSmall.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
@@ -63,7 +67,7 @@ class YogPaymentIndicator extends StatelessWidget {
         // Status badge
         YogStatusBadge(
           status: paymentStatus,
-          customLabel: isPaid ? 'Paid' : 'Payment Due',
+          customLabel: isPaid ? l10n.tr('Paid') : l10n.tr('Payment Due'),
         ),
       ],
     );

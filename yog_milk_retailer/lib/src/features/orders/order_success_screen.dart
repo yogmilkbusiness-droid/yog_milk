@@ -9,6 +9,7 @@ import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Order Placed Success Screen matching Stitch reference:
 /// `yog_milk_order_placed_success`
@@ -19,6 +20,7 @@ class OrderSuccessScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final orders = ref.watch(ordersProvider);
     final isLive = ref.read(ordersProvider.notifier).isLiveBacked;
     final order = orders.cast<dynamic>().firstWhere(
@@ -42,14 +44,14 @@ class OrderSuccessScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Order Placed Successfully',
+                  l10n.tr('Order Placed Successfully'),
                   style: AppTypography.titleLarge.copyWith(
                     color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 YogButton(
-                  label: 'View My Orders',
+                  label: l10n.tr('View My Orders'),
                   onPressed: () => context.go('/orders'),
                 ),
               ],
@@ -72,7 +74,7 @@ class OrderSuccessScreen extends ConsumerWidget {
           size: 22,
         ),
         title: Text(
-          'Yog Milk',
+          l10n.tr('Yog Milk'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -81,7 +83,7 @@ class OrderSuccessScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
-            tooltip: 'Close to Home',
+            tooltip: l10n.tr('Close to Home'),
             onPressed: () => context.go('/home'),
           ),
         ],
@@ -98,7 +100,7 @@ class OrderSuccessScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               YogButton(
-                label: 'Track Order Progress',
+                label: l10n.tr('Track Order Progress'),
                 icon: const Icon(Icons.location_searching_rounded, size: 18),
                 height: 48,
                 onPressed: () {
@@ -107,7 +109,7 @@ class OrderSuccessScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               YogButton.outline(
-                label: 'Continue Shopping',
+                label: l10n.tr('Continue Shopping'),
                 height: 44,
                 onPressed: () => context.go('/home'),
               ),
@@ -126,7 +128,7 @@ class OrderSuccessScreen extends ConsumerWidget {
 
           // 2. Headline & Subtitle
           Text(
-            'Order Placed for Dawn Delivery!',
+            l10n.tr('Order Placed for Dawn Delivery!'),
             style: AppTypography.headlineMedium.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w800,
@@ -135,7 +137,7 @@ class OrderSuccessScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Fresh unadulterated dairy will reach your doorstep before tomorrow dawn.',
+            l10n.tr('Fresh unadulterated dairy will reach your doorstep before tomorrow dawn.'),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
               height: 1.4,
@@ -166,7 +168,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ORDER CODE',
+                      l10n.tr('ORDER CODE'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -191,13 +193,17 @@ class OrderSuccessScreen extends ConsumerWidget {
                     Clipboard.setData(ClipboardData(text: order.orderCode));
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Order code ${order.orderCode} copied!'),
+                        content: Text(
+                          l10n.trParams('Order code {code} copied!', {
+                            'code': order.orderCode,
+                          }),
+                        ),
                         duration: const Duration(seconds: 1),
                       ),
                     );
                   },
                   icon: const Icon(Icons.content_copy_rounded, size: 16),
-                  label: const Text('Copy'),
+                  label: Text(l10n.tr('Copy')),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.textPrimary,
                     backgroundColor: AppColors.surfaceVedic,
@@ -209,7 +215,7 @@ class OrderSuccessScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
 
           // 4. Three Distinct Status Chips (Rule: NEVER merged into one badge)
-          _buildTriadStatusSection(order, isCOD),
+          _buildTriadStatusSection(l10n, order, isCOD),
           const SizedBox(height: AppSpacing.md),
 
           // 5. Detailed Summary Card
@@ -244,7 +250,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SCHEDULED WINDOW',
+                          l10n.tr('SCHEDULED WINDOW'),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 10,
@@ -252,7 +258,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'Tomorrow Dawn · 5:30 AM – 7:00 AM',
+                          l10n.tr('Tomorrow Dawn · 5:30 AM – 7:00 AM'),
                           style: AppTypography.titleSmall.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
@@ -287,7 +293,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'DELIVERY DROP POINT',
+                            l10n.tr('DELIVERY DROP POINT'),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textMuted,
                               fontSize: 10,
@@ -313,7 +319,9 @@ class OrderSuccessScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'ITEMS RESERVED (${order.items.length})',
+                      l10n.trParams('ITEMS RESERVED ({count})', {
+                        'count': '${order.items.length}',
+                      }),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 10,
@@ -321,7 +329,10 @@ class OrderSuccessScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '${order.totalUnits} Units (${order.totalCrates} Crates)',
+                      l10n.trParams('{units} Units ({crates} Crates)', {
+                        'units': '${order.totalUnits}',
+                        'crates': '${order.totalCrates}',
+                      }),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.secondary,
                         fontWeight: FontWeight.w700,
@@ -363,7 +374,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'TOTAL PAYABLE',
+                          l10n.tr('TOTAL PAYABLE'),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textMuted,
                             fontSize: 10,
@@ -372,8 +383,8 @@ class OrderSuccessScreen extends ConsumerWidget {
                         ),
                         Text(
                           isCOD
-                              ? 'Cash on Delivery (Pending Handover)'
-                              : 'Paid Online via Razorpay',
+                              ? l10n.tr('Cash on Delivery (Pending Handover)')
+                              : l10n.tr('Paid Online via Razorpay'),
                           style: AppTypography.labelSmall.copyWith(
                             color: isCOD
                                 ? AppColors.secondary
@@ -412,8 +423,8 @@ class OrderSuccessScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           isCOD
-                              ? 'COD Note: Payment stays pending until physical delivery collection is verified by Yog Milk admin.'
-                              : 'Online Note: Payment verified and settled. Non-GST commercial bill is ready for download.',
+                              ? l10n.tr('COD Note: Payment stays pending until physical delivery collection is verified by Yog Milk admin.')
+                              : l10n.tr('Online Note: Payment verified and settled. Non-GST commercial bill is ready for download.'),
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -481,14 +492,14 @@ class OrderSuccessScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTriadStatusSection(dynamic order, bool isCOD) {
+  Widget _buildTriadStatusSection(AppLocalizations l10n, dynamic order, bool isCOD) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
-            'INDEPENDENT STATUS PROGRESSION (TRIAD)',
+            l10n.tr('INDEPENDENT STATUS PROGRESSION (TRIAD)'),
             style: AppTypography.labelSmall.copyWith(
               color: AppColors.textMuted,
               fontSize: 10,
@@ -511,7 +522,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Order',
+                      l10n.tr('Order'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 9,
@@ -528,7 +539,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 3),
                         Text(
-                          order.orderStatusLabel,
+                          l10n.statusLabel(order.orderStatusLabel as String),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.onPrimaryContainer,
                             fontWeight: FontWeight.w800,
@@ -560,7 +571,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Payment',
+                      l10n.tr('Payment'),
                       style: AppTypography.labelSmall.copyWith(
                         color: isCOD
                             ? AppColors.onStatusWarning
@@ -583,7 +594,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          order.paymentStatusLabel,
+                          l10n.statusLabel(order.paymentStatusLabel as String),
                           style: AppTypography.labelSmall.copyWith(
                             color: isCOD
                                 ? AppColors.onStatusWarning
@@ -611,7 +622,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Delivery',
+                      l10n.tr('Delivery'),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 9,
@@ -623,7 +634,7 @@ class OrderSuccessScreen extends ConsumerWidget {
                       children: [
                         const Text('🚚 ', style: TextStyle(fontSize: 10)),
                         Text(
-                          order.deliveryStatusLabel,
+                          l10n.statusLabel(order.deliveryStatusLabel as String),
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w800,

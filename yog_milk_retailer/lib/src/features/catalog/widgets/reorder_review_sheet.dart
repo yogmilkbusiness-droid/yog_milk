@@ -6,6 +6,7 @@ import '../../../core/design_system/tokens/app_radius.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/yog_button.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/mock_engine/cart_controller.dart';
 import '../../../core/mock_engine/catalog_controller.dart';
 import '../../../core/mock_engine/contracts/catalog_repository.dart';
@@ -63,6 +64,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final products = ref.watch(catalogProvider).products;
     // Calculate total of currently selected items
     double updatedTotal = 0.0;
@@ -125,7 +127,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Review Past Order',
+                            l10n.tr('Review Past Order'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.headlineSmall.copyWith(
@@ -197,7 +199,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Tomorrow's Dawn Batch Sync",
+                              l10n.tr("Tomorrow's Dawn Batch Sync"),
                               style: AppTypography.titleSmall.copyWith(
                                 color: AppColors.onInfoLightBlue,
                                 fontWeight: FontWeight.w700,
@@ -205,7 +207,9 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Wholesale prices and stock quotas updated for tomorrow dawn delivery.',
+                              l10n.tr(
+                                'Wholesale prices and stock quotas updated for tomorrow dawn delivery.',
+                              ),
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.onInfoLightBlue,
                               ),
@@ -223,7 +227,10 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'ORDER ITEMS (${widget.pastOrder.items.length})',
+                      l10n.trParams(
+                        'ORDER ITEMS ({count})',
+                        {'count': '${widget.pastOrder.items.length}'},
+                      ),
                       style: AppTypography.labelMedium.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w700,
@@ -231,7 +238,10 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                       ),
                     ),
                     Text(
-                      '$selectedCount Selected',
+                      l10n.trParams(
+                        '{count} Selected',
+                        {'count': '$selectedCount'},
+                      ),
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.secondary,
                         fontWeight: FontWeight.w600,
@@ -310,7 +320,14 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${item.packSize} • Qty: ${item.quantity} (${item.crateCount} crates)',
+                                  l10n.trParams(
+                                    '{pack} • Qty: {qty} ({crates} crates)',
+                                    {
+                                      'pack': item.packSize,
+                                      'qty': '${item.quantity}',
+                                      'crates': '${item.crateCount}',
+                                    },
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.bodySmall.copyWith(
@@ -329,7 +346,9 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                                       borderRadius: AppRadius.radiusPill,
                                     ),
                                     child: Text(
-                                      'Currently unavailable • Dawn quota full',
+                                      l10n.tr(
+                                        'Currently unavailable • Dawn quota full',
+                                      ),
                                       style: AppTypography.labelSmall.copyWith(
                                         color: AppColors.onStatusError,
                                         fontWeight: FontWeight.w600,
@@ -379,7 +398,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Previous order total',
+                            l10n.tr('Previous order total'),
                             style: AppTypography.bodySmall.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -401,14 +420,17 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Updated available total',
+                                l10n.tr('Updated available total'),
                                 style: AppTypography.titleMedium.copyWith(
                                   color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               Text(
-                                '$selectedCount items selected',
+                                l10n.trParams(
+                                  '{count} items selected',
+                                  {'count': '$selectedCount'},
+                                ),
                                 style: AppTypography.labelSmall.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -434,7 +456,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Tomorrow 5:30 AM dawn drop',
+                            l10n.tr('Tomorrow 5:30 AM dawn drop'),
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.secondary,
                               fontWeight: FontWeight.w700,
@@ -444,7 +466,9 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Commercial Non-GST Farm Bill • Prices confirmed at checkout',
+                        l10n.tr(
+                          'Commercial Non-GST Farm Bill • Prices confirmed at checkout',
+                        ),
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textMuted,
                           fontSize: 10,
@@ -469,7 +493,10 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
             child: Column(
               children: [
                 YogButton(
-                  label: 'Add available items to cart · ₹${updatedTotal.toStringAsFixed(2)}',
+                  label: l10n.trParams(
+                    'Add available items to cart · ₹{amount}',
+                    {'amount': updatedTotal.toStringAsFixed(2)},
+                  ),
                   icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
                   isFullWidth: true,
                   height: 50,
@@ -495,12 +522,15 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                '$selectedCount items added to your morning basket!',
+                                l10n.trParams(
+                                  '{count} items added to your morning basket!',
+                                  {'count': '$selectedCount'},
+                                ),
                               ),
                               backgroundColor: AppColors.textPrimary,
                               action: SnackBarAction(
-                                label: 'View Cart',
-                                textColor: AppColors.primary,
+                                label: l10n.tr('View Cart'),
+                                textColor: AppColors.secondaryLight,
                                 onPressed: () {
                                   context.push('/cart');
                                 },
@@ -513,7 +543,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(
-                    'Cancel',
+                    l10n.tr('Cancel'),
                     style: AppTypography.labelLarge.copyWith(
                       color: AppColors.textSecondary,
                     ),

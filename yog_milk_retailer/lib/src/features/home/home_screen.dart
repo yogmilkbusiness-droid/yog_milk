@@ -8,6 +8,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_widgets.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/localization/locale_controller.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
@@ -40,6 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final currentLocale = ref.watch(localeControllerProvider);
     final authState = ref.watch(authControllerProvider);
     final scheduleState = ref.watch(scheduleProvider);
@@ -80,6 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: AppColors.background,
       appBar: _buildAppBar(
         context,
+        l10n,
         shopName,
         area,
         currentLocale,
@@ -113,7 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.all(AppSpacing.base),
           children: [
             // 1. Retailer Greeting Card
-            _buildRetailerGreeting(ownerName, shopName, area),
+            _buildRetailerGreeting(l10n, ownerName, area),
             const SizedBox(height: AppSpacing.md),
 
             // 2. Rule 4.1: Operational Ordering Gate Banner
@@ -148,11 +151,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
 
             // 4. Product Announcements & Daily Notice
-            _buildAnnouncementBanner(),
+            _buildAnnouncementBanner(l10n),
             const SizedBox(height: AppSpacing.lg),
 
             // 5. Reorder Last Order ("Order Usual")
             _buildOrderUsualCard(
+              l10n,
               usualOrder,
               scheduleState.isWindowOpen,
               hasPendingBlock,
@@ -160,28 +164,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: AppSpacing.lg),
 
             // 6. Product Categories
-            _buildCategoriesSection(catalogState),
+            _buildCategoriesSection(l10n, catalogState),
             const SizedBox(height: AppSpacing.lg),
 
             // 7. Quick Add / Frequently Purchased Products
-            _buildQuickAddSection(catalogState, scheduleState.isWindowOpen),
+            _buildQuickAddSection(l10n, catalogState, scheduleState.isWindowOpen),
             const SizedBox(height: AppSpacing.lg),
 
             // 8. Current Orders Status
-            _buildCurrentOrdersSection(activeOrders),
+            _buildCurrentOrdersSection(l10n, activeOrders),
             const SizedBox(height: AppSpacing.lg),
 
             // 9. Recent Commercial Invoices (Non-GST Rule 4.5)
-            _buildRecentInvoicesSection(invoices),
+            _buildRecentInvoicesSection(l10n, invoices),
             const SizedBox(height: AppSpacing.lg),
 
             // 10. Operational Notifications Feed
-            _buildNotificationsSection(notifications),
+            _buildNotificationsSection(l10n, notifications),
             const SizedBox(height: AppSpacing.lg),
 
             // 11. Interactive Prototype Simulation Controls (debug/offline only)
             if (kDebugMode && !SupabaseBootstrap.isInitialized) ...[
               _buildPrototypeSimulationDesk(
+                l10n,
                 scheduleState,
                 hasPendingBlock,
                 blockingOrder,
@@ -197,6 +202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   PreferredSizeWidget _buildAppBar(
     BuildContext context,
+    AppLocalizations l10n,
     String shopName,
     String area,
     Locale currentLocale,
@@ -269,7 +275,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Icons.notifications_outlined,
                 color: AppColors.textPrimary,
               ),
-              tooltip: 'Notifications',
+              tooltip: l10n.tr('Notifications'),
               onPressed: () => context.push('/notifications'),
             ),
             if (unreadNotifs > 0)
@@ -303,7 +309,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Icons.shopping_bag_outlined,
                 color: AppColors.textPrimary,
               ),
-              tooltip: 'Morning Basket',
+              tooltip: l10n.tr('Morning Basket'),
               onPressed: () => context.push('/cart'),
             ),
             if (cartItemCount > 0)
@@ -334,8 +340,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildRetailerGreeting(
+    AppLocalizations l10n,
     String ownerName,
-    String shopName,
     String area,
   ) {
     return Container(
@@ -369,7 +375,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        'MORNING MILK',
+                        l10n.tr('MORNING MILK'),
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.secondary,
@@ -383,7 +389,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Namaste, $ownerName 🙏',
+                  l10n.greeting(ownerName),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.headlineLarge.copyWith(
@@ -429,7 +435,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'NEXT RUN',
+                  l10n.tr('NEXT RUN'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textSecondary,
                     fontSize: 9,
@@ -439,7 +445,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '5:30 AM',
+                  l10n.tr('5:30 AM'),
                   style: AppTypography.titleSmall.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w800,
@@ -453,7 +459,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildAnnouncementBanner() {
+  Widget _buildAnnouncementBanner(AppLocalizations l10n) {
     return YogEntrance(
       child: InkWell(
         onTap: () => context.push('/catalog'),
@@ -463,7 +469,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           decoration: BoxDecoration(
             color: AppColors.surfaceVedic,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFF3D8B8)),
+            border: Border.all(color: AppColors.primaryBorder),
             boxShadow: [
               BoxShadow(
                 color: AppColors.textPrimary.withValues(alpha: 0.05),
@@ -490,9 +496,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'FRESH FARM BATCH',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.tr('FRESH FARM BATCH'),
+                        style: const TextStyle(
                           color: AppColors.onPrimary,
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
@@ -502,7 +508,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'YogMilk Cow & Buffalo Milk',
+                      l10n.tr('YogMilk Cow & Buffalo Milk'),
                       style: AppTypography.titleSmall.copyWith(
                         fontFamily: AppTypography.fontHeading,
                         fontWeight: FontWeight.w700,
@@ -513,7 +519,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Chilled 4°C dawn dispatch · Order by 5:00 PM',
+                      l10n.tr('Chilled 4°C dawn dispatch · Order by 5:00 PM'),
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                         fontSize: 11.5,
@@ -546,6 +552,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildOrderUsualCard(
+    AppLocalizations l10n,
     OrderEntity? usualOrder,
     bool isWindowOpen,
     bool hasPendingBlock,
@@ -570,7 +577,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  'Order Usual (Repeat Last Order)',
+                  l10n.tr('Order Usual (Repeat Last Order)'),
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
@@ -580,7 +587,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'No past orders yet. Browse fresh YogMilk to start ordering.',
+              l10n.tr('No past orders yet. Browse fresh YogMilk to start ordering.'),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -591,7 +598,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               height: 44,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.storefront_rounded, size: 18),
-                label: const Text('Browse Products'),
+                label: Text(l10n.browseCatalog),
                 onPressed: () => context.push('/catalog'),
               ),
             ),
@@ -634,7 +641,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
-                        'Order Usual (Repeat Last Basket)',
+                        l10n.tr('Order Usual (Repeat Last Basket)'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleSmall.copyWith(
@@ -711,7 +718,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '${item.quantity} qty (${item.crateCount} crates)',
+                          l10n.trParams(
+                            '{qty} qty ({crates} crates)',
+                            {
+                              'qty': '${item.quantity}',
+                              'crates': '${item.crateCount}',
+                            },
+                          ),
                           style: AppTypography.labelSmall.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
@@ -745,8 +758,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(width: 5),
                     Text(
                       usualOrder.orderStatus == OrderLifecycleStatus.delivered
-                          ? 'Delivered $formattedOrderDate'
-                          : 'Placed $formattedOrderDate',
+                          ? '${l10n.statusLabel('DELIVERED')} $formattedOrderDate'
+                          : '${l10n.statusLabel('PLACED')} $formattedOrderDate',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textSecondary,
                         fontSize: 11,
@@ -772,10 +785,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               icon: const Icon(Icons.replay_rounded, size: 20),
               label: Text(
                 isWindowOpen && !hasPendingBlock
-                    ? '+ 1-Tap Reorder Basket'
+                    ? l10n.tr('+ 1-Tap Reorder Basket')
                     : !isWindowOpen
-                    ? 'Ordering Closed'
-                    : 'Pay Old Bill First',
+                    ? l10n.orderingClosed
+                    : l10n.tr('Pay Old Bill First'),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
@@ -804,7 +817,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              '*Today\'s shop prices apply when ordering again',
+              l10n.tr('*Today\'s shop prices apply when ordering again'),
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textMuted,
                 fontSize: 10.5,
@@ -817,7 +830,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildCategoriesSection(CatalogState catalogState) {
+  Widget _buildCategoriesSection(
+    AppLocalizations l10n,
+    CatalogState catalogState,
+  ) {
     final categories = catalogState.retailerCategories;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -827,7 +843,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Product Categories',
+                l10n.tr('Product Categories'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -842,7 +858,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  'View All →',
+                  l10n.tr('View All →'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -872,8 +888,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         else if (categories.isEmpty)
           Text(
             catalogState.errorMessage != null
-                ? 'Categories unavailable right now.'
-                : 'No categories available.',
+                ? l10n.tr('Categories unavailable right now.')
+                : l10n.tr('No categories available.'),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -890,7 +906,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 final isSelected = cat.slug == _selectedCategorySlug;
                 final isBuffalo = cat.name.toLowerCase().contains('buffalo');
                 return YogCategoryChip(
-                  title: cat.name,
+                  title: l10n.categoryLabel(cat.name),
                   isSelected: isSelected,
                   icon: isBuffalo
                       ? Icons.local_drink_rounded
@@ -907,7 +923,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildQuickAddSection(CatalogState catalogState, bool isOrderingOpen) {
+  Widget _buildQuickAddSection(
+    AppLocalizations l10n,
+    CatalogState catalogState,
+    bool isOrderingOpen,
+  ) {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final availableList = catalogState.retailerProducts
@@ -923,7 +943,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Quick Add · Popular Items',
+                l10n.tr('Quick Add · Popular Items'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -938,7 +958,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  isOrderingOpen ? 'More Items →' : 'Ordering Closed',
+                  isOrderingOpen ? l10n.tr('More Items →') : l10n.orderingClosed,
                   style: AppTypography.labelSmall.copyWith(
                     color: isOrderingOpen
                         ? AppColors.secondary
@@ -979,14 +999,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  catalogState.errorMessage!,
+                  l10n.tr(catalogState.errorMessage!),
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.statusError,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 YogButton(
-                  label: 'Retry Catalogue',
+                  label: l10n.tr('Retry Catalogue'),
                   isFullWidth: false,
                   height: 36,
                   onPressed: () => ref.read(catalogProvider.notifier).refresh(),
@@ -1004,7 +1024,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
-              'No products available right now. Pull down to refresh.',
+              l10n.tr('No products available right now. Pull down to refresh.'),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -1047,7 +1067,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildCurrentOrdersSection(List<OrderEntity> activeOrders) {
+  Widget _buildCurrentOrdersSection(
+    AppLocalizations l10n,
+    List<OrderEntity> activeOrders,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1056,7 +1079,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Current Orders',
+                l10n.tr('Current Orders'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -1071,7 +1094,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  'View All Orders',
+                  l10n.tr('View All Orders'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -1092,7 +1115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
-              'No active orders right now. Orders you place will show here.',
+              l10n.tr('No active orders right now. Orders you place will show here.'),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -1128,7 +1151,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildRecentInvoicesSection(List<CommercialInvoiceEntity> invoices) {
+  Widget _buildRecentInvoicesSection(
+    AppLocalizations l10n,
+    List<CommercialInvoiceEntity> invoices,
+  ) {
     if (invoices.isEmpty) return const SizedBox.shrink();
     final firstInv = invoices.first;
     return Column(
@@ -1139,7 +1165,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Recent Bills (Non-GST)',
+                l10n.tr('Recent Bills (Non-GST)'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -1154,7 +1180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  'View All',
+                  l10n.tr('View All'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -1182,7 +1208,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildNotificationsSection(List<NotificationEntity> notifications) {
+  Widget _buildNotificationsSection(
+    AppLocalizations l10n,
+    List<NotificationEntity> notifications,
+  ) {
     final recentNotifs = notifications.take(3).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1192,7 +1221,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             Expanded(
               child: Text(
-                'Recent Alerts & Updates',
+                l10n.tr('Recent Alerts & Updates'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
@@ -1207,7 +1236,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
                 child: Text(
-                  'View All',
+                  l10n.tr('View All'),
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -1222,7 +1251,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           (n) => YogNotificationTile(
             title: n.title,
             message: n.body,
-            timestamp: _formatTime(n.timestamp),
+            timestamp: _formatTime(l10n, n.timestamp),
             type: n.category == NotificationCategory.ordersAndDelivery
                 ? NotificationType.order
                 : n.category == NotificationCategory.billing
@@ -1236,14 +1265,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  String _formatTime(DateTime dt) {
+  String _formatTime(AppLocalizations l10n, DateTime dt) {
     final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inMinutes < 60) {
+      return l10n.trParams('{n}m ago', {'n': '${diff.inMinutes}'});
+    }
+    if (diff.inHours < 24) {
+      return l10n.trParams('{n}h ago', {'n': '${diff.inHours}'});
+    }
+    return l10n.trParams('{n}d ago', {'n': '${diff.inDays}'});
   }
 
   Widget _buildPrototypeSimulationDesk(
+    AppLocalizations l10n,
     ScheduleState scheduleState,
     bool hasPendingBlock,
     OrderEntity? blockingOrder,
@@ -1265,7 +1299,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Demo Testing Controls',
+                    l10n.tr('Demo Testing Controls'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.titleSmall.copyWith(
@@ -1284,7 +1318,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     borderRadius: AppRadius.radiusPill,
                   ),
                   child: Text(
-                    'TEST MODE',
+                    l10n.tr('TEST MODE'),
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.onPrimary,
                       fontSize: 9,
@@ -1297,14 +1331,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (!scheduleState.isLiveBacked)
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Ordering Hours Open / Closed',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                title: Text(
+                  l10n.tr('Ordering Hours Open / Closed'),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
                   scheduleState.isWindowOpen
-                      ? 'Open now (07:00 AM - 05:00 PM)'
-                      : 'Closed now (New orders paused)',
+                      ? l10n.tr('Open now (07:00 AM - 05:00 PM)')
+                      : l10n.tr('Closed now (New orders paused)'),
                   style: const TextStyle(fontSize: 10),
                 ),
                 value: scheduleState.isWindowOpen,
@@ -1314,14 +1348,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Unpaid Bill Block',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              title: Text(
+                l10n.tr('Unpaid Bill Block'),
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
                 hasPendingBlock
-                    ? 'Active: Unpaid bill ${blockingOrder?.orderCode ?? 'YM-2026-8841'} (₹${(blockingOrder?.totalPayable ?? 2450.00).toStringAsFixed(2)})'
-                    : 'Clear: No pending bills',
+                    ? l10n.trParams(
+                        'Active: Unpaid bill {code} (₹{amount})',
+                        {
+                          'code': blockingOrder?.orderCode ?? 'YM-2026-8841',
+                          'amount':
+                              (blockingOrder?.totalPayable ?? 2450.00).toStringAsFixed(2),
+                        },
+                      )
+                    : l10n.tr('Clear: No pending bills'),
                 style: const TextStyle(fontSize: 10),
               ),
               value: hasPendingBlock,
@@ -1374,18 +1415,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showScheduleInfoDialog(BuildContext context, ScheduleState schedule) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Automated Ordering Schedule'),
+        title: Text(l10n.tr('Automated Ordering Schedule')),
         content: Text(
-          'Operating Window: 07:00 to 17:00 IST daily.\n\nAll bulk orders submitted during this window are chilled and dispatched for morning arrival before 06:00 AM.',
+          l10n.tr(
+            'Operating Window: 07:00 to 17:00 IST daily.\n\nAll bulk orders submitted during this window are chilled and dispatched for morning arrival before 06:00 AM.',
+          ),
           style: AppTypography.bodySmall,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Understood'),
+            child: Text(l10n.tr('Understood')),
           ),
         ],
       ),

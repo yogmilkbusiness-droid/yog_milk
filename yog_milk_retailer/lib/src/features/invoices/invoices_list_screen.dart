@@ -170,7 +170,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               pendingCount,
             ),
             const SizedBox(height: AppSpacing.xs),
-            _buildDateFilterChips(),
+            _buildDateFilterChips(l10n),
             const SizedBox(height: AppSpacing.md),
 
             if (meta.isLoading && displayedInvoices.isEmpty)
@@ -181,8 +181,10 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               YogEmptyState(
                 title: l10n.noInvoicesFoundLabel,
                 message: _searchQuery.isNotEmpty
-                    ? 'No invoices match "$_searchQuery".'
-                    : 'No commercial invoices found for the selected filter.',
+                    ? l10n.trParams('No invoices match "{query}".', {
+                        'query': _searchQuery,
+                      })
+                    : l10n.tr('No commercial invoices found for the selected filter.'),
                 icon: Icons.receipt_long_outlined,
               )
             else ...[
@@ -197,7 +199,9 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: YogButton.outline(
-                    label: meta.isLoadingMore ? 'Loading...' : 'Load More Invoices',
+                    label: meta.isLoadingMore
+                        ? l10n.tr('Loading...')
+                        : l10n.tr('Load More Invoices'),
                     onPressed:
                         meta.isLoadingMore ? null : () => notifier.loadMore(),
                   ),
@@ -282,8 +286,8 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 ),
                 child: Text(
                   pendingCount > 0
-                      ? '$pendingCount Due'
-                      : 'All Settled',
+                      ? l10n.trParams('{count} Due', {'count': '$pendingCount'})
+                      : l10n.tr('All Settled'),
                   style: AppTypography.labelSmall.copyWith(
                     color: pendingCount > 0
                         ? AppColors.onStatusWarning
@@ -322,7 +326,9 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         controller: _searchController,
         onChanged: _onSearchChanged,
         decoration: InputDecoration(
-          hintText: 'Search ${l10n.invoiceNumberLabel} (INV-...)...',
+          hintText: l10n.trParams('Search {label} (INV-...)...', {
+            'label': l10n.invoiceNumberLabel,
+          }),
           hintStyle: AppTypography.bodySmall.copyWith(
             color: AppColors.textMuted,
             fontSize: 13,
@@ -356,10 +362,10 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
     int pendingCount,
   ) {
     final filters = [
-      {'id': 'ALL', 'label': 'All ($totalCount)'},
+      {'id': 'ALL', 'label': '${l10n.tr('All')} ($totalCount)'},
       {'id': 'PAID', 'label': '${l10n.translate('status_paid')} ($paidCount)'},
       {'id': 'ISSUED', 'label': '${l10n.translate('status_pending')} ($pendingCount)'},
-      {'id': 'VOIDED', 'label': 'Voided'},
+      {'id': 'VOIDED', 'label': l10n.tr('Voided')},
     ];
 
     return SingleChildScrollView(
@@ -397,12 +403,12 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
     );
   }
 
-  Widget _buildDateFilterChips() {
-    const dates = [
-      {'id': 'ALL', 'label': 'All Dates'},
-      {'id': 'TODAY', 'label': 'Today'},
-      {'id': 'THIS_MONTH', 'label': 'This Month'},
-      {'id': 'LAST_30_DAYS', 'label': 'Last 30 Days'},
+  Widget _buildDateFilterChips(AppLocalizations l10n) {
+    final dates = [
+      {'id': 'ALL', 'label': l10n.tr('All Dates')},
+      {'id': 'TODAY', 'label': l10n.tr('Today')},
+      {'id': 'THIS_MONTH', 'label': l10n.tr('This Month')},
+      {'id': 'LAST_30_DAYS', 'label': l10n.tr('Last 30 Days')},
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -577,7 +583,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
             ? AppColors.onStatusSuccess
             : AppColors.onStatusWarning;
     final label = inv.isVoided
-        ? 'VOIDED'
+        ? l10n.tr('VOIDED')
         : inv.isSettled
             ? l10n.translate('status_paid').toUpperCase()
             : l10n.translate('status_pending').toUpperCase();
@@ -663,7 +669,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             meta.isAuthError
-                ? 'Session Expired or Unauthorized'
+                ? l10n.tr('Session Expired or Unauthorized')
                 : l10n.somethingWentWrongLabel,
             style: AppTypography.titleSmall.copyWith(
               fontWeight: FontWeight.w800,
@@ -672,13 +678,13 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            meta.errorMessage ?? 'Unable to load invoices.',
+            l10n.tr(meta.errorMessage ?? 'Unable to load invoices.'),
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
           ),
           const SizedBox(height: AppSpacing.md),
           YogButton(
-            label: meta.isAuthError ? 'Sign In' : l10n.retryLabel,
+            label: meta.isAuthError ? l10n.tr('Sign In') : l10n.retryLabel,
             onPressed: () {
               if (meta.isAuthError) {
                 context.go('/welcome');
@@ -710,7 +716,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              message,
+              l10n.tr(message),
               style: AppTypography.bodySmall.copyWith(
                 color: AppColors.onStatusError,
                 fontSize: 12,
