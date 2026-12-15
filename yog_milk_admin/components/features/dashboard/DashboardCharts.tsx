@@ -1,28 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
-  getLiveHourlyIntakeCurve,
-  getLiveStatusDistribution,
-  HourlyIntakeData,
-  StatusDistributionSegment,
-} from "@/lib/mock/admin-chart-data";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+  LiveHourlyIntakePoint,
+  LiveStatusSegment,
+  SupabaseDashboardRepository,
+} from "@/lib/repositories/dashboard-repository";
 import { cn } from "@/lib/utils";
 
 export function DashboardCharts() {
   const [hoveredHour, setHoveredHour] = useState<string | null>(null);
-  const [hourlyCurve, setHourlyCurve] = useState<HourlyIntakeData[]>([]);
-  const [statusDist, setStatusDist] = useState<StatusDistributionSegment[]>([]);
+  const [hourlyCurve, setHourlyCurve] = useState<LiveHourlyIntakePoint[]>([]);
+  const [statusDist, setStatusDist] = useState<LiveStatusSegment[]>([]);
+
+  const loadCharts = useCallback(async () => {
+    try {
+      const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+      const res = await repo.getChartsData();
+      setHourlyCurve(res.hourlyCurve);
+      setStatusDist(res.statusDist);
+    } catch {
+      // Preserve last rendered chart data on transient error
+    }
+  }, []);
 
   useEffect(() => {
-    const sync = () => {
-      setHourlyCurve(getLiveHourlyIntakeCurve());
-      setStatusDist(getLiveStatusDistribution());
-    };
-    sync();
-    return subscribeMockStoreUpdate(sync);
-  }, []);
+    void loadCharts();
+    const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+    return repo.subscribeRealtime(() => {
+      void loadCharts();
+    });
+  }, [loadCharts]);
 
   const maxHourly = hourlyCurve.reduce(
     (m, i) => Math.max(m, i.dawnDispatch, i.afternoonIntake),

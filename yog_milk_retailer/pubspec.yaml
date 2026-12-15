@@ -41,6 +41,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/images/yog_milk_logo.png
+    - assets/images/yog_milk_logo_transparent.png
+
   fonts:
     - family: Philosopher
       fonts:

@@ -253,10 +253,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       color: AppColors.borderSubtle,
                                     ),
                                   ),
-                                  child: const Icon(
-                                    Icons.spa_rounded,
-                                    color: AppColors.primary,
-                                    size: 20,
+                                  child: ClipOval(
+                                    child: Image.asset(
+                                      'assets/images/yog_milk_logo.png',
+                                      width: 36,
+                                      height: 36,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),

@@ -11,6 +11,7 @@ import '../../../core/design_system/widgets/yog_bottom_sheet.dart';
 import '../../../core/design_system/widgets/yog_button.dart';
 import '../../../core/mock_engine/contracts/order_repository.dart';
 import '../../../core/mock_engine/contracts/payment_repository.dart';
+import '../../../core/supabase/supabase_config.dart';
 
 /// Modal bottom sheet displaying detailed payment transaction breakdown.
 class PaymentDetailSheet {
@@ -217,7 +218,10 @@ class PaymentDetailSheet {
       bottomAction: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (isPending && isCOD && onSettleCod != null) ...[
+          if (isPending &&
+              isCOD &&
+              onSettleCod != null &&
+              !SupabaseBootstrap.isInitialized) ...[
             YogButton(
               label: 'Simulate Admin Depot Cash Settlement',
               icon: const Icon(Icons.point_of_sale_rounded, size: 18),

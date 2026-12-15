@@ -18,19 +18,19 @@ import { ProfileMenu } from "./ProfileMenu";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SupabaseScheduleRepository } from "@/lib/repositories/schedule-repository";
 import {
+  LiveSearchHit,
+  SupabaseDashboardRepository,
+} from "@/lib/repositories/dashboard-repository";
+import {
   calculateLiveGateStatus,
   ScheduleService,
   subscribeScheduleUpdated,
 } from "@/lib/services/schedule-service";
-import { getMockOrders } from "@/lib/mock/admin-orders-repo";
-import { getMockRetailers } from "@/lib/mock/admin-retailers";
-import { getMockProducts } from "@/lib/mock/admin-catalog";
-import { getMockInvoices } from "@/lib/mock/admin-billing-repo";
 import {
   GateCalculationResult,
   OrderingScheduleConfig,
 } from "@/lib/contracts/schedule";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   onToggleMobileSidebar?: () => void;
@@ -137,78 +137,22 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
     };
   }, []);
 
-  const searchResults = useMemo<SearchHit[]>(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return [];
+  const [searchResults, setSearchResults] = useState<LiveSearchHit[]>([]);
 
-    const hits: SearchHit[] = [];
-
-    getMockOrders().forEach((o) => {
-      if (
-        o.orderCode.toLowerCase().includes(q) ||
-        o.retailerBusinessName.toLowerCase().includes(q) ||
-        o.retailerPhone.toLowerCase().includes(q) ||
-        (o.deliveryDriverName || "").toLowerCase().includes(q)
-      ) {
-        hits.push({
-          type: "Order",
-          id: o.id,
-          title: `${o.orderCode} · ${o.retailerBusinessName}`,
-          subtitle: `${o.orderStatus.replace(/_/g, " ")} · ${formatCurrency(o.totalPayable)}`,
-          href: `/orders?id=${o.id}`,
-        });
-      }
-    });
-
-    getMockRetailers().forEach((r) => {
-      if (
-        r.businessName.toLowerCase().includes(q) ||
-        r.ownerName.toLowerCase().includes(q) ||
-        r.phone.toLowerCase().includes(q) ||
-        r.area.toLowerCase().includes(q)
-      ) {
-        hits.push({
-          type: "Shop",
-          id: r.id,
-          title: `${r.businessName} (${r.ownerName})`,
-          subtitle: `${r.area}, ${r.city} · ${r.status}`,
-          href: `/retailers/${r.id}`,
-        });
-      }
-    });
-
-    getMockProducts().forEach((p) => {
-      if (
-        p.name.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        p.categoryName.toLowerCase().includes(q)
-      ) {
-        hits.push({
-          type: "Product",
-          id: p.id,
-          title: `${p.name} (${p.packSize})`,
-          subtitle: `${p.categoryName} · ${formatCurrency(p.price)}`,
-          href: "/catalog",
-        });
-      }
-    });
-
-    getMockInvoices().forEach((inv) => {
-      if (
-        inv.invoiceNumber.toLowerCase().includes(q) ||
-        inv.orderCode.toLowerCase().includes(q)
-      ) {
-        hits.push({
-          type: "Bill",
-          id: inv.invoiceNumber,
-          title: `${inv.invoiceNumber} · ${inv.retailerBusinessName}`,
-          subtitle: `Order ${inv.orderCode} · ${formatCurrency(inv.totalPayable)}`,
-          href: "/invoices",
-        });
-      }
-    });
-
-    return hits.slice(0, 8);
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+      void repo
+        .searchEntities(q)
+        .then(setSearchResults)
+        .catch(() => setSearchResults([]));
+    }, 220);
+    return () => clearTimeout(timer);
   }, [searchQuery]);
 
   const isGateOpen = gateStatus ? gateStatus.isOpen : true;

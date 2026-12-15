@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   BarChart3,
   TrendingUp,
@@ -22,11 +22,11 @@ import {
 } from "lucide-react";
 import { PageHeading } from "@/components/layout/PageHeading";
 import { OperationsAnalyticsSummary } from "@/lib/contracts/analytics";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
-  getOperationsAnalytics,
   generateOperationsCsv,
-} from "@/lib/mock/admin-reports-repo";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+  SupabaseReportsRepository,
+} from "@/lib/repositories/reports-repository";
 import { formatCurrency, cn } from "@/lib/utils";
 
 export default function ReportsAnalyticsPage() {
@@ -45,14 +45,20 @@ export default function ReportsAnalyticsPage() {
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const sync = () => {
-      setAnalytics(getOperationsAnalytics(dateRange));
+  const loadAnalytics = useCallback(async () => {
+    try {
+      const repo = new SupabaseReportsRepository(createSupabaseBrowserClient());
+      const data = await repo.getOperationsAnalytics(dateRange);
+      setAnalytics(data);
       setIsClientLoaded(true);
-    };
-    sync();
-    return subscribeMockStoreUpdate(sync);
+    } catch {
+      setIsClientLoaded(true);
+    }
   }, [dateRange]);
+
+  useEffect(() => {
+    void loadAnalytics();
+  }, [loadAnalytics]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -197,7 +203,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                 dateRange === "CURRENT_MONTH" && "bg-white text-[#051256] shadow-xs font-bold"
               )}
             >
-              Current Month (Oct 2026)
+              Current Month (IST)
             </button>
             <button
               type="button"

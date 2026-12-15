@@ -26,7 +26,7 @@ import {
 import { DeliveriesService } from "@/lib/services/deliveries-service";
 import { DeliveryUpdateDrawer } from "@/components/features/deliveries/DeliveryUpdateDrawer";
 import { DeliveryAssignModal } from "@/components/features/deliveries/DeliveryAssignModal";
-import { downloadCsvFile } from "@/lib/mock/store-sync";
+import { downloadCsvFile } from "@/lib/utils/export";
 import { cn } from "@/lib/utils";
 
 const EMPTY_STATS: DeliveryDashboardStats = {

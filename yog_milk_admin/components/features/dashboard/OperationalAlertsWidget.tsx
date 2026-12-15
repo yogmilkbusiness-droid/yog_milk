@@ -1,25 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   ShieldAlert,
 } from "lucide-react";
-import { AdminNotification, getLiveAdminNotifications } from "@/lib/mock/admin-notifications";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { NotificationsService } from "@/lib/services/notifications-service";
+import { AdminNotification } from "@/lib/contracts/notification";
 import { cn } from "@/lib/utils";
 
 export function OperationalAlertsWidget() {
   const [alerts, setAlerts] = useState<AdminNotification[]>([]);
 
-  useEffect(() => {
-    const sync = () => setAlerts(getLiveAdminNotifications());
-    sync();
-    return subscribeMockStoreUpdate(sync);
+  const loadAlerts = useCallback(async () => {
+    try {
+      const service = new NotificationsService(createSupabaseBrowserClient());
+      setAlerts(await service.listNotifications({ category: "ALL" }));
+    } catch {
+      // Ignore transient error
+    }
   }, []);
 
-  const unreadCount = alerts.filter((a) => !a.read).length;
+  useEffect(() => {
+    void loadAlerts();
+    const service = new NotificationsService(createSupabaseBrowserClient());
+    return service.subscribeToNotifications(() => {
+      void loadAlerts();
+    });
+  }, [loadAlerts]);
+
+  const unreadCount = alerts.filter((a) => !a.isRead).length;
 
   return (
     <div className="bg-white p-5 rounded-2xl border border-dairy-subtle shadow-xs flex flex-col justify-between">
@@ -38,14 +50,25 @@ export function OperationalAlertsWidget() {
 
         <div className="divide-y divide-dairy-subtle/80 mt-1">
           {alerts.slice(0, 5).map((alert) => {
+            const isUrgent = alert.priority === "URGENT" || alert.priority === "HIGH";
+            const isWarning = alert.category === "PAYMENTS";
             let badgeStyle = "bg-dairy-surface-low text-muted-foreground border-dairy-subtle";
-            if (alert.severity === "urgent") {
+            if (isUrgent) {
               badgeStyle = "bg-rose-50 text-rose-700 border-rose-200";
-            } else if (alert.severity === "warning") {
+            } else if (isWarning) {
               badgeStyle = "bg-amber-50 text-amber-800 border-amber-200";
-            } else if (alert.severity === "info") {
+            } else {
               badgeStyle = "bg-blue-50 text-blue-700 border-blue-200";
             }
+
+            const actionHref =
+              alert.category === "PAYMENTS"
+                ? "/payments"
+                : alert.category === "DELIVERIES"
+                  ? "/deliveries"
+                  : alert.category === "ORDERS"
+                    ? "/orders"
+                    : "/notifications";
 
             return (
               <div key={alert.id} className="py-3">
@@ -59,9 +82,9 @@ export function OperationalAlertsWidget() {
                     <span
                       className={cn(
                         "w-1.5 h-1.5 rounded-full",
-                        alert.severity === "urgent"
+                        isUrgent
                           ? "bg-rose-500"
-                          : alert.severity === "warning"
+                          : isWarning
                           ? "bg-amber-500"
                           : "bg-blue-500"
                       )}
@@ -69,21 +92,26 @@ export function OperationalAlertsWidget() {
                     {alert.title}
                   </span>
                   <Link
-                    href={alert.actionHref}
+                    href={actionHref}
                     className="text-xs font-bold text-secondary hover:underline flex items-center gap-0.5"
                   >
-                    {alert.actionText}
+                    View
                   </Link>
                 </div>
                 <p className="text-xs font-bold text-dairy-dark mt-1.5">
-                  {alert.entity}
+                  {alert.targetAudience ?? alert.category}
                 </p>
                 <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
-                  {alert.description}
+                  {alert.message}
                 </p>
               </div>
             );
           })}
+          {alerts.length === 0 && (
+            <p className="py-6 text-center text-xs text-muted-foreground">
+              No active operational alerts.
+            </p>
+          )}
         </div>
       </div>
 

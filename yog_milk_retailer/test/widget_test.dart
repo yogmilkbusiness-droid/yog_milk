@@ -17,12 +17,13 @@ void main() {
       ),
     );
 
-    expect(find.text('YOG MILK'), findsOneWidget);
-    expect(find.text('Pure Dairy, Everyday Reliability'), findsOneWidget);
-    expect(find.text('v2.0 • Maharashtra Dairy Network'), findsOneWidget);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, Colors.white);
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(Text), findsNothing);
 
-    // Fast-forward pending bootstrap timer
-    await tester.pump(const Duration(milliseconds: 1800));
+    // Fast-forward pending 2-second splash timer
+    await tester.pump(const Duration(milliseconds: 2100));
   });
 
   testWidgets('Onboarding screen carousel smoke test', (WidgetTester tester) async {

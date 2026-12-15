@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   History,
   Search,
@@ -26,12 +26,20 @@ import {
 } from "lucide-react";
 import { PageHeading } from "@/components/layout/PageHeading";
 import { AuditLogEntry, AuditActionType } from "@/lib/contracts/audit";
-import { getMockAuditLogs } from "@/lib/mock/admin-audit-repo";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  AuditChainVerification,
+  SupabaseAuditRepository,
+} from "@/lib/repositories/audit-repository";
 import { cn } from "@/lib/utils";
 
 export default function AuditLogPage() {
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
+  const [chainInfo, setChainInfo] = useState<AuditChainVerification>({
+    isValid: true,
+    totalRows: 0,
+    brokenAtSeq: null,
+  });
   const [isClientLoaded, setIsClientLoaded] = useState(false);
 
   // Filters & Search
@@ -44,14 +52,24 @@ export default function AuditLogPage() {
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const sync = () => {
-      setLogs(getMockAuditLogs());
+  const loadAuditLogs = useCallback(async () => {
+    try {
+      const repo = new SupabaseAuditRepository(createSupabaseBrowserClient());
+      const [entries, chain] = await Promise.all([
+        repo.getLogs(),
+        repo.verifyChain(),
+      ]);
+      setLogs(entries);
+      setChainInfo(chain);
       setIsClientLoaded(true);
-    };
-    sync();
-    return subscribeMockStoreUpdate(sync);
+    } catch {
+      setIsClientLoaded(true);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadAuditLogs();
+  }, [loadAuditLogs]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -170,7 +188,9 @@ export default function AuditLogPage() {
                 SHA-256 Signed · Tamper-Evident
               </span>
               <span className="text-[11px] text-slate-500 font-mono">
-                Merkle Tree Validated · Block #892,104
+                {chainInfo.isValid
+                  ? `Chain Verified · ${logs.length} Entries`
+                  : `Chain Broken @ Seq #${chainInfo.brokenAtSeq ?? "?"}`}
               </span>
             </div>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,9 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { useAdminAuth } from "@/components/auth/AuthContext";
-import { getMockOrders } from "@/lib/mock/admin-orders-repo";
-import { getMockPayments } from "@/lib/mock/admin-billing-repo";
-import { subscribeMockStoreUpdate } from "@/lib/mock/store-sync";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { SupabaseDashboardRepository } from "@/lib/repositories/dashboard-repository";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -111,23 +110,22 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
   const { user, logout } = useAdminAuth();
   const [counts, setCounts] = useState({ orders: 0, payments: 0, deliveries: 0 });
 
-  useEffect(() => {
-    const syncCounts = () => {
-      const orders = getMockOrders();
-      const payments = getMockPayments();
-      const newOrders = orders.filter((o) => o.orderStatus === "PLACED" || o.orderStatus === "CONFIRMED").length;
-      const pendingCod = payments.filter((p) => p.paymentStatus === "PENDING" || p.paymentStatus === "PARTIALLY_PAID").length;
-      const dueDeliveries = orders.filter(
-        (o) =>
-          o.orderStatus !== "CANCELLED" &&
-          o.deliveryStatus !== "DELIVERED" &&
-          o.deliveryStatus !== "RETURNED"
-      ).length;
-      setCounts({ orders: newOrders, payments: pendingCod, deliveries: dueDeliveries });
-    };
-    syncCounts();
-    return subscribeMockStoreUpdate(syncCounts);
+  const loadCounts = useCallback(async () => {
+    try {
+      const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+      setCounts(await repo.getSidebarCounts());
+    } catch {
+      // Preserve last counts on transient error
+    }
   }, []);
+
+  useEffect(() => {
+    void loadCounts();
+    const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
+    return repo.subscribeRealtime(() => {
+      void loadCounts();
+    });
+  }, [loadCounts]);
 
   return (
     <aside className="w-64 bg-primary text-white flex flex-col flex-shrink-0 h-screen sticky top-0 border-r border-primary-container z-40 select-none">

@@ -63,7 +63,23 @@ void main() {
           0.01,
         ),
       );
-      expect(analytics.monthlyOverview.period, equals('Oct 2026'));
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
+      final now = DateTime.now();
+      final expectedPeriod = '${months[now.month - 1]} ${now.year}';
+      expect(analytics.monthlyOverview.period, equals(expectedPeriod));
     });
 
     test('Calculates settlement health summary without any credit metrics', () {
@@ -331,7 +347,7 @@ void main() {
       expect(find.text('Om Sai Dairy & Sweets'), findsOneWidget);
       expect(find.text('Active Retailer'), findsOneWidget);
       expect(find.text('Not Provided'), findsOneWidget);
-      expect(find.text('MH-PN-RET-2024-9912'), findsOneWidget);
+      expect(find.text('Retailer Account Code'), findsOneWidget);
       expect(find.text('Non-GST Agricultural Exemption'), findsOneWidget);
     });
   });

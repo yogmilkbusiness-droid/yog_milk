@@ -20,7 +20,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OrderTabCounts } from "@/lib/repositories/orders-repository";
 import { OrdersService } from "@/lib/services/orders-service";
 import { OrderDetailStatusDialog } from "@/components/features/orders/OrderDetailStatusDialog";
-import { downloadCsvFile } from "@/lib/mock/store-sync";
+import { downloadCsvFile } from "@/lib/utils/export";
 import { cn } from "@/lib/utils";
 
 const STATUS_TAB_MAP: Record<string, OrderStatus | "all"> = {

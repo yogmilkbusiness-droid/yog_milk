@@ -719,7 +719,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     ),
                   ),
                 ),
-              ] else if (isPending) ...[
+              ] else if (isPending && !notifier.isLiveMode) ...[
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () {

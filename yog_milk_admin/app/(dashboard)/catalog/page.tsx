@@ -35,7 +35,7 @@ import { ProductDrawerModal } from "@/components/features/catalog/ProductDrawerM
 import { CategoryModal } from "@/components/features/catalog/CategoryModal";
 import { ProductDetailModal } from "@/components/features/catalog/ProductDetailModal";
 import { useAdminAuth } from "@/components/auth/AuthContext";
-import { downloadCsvFile } from "@/lib/mock/store-sync";
+import { downloadCsvFile } from "@/lib/utils/export";
 import { cn } from "@/lib/utils";
 
 export default function CatalogPage() {

@@ -28,7 +28,7 @@ import { PaymentTransactionEntry } from "@/lib/repositories/payments-repository"
 import { InvoicesService } from "@/lib/services/invoices-service";
 import { InvoicePreviewModal } from "@/components/features/invoices/InvoicePreviewModal";
 import { GenerateInvoiceModal } from "@/components/features/invoices/GenerateInvoiceModal";
-import { downloadTextFile } from "@/lib/mock/store-sync";
+import { downloadTextFile } from "@/lib/utils/export";
 import { cn } from "@/lib/utils";
 
 const INITIAL_STATS: InvoiceDashboardStats = {

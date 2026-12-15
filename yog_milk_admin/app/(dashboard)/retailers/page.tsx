@@ -28,7 +28,7 @@ import {
   SupabaseRetailersRepository,
 } from "@/lib/repositories/retailers-repository";
 import { RetailersService } from "@/lib/services/retailers-service";
-import { downloadCsvFile } from "@/lib/mock/store-sync";
+import { downloadCsvFile } from "@/lib/utils/export";
 import {
   RetailerConfirmActionModal,
   SensitiveActionType,
