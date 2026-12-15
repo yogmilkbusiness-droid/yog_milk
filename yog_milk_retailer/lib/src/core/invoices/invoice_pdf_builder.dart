@@ -22,7 +22,7 @@ class InvoicePdfBuilder {
           pw.Container(
             padding: const pw.EdgeInsets.all(14),
             decoration: const pw.BoxDecoration(
-              color: PdfColor.fromInt(0xFF128F83),
+              color: PdfColor.fromInt(0xFF14244D),
             ),
             child: pw.Row(
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -171,7 +171,7 @@ class InvoicePdfBuilder {
             ),
             cellStyle: const pw.TextStyle(fontSize: 9),
             headerDecoration: const pw.BoxDecoration(
-              color: PdfColor.fromInt(0xFFFFF5E8),
+              color: PdfColor.fromInt(0xFFFAF8F2),
             ),
             cellAlignments: {
               0: pw.Alignment.centerLeft,
@@ -203,9 +203,9 @@ class InvoicePdfBuilder {
               width: 220,
               padding: const pw.EdgeInsets.all(10),
               decoration: pw.BoxDecoration(
-                color: const PdfColor.fromInt(0xFFFFF5E8),
+                color: const PdfColor.fromInt(0xFFFAF8F2),
                 border: pw.Border.all(
-                  color: const PdfColor.fromInt(0xFFD8C7B4),
+                  color: const PdfColor.fromInt(0xFFCBD5E1),
                 ),
               ),
               child: pw.Column(

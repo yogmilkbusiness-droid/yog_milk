@@ -304,7 +304,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 icon: Icon(
                                   Icons.bolt_rounded,
                                   color: scheduleState.isWindowOpen
-                                      ? AppColors.secondary
+                                      ? AppColors.accentGold
                                       : AppColors.textMuted,
                                 ),
                                 tooltip: scheduleState.isWindowOpen
@@ -331,13 +331,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: const BoxDecoration(
-                                          color: AppColors.primary,
+                                          color: AppColors.amberGold,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Text(
                                           '${cartState.itemCount}',
                                           style: const TextStyle(
-                                            color: AppColors.onPrimary,
+                                            color: AppColors.textPrimary,
                                             fontSize: 9,
                                             fontWeight: FontWeight.bold,
                                           ),
@@ -805,12 +805,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: const BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.amberGold,
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   Icons.water_drop_rounded,
-                                  color: AppColors.secondary,
+                                  color: Colors.white,
                                   size: 18,
                                 ),
                               ),
@@ -885,7 +885,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             const SizedBox(width: 4),
                             const Icon(
                               Icons.arrow_forward_rounded,
-                              color: AppColors.onPrimary,
+                              color: AppColors.accentGold,
                               size: 18,
                             ),
                           ],
