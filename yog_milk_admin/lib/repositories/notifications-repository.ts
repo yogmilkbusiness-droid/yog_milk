@@ -1,4 +1,5 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import { nextRealtimeChannelName } from "@/lib/supabase/realtime";
 import {
   AdminNotification,
   AdminNotificationType,
@@ -211,7 +212,7 @@ export class SupabaseNotificationsRepository {
 
   subscribeToNotifications(onChange: () => void): () => void {
     const channel = this.supabase
-      .channel("admin-notifications-sync")
+      .channel(nextRealtimeChannelName("admin-notifications-sync"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications" },

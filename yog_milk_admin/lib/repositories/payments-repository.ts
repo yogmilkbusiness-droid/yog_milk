@@ -1,4 +1,5 @@
 import { SupabaseClient } from "@supabase/supabase-js";
+import { nextRealtimeChannelName } from "@/lib/supabase/realtime";
 import { PaymentRecord, RecordCashPaymentParams } from "@/lib/contracts/payment";
 import { PaymentStatus } from "@/lib/contracts/order";
 
@@ -518,7 +519,7 @@ export class SupabasePaymentsRepository {
 
   subscribeToPaymentUpdates(onChange: () => void): () => void {
     const channel = this.supabase
-      .channel("admin-payments-orders-sync")
+      .channel(nextRealtimeChannelName("admin-payments-orders-sync"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "orders" },
