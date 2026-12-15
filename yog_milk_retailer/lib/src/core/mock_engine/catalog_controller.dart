@@ -26,6 +26,107 @@ class CatalogState {
   List<ProductEntity> get availableProducts =>
       products.where((p) => p.isAvailable).toList();
 
+  /// Approved retailer-facing categories: strictly YogMilk Cow Milk & Buffalo Milk.
+  /// Excludes other dairy categories (curd, paneer, ghee, butter) and breed-specific
+  /// split categories (A2 / Gir) without mutating backend records.
+  List<CategoryEntity> get retailerCategories =>
+      categories.where(isApprovedDairyCategory).toList();
+
+  /// Approved retailer-facing milk products belonging to Cow Milk or Buffalo Milk.
+  List<ProductEntity> get retailerProducts {
+    final approvedIds = retailerCategories.map((c) => c.id).toSet();
+    return products
+        .where(
+          (p) => isApprovedDairyProduct(p, approvedCategoryIds: approvedIds),
+        )
+        .toList();
+  }
+
+  static bool isApprovedDairyCategory(CategoryEntity category) {
+    final normalizedName = category.name.trim().toLowerCase();
+    final normalizedSlug = category.slug.trim().toLowerCase();
+    const blockedTerms = [
+      'curd',
+      'dahi',
+      'taak',
+      'buttermilk',
+      'paneer',
+      'butter',
+      'ghee',
+      'cheese',
+      'lassi',
+      'sweet',
+      'shrikhand',
+      'grocery',
+      'a2',
+      'gir',
+      'sahiwal',
+      'murrah',
+    ];
+    if (blockedTerms.any(
+      (t) => normalizedName.contains(t) || normalizedSlug.contains(t),
+    )) {
+      return false;
+    }
+    return normalizedName == 'cow milk' ||
+        normalizedName == 'buffalo milk' ||
+        normalizedSlug == 'cow-milk' ||
+        normalizedSlug == 'buffalo-milk' ||
+        (normalizedName.contains('cow') && normalizedName.contains('milk')) ||
+        (normalizedName.contains('buffalo') && normalizedName.contains('milk'));
+  }
+
+  static bool isApprovedDairyProduct(
+    ProductEntity product, {
+    Set<String>? approvedCategoryIds,
+  }) {
+    final nameLower = product.name.trim().toLowerCase();
+    final catLower = product.categoryName.trim().toLowerCase();
+    const nonMilkOrOtherBrandTerms = [
+      'paneer',
+      'ghee',
+      'curd',
+      'dahi',
+      'taak',
+      'buttermilk',
+      'butter',
+      'cheese',
+      'lassi',
+      'shrikhand',
+      'khoya',
+      'mawa',
+      'peda',
+      'barfi',
+      'chaas',
+      'amul',
+      'mother dairy',
+      'gowardhan',
+      'chitale',
+      'katraj',
+      'provilac',
+      'humpy',
+      'country delight',
+      'akshayakalpa',
+      'heritage',
+      'nandini',
+      'verka',
+    ];
+    if (nonMilkOrOtherBrandTerms.any(
+      (t) => nameLower.contains(t) || catLower.contains(t),
+    )) {
+      return false;
+    }
+    final inApprovedId =
+        approvedCategoryIds != null &&
+        approvedCategoryIds.contains(product.categoryId);
+    final isCowOrBuffaloCategory =
+        catLower == 'cow milk' ||
+        catLower == 'buffalo milk' ||
+        (catLower.contains('cow') && catLower.contains('milk')) ||
+        (catLower.contains('buffalo') && catLower.contains('milk'));
+    return (inApprovedId || isCowOrBuffaloCategory) && nameLower.contains('milk');
+  }
+
   ProductEntity? findProduct(String id) {
     try {
       return products.firstWhere((p) => p.id == id);

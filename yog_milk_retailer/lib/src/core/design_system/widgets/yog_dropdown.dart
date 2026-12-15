@@ -45,7 +45,7 @@ class YogDropdown<T> extends StatelessWidget {
           initialValue: value,
           items: items,
           onChanged: onChanged,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
+          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.secondary),
           style: AppTypography.bodyMedium.copyWith(
             color: AppColors.textPrimary,
           ),

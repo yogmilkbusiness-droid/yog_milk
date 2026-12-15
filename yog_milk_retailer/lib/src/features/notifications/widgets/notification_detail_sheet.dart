@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/mock_engine/contracts/notification_repository.dart';
 import '../../../core/mock_engine/notification_controller.dart';
 import '../../../core/design_system/tokens/app_colors.dart';
+import '../../../core/design_system/tokens/app_typography.dart';
 
 /// Modal bottom sheet displaying detailed content of an operational notification.
 class NotificationDetailSheet extends ConsumerWidget {
@@ -82,10 +83,7 @@ class NotificationDetailSheet extends ConsumerWidget {
                 ),
                 label: Text(
                   notification.isRead ? 'Mark as Unread' : 'Mark as Read',
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: AppTypography.titleSmall.copyWith(
                     color: AppColors.secondary,
                   ),
                 ),
@@ -98,11 +96,9 @@ class NotificationDetailSheet extends ConsumerWidget {
           // Title
           Text(
             notification.title,
-            style: const TextStyle(
-              fontFamily: 'Playfair Display',
+            style: AppTypography.headlineMedium.copyWith(
               fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryNavy,
+              color: AppColors.textPrimary,
               height: 1.25,
             ),
           ),
@@ -120,9 +116,7 @@ class NotificationDetailSheet extends ConsumerWidget {
               const SizedBox(width: 4),
               Text(
                 formattedDate,
-                style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 12,
+                style: AppTypography.bodySmall.copyWith(
                   color: AppColors.outline,
                 ),
               ),
@@ -136,15 +130,13 @@ class NotificationDetailSheet extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+              color: AppColors.surfaceVedic,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.surfaceContainerHigh),
+              border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
               notification.body,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 14,
+              style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.onSurface,
                 height: 1.45,
               ),
@@ -154,11 +146,9 @@ class NotificationDetailSheet extends ConsumerWidget {
           // Related order / invoice section
           if (notification.relatedOrderCode != null || notification.relatedInvoiceNumber != null) ...[
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Linked Transaction Details',
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12,
+              style: AppTypography.labelMedium.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.outline,
                 letterSpacing: 0.5,
@@ -206,15 +196,14 @@ class NotificationDetailSheet extends ConsumerWidget {
                 icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                 label: Text(
                   notification.actionLabel!,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 14,
+                  style: AppTypography.labelLarge.copyWith(
                     fontWeight: FontWeight.bold,
+                    color: AppColors.onPrimary,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryNavy,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -237,12 +226,9 @@ class NotificationDetailSheet extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Close',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.labelLarge.copyWith(
                   color: AppColors.onSurface,
                 ),
               ),
@@ -260,20 +246,20 @@ class NotificationDetailSheet extends ConsumerWidget {
 
     switch (category) {
       case NotificationCategory.ordersAndDelivery:
-        bg = const Color(0xFFFFDBC8);
+        bg = AppColors.surfaceContainerHigh;
         fg = AppColors.secondary;
         icon = Icons.local_shipping_rounded;
       case NotificationCategory.billing:
-        bg = const Color(0xFFDDE1F8);
-        fg = AppColors.primaryNavy;
+        bg = AppColors.surfaceVedic;
+        fg = AppColors.textPrimary;
         icon = Icons.currency_rupee_rounded;
       case NotificationCategory.updates:
-        bg = const Color(0xFFFFDF9C);
-        fg = const Color(0xFF5B4300);
+        bg = AppColors.statusWarningContainer;
+        fg = AppColors.onStatusWarning;
         icon = Icons.spa_rounded;
       case NotificationCategory.all:
         bg = AppColors.surfaceContainerHigh;
-        fg = AppColors.primaryNavy;
+        fg = AppColors.textPrimary;
         icon = Icons.notifications_rounded;
     }
 
@@ -290,10 +276,7 @@ class NotificationDetailSheet extends ConsumerWidget {
           const SizedBox(width: 5),
           Text(
             category.displayLabel,
-            style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+            style: AppTypography.labelMedium.copyWith(
               color: fg,
             ),
           ),
@@ -314,11 +297,11 @@ class NotificationDetailSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.surfaceContainerHigh),
+        border: Border.all(color: AppColors.borderSubtle),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.primaryNavy),
+          Icon(icon, size: 20, color: AppColors.secondary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -326,19 +309,16 @@ class NotificationDetailSheet extends ConsumerWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 11,
+                  style: AppTypography.labelSmall.copyWith(
+                    fontWeight: FontWeight.w400,
                     color: AppColors.outline,
                   ),
                 ),
                 Text(
                   value,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 13,
+                  style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primaryNavy,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -353,9 +333,7 @@ class NotificationDetailSheet extends ConsumerWidget {
             ),
             child: Text(
               actionLabel,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12,
+              style: AppTypography.labelMedium.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.secondary,
               ),

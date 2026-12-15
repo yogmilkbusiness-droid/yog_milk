@@ -76,9 +76,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         elevation: 0.5,
         leading: Container(
           margin: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
+          decoration: BoxDecoration(
+            color: Colors.white,
             shape: BoxShape.circle,
+            border: Border.all(color: AppColors.borderSubtle),
           ),
           child: ClipOval(
             child: Image.asset(
@@ -94,7 +95,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               'Yog Milk',
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w900,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 letterSpacing: -0.3,
               ),
             ),
@@ -116,7 +117,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               children: [
                 const Icon(
                   Icons.notifications_outlined,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
                 if (unreadCount > 0)
                   Positioned(
@@ -126,7 +127,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: AppColors.secondary,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -141,7 +142,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               children: [
                 const Icon(
                   Icons.shopping_bag_outlined,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
                 if (cartState.itemCount > 0)
                   Positioned(
@@ -150,7 +151,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: const BoxDecoration(
-                        color: AppColors.secondary,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       constraints: const BoxConstraints(
@@ -161,7 +162,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         '${cartState.itemCount}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AppColors.onPrimary,
                           fontSize: 8.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -198,7 +199,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             l10n.account,
             style: AppTypography.headlineMedium.copyWith(
               fontWeight: FontWeight.w900,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -290,7 +291,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         ),
                         child: const Icon(
                           Icons.language_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.secondary,
                           size: 20,
                         ),
                       ),
@@ -303,7 +304,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               l10n.languageSelect,
                               style: AppTypography.titleMedium.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
@@ -349,12 +350,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             SwitchListTile(
               value: _dawnAlertsEnabled,
               onChanged: (val) => setState(() => _dawnAlertsEnabled = val),
-              activeThumbColor: AppColors.primary,
+              activeThumbColor: AppColors.secondary,
               title: Text(
                 l10n.dawnAlerts,
                 style: AppTypography.titleSmall.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               subtitle: Text(
@@ -372,12 +373,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               value: _openingWindowAlertEnabled,
               onChanged: (val) =>
                   setState(() => _openingWindowAlertEnabled = val),
-              activeThumbColor: AppColors.primary,
+              activeThumbColor: AppColors.secondary,
               title: Text(
                 l10n.orderWindowAlert,
                 style: AppTypography.titleSmall.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               subtitle: Text(
@@ -479,7 +480,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -499,7 +500,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       width: 56,
                       height: 56,
                       decoration: const BoxDecoration(
-                        color: AppColors.primaryContainerNavy,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -507,7 +508,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           initials.isNotEmpty ? initials : 'RP',
                           style: AppTypography.titleLarge.copyWith(
                             fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                            color: AppColors.onPrimary,
                           ),
                         ),
                       ),
@@ -519,7 +520,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         width: 17,
                         height: 17,
                         decoration: const BoxDecoration(
-                          color: AppColors.secondary,
+                          color: Colors.white,
                           shape: BoxShape.circle,
                         ),
                         child: ClipOval(
@@ -547,7 +548,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               ownerName,
                               style: AppTypography.titleLarge.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -555,7 +556,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           ),
                           IconButton(
                             icon: const Icon(Icons.edit_outlined,
-                                size: 18, color: AppColors.primary),
+                                size: 18, color: AppColors.secondary),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             onPressed: () => context.push('/account/business'),
@@ -586,7 +587,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 1.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8F5E9),
+                              color: AppColors.statusSuccessContainer,
                               borderRadius: AppRadius.radiusPill,
                             ),
                             child: Row(
@@ -596,7 +597,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                                   width: 5,
                                   height: 5,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.statusSuccess,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -604,7 +605,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                                 Text(
                                   l10n.activeStatus,
                                   style: AppTypography.labelSmall.copyWith(
-                                    color: const Color(0xFF2E7D32),
+                                    color: AppColors.onStatusSuccess,
                                     fontWeight: FontWeight.w800,
                                     fontSize: 9.5,
                                   ),
@@ -633,7 +634,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.base, vertical: 10),
             decoration: const BoxDecoration(
-              color: Color(0xFFFCF9F3),
+              color: AppColors.surfaceVedic,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               border: Border(
                 top: BorderSide(color: AppColors.borderSubtle),
@@ -668,7 +669,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                             l10n.morningDrop,
                             style: AppTypography.labelSmall.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                               fontSize: 9.5,
                             ),
                           ),
@@ -746,7 +747,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 borderRadius: AppRadius.radiusMd,
               ),
               child:
-                  leadingOverride ?? Icon(icon, color: AppColors.primary, size: 20),
+                  leadingOverride ?? Icon(icon, color: AppColors.secondary, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -757,7 +758,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     title,
                     style: AppTypography.titleSmall.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   Text(
@@ -805,7 +806,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         child: Text(
           label,
           style: AppTypography.labelMedium.copyWith(
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? AppColors.onPrimary : AppColors.textPrimary,
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
@@ -842,7 +843,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 'Morning Logistics Support',
                 style: AppTypography.titleLarge.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -855,14 +856,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(Icons.phone_in_talk_rounded,
-                    color: Color(0xFF2E7D32)),
+                    color: AppColors.statusSuccess),
                 title: const Text('Call Dispatch Desk'),
                 subtitle: const Text('+91 20 2588 4100'),
                 onTap: () => Navigator.of(ctx).pop(),
               ),
               ListTile(
                 leading:
-                    const Icon(Icons.chat_rounded, color: Color(0xFF128C7E)),
+                    const Icon(Icons.chat_rounded, color: AppColors.statusSuccess),
                 title: const Text('WhatsApp Operations Sahayak'),
                 subtitle: const Text('Immediate route updates'),
                 onTap: () => Navigator.of(ctx).pop(),
@@ -884,13 +885,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Row(
             children: [
-              Icon(Icons.spa_rounded, color: AppColors.primary),
+              Icon(Icons.spa_rounded, color: AppColors.secondary),
               SizedBox(width: 8),
               Text('About YOG MILK'),
             ],
           ),
           content: const Text(
-            'YOG MILK supplies fresh A2 milk and dairy products from our farms in Devlali, Nashik and Satara, Maharashtra.\n\nEverything is 100% pure and delivered chilled to your shop every morning.',
+            'YOG MILK supplies fresh Cow Milk and Buffalo Milk from our farms in Devlali, Nashik and Satara, delivered chilled every morning.',
           ),
           actions: [
             TextButton(

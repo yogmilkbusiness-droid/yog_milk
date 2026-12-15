@@ -298,7 +298,7 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="my-3">
-            <div className="font-serif text-3xl lg:text-4xl font-bold font-mono tracking-tight text-white">
+            <div className="text-3xl lg:text-4xl font-bold font-mono tracking-tight text-white">
               {formatCurrency(metrics.totalOrderValue)}
             </div>
             <p className="text-[11px] text-primary-on-container mt-1">
@@ -325,7 +325,7 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="my-3">
-            <div className="font-serif text-3xl font-bold font-mono text-emerald-900 tracking-tight">
+            <div className="text-3xl font-bold font-mono text-emerald-900 tracking-tight">
               {formatCurrency(metrics.paymentsCollected)}
             </div>
             <div className="mt-2 space-y-1 text-xs">
@@ -363,7 +363,7 @@ export default function DashboardOverviewPage() {
           </div>
 
           <div className="my-3">
-            <div className="font-serif text-3xl font-bold font-mono text-amber-800 tracking-tight">
+            <div className="text-3xl font-bold font-mono text-amber-800 tracking-tight">
               {formatCurrency(metrics.pendingPayments)}
             </div>
             <div className="mt-2 space-y-1 text-xs text-amber-900 font-medium">

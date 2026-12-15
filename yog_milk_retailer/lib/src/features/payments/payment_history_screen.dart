@@ -51,7 +51,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Row(
@@ -64,7 +64,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -72,7 +72,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.receipt_long_rounded, color: AppColors.textPrimary),
             tooltip: 'View Invoices',
             onPressed: () => context.push('/invoices'),
           ),
@@ -104,7 +104,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                   'Recent Activity & Records',
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -154,7 +154,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -193,7 +193,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 child: Text(
                   'Oct 2026',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
                   ),
@@ -235,7 +235,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                                 '₹${settledTotal.toStringAsFixed(0)}',
                                 style: AppTypography.titleLarge.copyWith(
                                   fontWeight: FontWeight.w900,
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -279,10 +279,10 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: pendingTotal > 0 ? AppColors.surfaceVedic : AppColors.surfaceContainerLow,
+                    color: pendingTotal > 0 ? AppColors.surfaceContainerHigh : AppColors.surfaceContainerLow,
                     borderRadius: AppRadius.radiusLg,
                     border: Border.all(
-                      color: pendingTotal > 0 ? const Color(0xFFFFDBC8) : AppColors.borderSubtle,
+                      color: pendingTotal > 0 ? AppColors.primary : AppColors.borderSubtle,
                     ),
                   ),
                   child: Column(
@@ -325,7 +325,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                                 '₹${pendingTotal.toStringAsFixed(0)}',
                                 style: AppTypography.titleLarge.copyWith(
                                   fontWeight: FontWeight.w900,
-                                  color: pendingTotal > 0 ? AppColors.secondary : AppColors.primary,
+                                  color: pendingTotal > 0 ? AppColors.secondary : AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -366,7 +366,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
       decoration: BoxDecoration(
         color: AppColors.statusErrorContainer,
         borderRadius: AppRadius.radiusLg,
-        border: Border.all(color: const Color(0xFFFECACA), width: 1.5),
+        border: Border.all(color: AppColors.statusErrorBorder, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -435,7 +435,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : AppColors.surfaceContainerLow,
+            color: isSelected ? AppColors.primary : Colors.white,
             borderRadius: AppRadius.radiusPill,
             border: Border.all(
               color: isSelected ? AppColors.primary : AppColors.borderSubtle,
@@ -446,7 +446,9 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
               Text(
                 label,
                 style: AppTypography.labelSmall.copyWith(
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected
+                      ? AppColors.onPrimary
+                      : AppColors.textSecondary,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
@@ -455,11 +457,11 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.25)
+                      ? Colors.white.withValues(alpha: 0.45)
                       : isError
                           ? AppColors.statusErrorContainer
                           : isWarning
-                              ? const Color(0xFFFFDBC8)
+                              ? AppColors.statusWarningContainer
                               : AppColors.surfaceContainerHigh,
                   borderRadius: AppRadius.radiusPill,
                 ),
@@ -469,12 +471,12 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: isSelected
-                        ? Colors.white
+                        ? AppColors.onPrimary
                         : isError
                             ? AppColors.statusError
                             : isWarning
                                 ? AppColors.secondary
-                                : AppColors.primary,
+                                : AppColors.onPrimaryContainer,
                   ),
                 ),
               ),
@@ -502,15 +504,15 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         borderRadius: AppRadius.radiusXl,
         border: Border.all(
           color: isFailed
-              ? const Color(0xFFFECACA)
+              ? AppColors.statusErrorBorder
               : isPending
-                  ? const Color(0xFFFFDBC8)
+                  ? AppColors.primary
                   : AppColors.borderSubtle,
           width: (isFailed || isPending) ? 1.5 : 1.0,
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -533,9 +535,9 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: isSettled
-                            ? AppColors.surfaceContainerHigh
+                            ? AppColors.statusSuccessContainer
                             : isPending
-                                ? AppColors.surfaceVedic
+                                ? AppColors.statusWarningContainer
                                 : AppColors.statusErrorContainer,
                         borderRadius: AppRadius.radiusPill,
                       ),
@@ -550,7 +552,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                                     : Icons.error_rounded,
                             size: 13,
                             color: isSettled
-                                ? AppColors.primary
+                                ? AppColors.statusSuccess
                                 : isPending
                                     ? AppColors.secondary
                                     : AppColors.statusError,
@@ -566,7 +568,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelSmall.copyWith(
                                 color: isSettled
-                                    ? AppColors.primary
+                                    ? AppColors.onStatusSuccess
                                     : isPending
                                         ? AppColors.secondary
                                         : AppColors.statusError,
@@ -582,7 +584,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                       '₹${payment.amount.toStringAsFixed(2)}',
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: isFailed ? AppColors.statusError : AppColors.primary,
+                        color: isFailed ? AppColors.statusError : AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -603,7 +605,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     payment.orderCode,
                     style: AppTypography.labelSmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                       fontFamily: 'monospace',
                     ),
                   ),
@@ -696,8 +698,8 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     );
                   },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.borderSubtle),
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.borderOutline),
                     shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
@@ -712,8 +714,8 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     icon: const Icon(Icons.refresh_rounded, size: 14),
                     label: const Text('Retry Pay', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.secondary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                     ),
@@ -748,8 +750,8 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                     icon: const Icon(Icons.picture_as_pdf_outlined, size: 14),
                     label: const Text('Bill PDF', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.borderSubtle),
+                      foregroundColor: AppColors.textPrimary,
+                      side: const BorderSide(color: AppColors.borderOutline),
                       shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                     ),

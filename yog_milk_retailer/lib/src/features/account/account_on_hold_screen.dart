@@ -44,7 +44,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -57,7 +57,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
           'Yog Milk',
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -83,9 +83,9 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: Colors.white,
                   borderRadius: AppRadius.radiusPill,
-                  border: Border.all(color: AppColors.borderOutline.withValues(alpha: 0.4)),
+                  border: Border.all(color: AppColors.borderOutline),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -94,7 +94,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: AppColors.secondaryContainer,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -102,7 +102,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                     Text(
                       l10n.accountOnHoldBadge,
                       style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -118,7 +118,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                   fontFamily: AppTypography.fontHeading,
                   fontWeight: FontWeight.w700,
                   fontSize: 22,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -139,7 +139,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: Colors.white,
                   borderRadius: AppRadius.radiusLg,
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
@@ -152,7 +152,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                           const Icon(
                             Icons.badge_outlined,
                             size: 18,
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                           ),
                           const SizedBox(width: 8),
                           Flexible(
@@ -168,7 +168,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                                   TextSpan(
                                     text: customerId,
                                     style: AppTypography.labelMedium.copyWith(
-                                      color: AppColors.primary,
+                                      color: AppColors.textPrimary,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 0.5,
                                     ),
@@ -204,13 +204,13 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                             Icon(
                               _isCopied ? Icons.check_rounded : Icons.content_copy_rounded,
                               size: 14,
-                              color: AppColors.primary,
+                              color: AppColors.secondary,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               _isCopied ? 'Copied' : 'Copy',
                               style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.secondary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -233,7 +233,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                   border: Border.all(color: AppColors.borderSubtle),
                   boxShadow: const [
                     BoxShadow(
-                      color: Color(0x06051256),
+                      color: Color(0x062B2118),
                       blurRadius: 8,
                       offset: Offset(0, 2),
                     ),
@@ -249,13 +249,13 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: AppColors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
                             Icons.alt_route_rounded,
                             size: 18,
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -276,7 +276,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                               Text(
                                 reason,
                                 style: AppTypography.titleSmall.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                   height: 1.3,
                                 ),
@@ -363,11 +363,11 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
 
                   // Tertiary Action: View Past History & Invoices
                   TextButton.icon(
-                    icon: const Icon(Icons.receipt_long_rounded, size: 16, color: AppColors.primary),
+                    icon: const Icon(Icons.receipt_long_rounded, size: 16, color: AppColors.secondary),
                     label: Text(
                       l10n.viewPastInvoices,
                       style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         fontWeight: FontWeight.w700,
                         decoration: TextDecoration.underline,
                       ),
@@ -425,7 +425,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
             height: 130,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surfaceContainerLow.withValues(alpha: 0.8),
+              color: AppColors.surfaceContainerHigh.withValues(alpha: 0.6),
             ),
           ),
           // Lotus Petal Outer Accent Ring
@@ -435,10 +435,10 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white,
-              border: Border.all(color: AppColors.secondaryLight, width: 1.5),
+              border: Border.all(color: AppColors.primary, width: 1.5),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x0A051256),
+                  color: Color(0x0A2B2118),
                   blurRadius: 10,
                   offset: Offset(0, 3),
                 ),
@@ -451,12 +451,12 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                 height: 66,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surfaceContainerHigh.withValues(alpha: 0.7),
+                  color: AppColors.surfaceContainerHigh,
                 ),
                 child: const Icon(
                   Icons.pause_circle_filled_rounded,
                   size: 40,
-                  color: AppColors.primary,
+                  color: AppColors.secondary,
                 ),
               ),
             ),
@@ -473,7 +473,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
                 border: Border.all(color: AppColors.borderSubtle),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x10000000),
+                    color: Color(0x0E2B2118),
                     blurRadius: 4,
                   ),
                 ],
@@ -481,7 +481,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
               child: const Icon(
                 Icons.spa_rounded,
                 size: 14,
-                color: Color(0xFFEDC15A),
+                color: AppColors.primary,
               ),
             ),
           ),
@@ -493,8 +493,8 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
               height: 22,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.secondaryLight,
-                border: Border.all(color: AppColors.secondary),
+                color: AppColors.surfaceContainerHigh,
+                border: Border.all(color: AppColors.primary),
               ),
               child: const Icon(
                 Icons.wb_twilight_rounded,
@@ -514,7 +514,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.info_outline_rounded, color: AppColors.primary),
+            const Icon(Icons.info_outline_rounded, color: AppColors.secondary),
             const SizedBox(width: 8),
             Text('Account Support', style: AppTypography.titleMedium),
           ],

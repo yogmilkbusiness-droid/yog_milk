@@ -34,7 +34,7 @@ class YogInvoiceCard extends StatelessWidget {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -55,13 +55,13 @@ class YogInvoiceCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: const BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: AppColors.surfaceContainerHigh,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.description_outlined,
                           size: 20,
-                          color: AppColors.primary,
+                          color: AppColors.secondary,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -75,7 +75,7 @@ class YogInvoiceCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.titleSmall.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
@@ -127,7 +127,7 @@ class YogInvoiceCard extends StatelessWidget {
                       '₹${totalAmount.toStringAsFixed(2)}',
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),

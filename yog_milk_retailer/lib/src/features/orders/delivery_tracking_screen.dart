@@ -7,6 +7,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
+import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
@@ -37,7 +38,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_rounded,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
             ),
             onPressed: () => context.pop(),
           ),
@@ -45,7 +46,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         ),
         body: Center(
           child: ordersMeta.isLoading
-              ? const CircularProgressIndicator(color: AppColors.primary)
+              ? const YogMilkDropLoader(size: 52)
               : Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
@@ -89,7 +90,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -101,7 +102,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
             ),
             Text(
@@ -116,7 +117,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
             tooltip: 'Refresh Delivery Status',
             onPressed: () =>
                 ref.read(ordersProvider.notifier).fetchOrderById(orderId),
@@ -139,7 +140,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 Text(
                   'Sattvic A2',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
                   ),
@@ -234,7 +235,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                       'Delivery Attempt Unsuccessful',
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -265,7 +266,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                       'Drop Issue Noted',
                       style: AppTypography.titleSmall.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -299,7 +300,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -332,7 +333,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                         order.deliveryReference,
                         style: AppTypography.titleLarge.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontFamily: 'monospace',
                         ),
                       ),
@@ -370,12 +371,12 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isOutForDelivery
-                      ? AppColors.secondaryContainer.withValues(alpha: 0.15)
+                      ? AppColors.infoLightBlue
                       : AppColors.surfaceContainerHigh,
                   borderRadius: AppRadius.radiusPill,
                   border: Border.all(
                     color: isOutForDelivery
-                        ? AppColors.secondaryContainer
+                        ? AppColors.infoLightBlueBorder
                         : AppColors.borderSubtle,
                   ),
                 ),
@@ -387,8 +388,8 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                       order.deliveryStatusLabel,
                       style: AppTypography.labelSmall.copyWith(
                         color: isOutForDelivery
-                            ? AppColors.secondary
-                            : AppColors.primary,
+                            ? AppColors.onInfoLightBlue
+                            : AppColors.onPrimaryContainer,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -413,7 +414,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 child: const Icon(
                   Icons.storefront_rounded,
                   size: 16,
-                  color: AppColors.primary,
+                  color: AppColors.secondary,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -478,7 +479,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
             ),
             child: const Icon(
               Icons.person_rounded,
-              color: AppColors.primary,
+              color: AppColors.secondary,
               size: 22,
             ),
           ),
@@ -499,7 +500,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                 Text(
                   driverName,
                   style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -603,7 +604,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                   children: [
                     const Icon(
                       Icons.local_shipping_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 6),
@@ -612,7 +613,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                         'Delivery Status Progress',
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -656,9 +657,9 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                           height: 26,
                           decoration: BoxDecoration(
                             color: isCurrent
-                                ? AppColors.secondary
-                                : isCompleted
                                 ? AppColors.primary
+                                : isCompleted
+                                ? AppColors.secondary
                                 : AppColors.surfaceContainerLow,
                             shape: BoxShape.circle,
                             border: Border.all(
@@ -669,7 +670,9 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                           ),
                           child: Icon(
                             isCompleted ? Icons.check_rounded : Icons.circle,
-                            color: isCompleted
+                            color: isCurrent
+                                ? AppColors.onPrimary
+                                : isCompleted
                                 ? Colors.white
                                 : AppColors.borderOutline,
                             size: isCompleted ? 16 : 8,
@@ -680,7 +683,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                             width: 2,
                             height: 38,
                             color: isCompleted
-                                ? AppColors.primary.withValues(alpha: 0.5)
+                                ? AppColors.primary
                                 : AppColors.borderSubtle,
                           ),
                       ],
@@ -695,11 +698,10 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                             : EdgeInsets.zero,
                         decoration: isCurrent
                             ? BoxDecoration(
-                                color: AppColors.surfaceContainerLow,
+                                color: AppColors.surfaceVedic,
                                 borderRadius: AppRadius.radiusMd,
                                 border: Border.all(
-                                  color: AppColors.secondaryContainer
-                                      .withValues(alpha: 0.4),
+                                  color: AppColors.primary,
                                 ),
                               )
                             : null,
@@ -718,7 +720,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                                           ? FontWeight.w900
                                           : FontWeight.w700,
                                       color: isCompleted
-                                          ? AppColors.primary
+                                          ? AppColors.textPrimary
                                           : AppColors.textMuted,
                                     ),
                                   ),
@@ -731,13 +733,13 @@ class DeliveryTrackingScreen extends ConsumerWidget {
                                       vertical: 1,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.secondary,
+                                      color: AppColors.primary,
                                       borderRadius: AppRadius.radiusPill,
                                     ),
                                     child: const Text(
                                       'Active Now',
                                       style: TextStyle(
-                                        color: Colors.white,
+                                        color: AppColors.onPrimary,
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -814,7 +816,7 @@ class DeliveryTrackingScreen extends ConsumerWidget {
               Text(
                 'Special Delivery Instructions',
                 style: AppTypography.titleSmall.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),

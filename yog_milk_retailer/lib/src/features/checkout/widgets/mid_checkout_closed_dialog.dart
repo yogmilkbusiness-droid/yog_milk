@@ -56,8 +56,8 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x24051256),
-            blurRadius: 28,
+            color: Color(0x1E2B2118),
+            blurRadius: 24,
             offset: Offset(0, -6),
           ),
         ],
@@ -94,7 +94,7 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                 fontWeight: FontWeight.w700,
                 fontSize: 20,
                 height: 1.35,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -115,7 +115,7 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.base),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLow,
+                color: AppColors.surfaceVedic,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.borderSubtle),
               ),
@@ -128,7 +128,7 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                         width: 38,
                         height: 38,
                         decoration: BoxDecoration(
-                          color: AppColors.secondaryLight.withValues(alpha: 0.5),
+                          color: AppColors.surfaceContainerHigh,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -150,7 +150,7 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                                     l10n.nextOrderingWindow,
                                     style: AppTypography.titleSmall.copyWith(
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
+                                      color: AppColors.textPrimary,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -159,7 +159,7 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppColors.secondaryLight,
+                                    color: AppColors.surfaceContainerHigh,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
@@ -197,14 +197,14 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                             const Icon(
                               Icons.notifications_active_rounded,
                               size: 18,
-                              color: AppColors.primary,
+                              color: AppColors.secondary,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 l10n.notifyWhenOpens,
                                 style: AppTypography.labelMedium.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -216,8 +216,8 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
                       const SizedBox(width: 8),
                       Switch.adaptive(
                         value: _notifyEnabled,
-                        activeTrackColor: AppColors.secondaryLight,
-                        activeThumbColor: AppColors.secondaryContainer,
+                        activeTrackColor: AppColors.primaryContainer,
+                        activeThumbColor: AppColors.secondary,
                         onChanged: (val) {
                           setState(() => _notifyEnabled = val);
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -291,11 +291,11 @@ class _MidCheckoutClosedDialogState extends State<MidCheckoutClosedDialog> {
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surfaceContainerLow,
-              border: Border.all(color: const Color(0xFFEDC15A), width: 1.2),
+              color: AppColors.surfaceVedic,
+              border: Border.all(color: AppColors.primary, width: 1.5),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x0A051256),
+                  color: Color(0x0A2B2118),
                   blurRadius: 8,
                   offset: Offset(0, 2),
                 ),

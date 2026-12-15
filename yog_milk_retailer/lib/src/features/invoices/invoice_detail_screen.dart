@@ -9,6 +9,7 @@ import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
+import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/mock_engine/contracts/invoice_repository.dart';
 import '../../core/mock_engine/invoice_controller.dart';
@@ -74,14 +75,14 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.nonGstCommercialInvoiceLabel,
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
@@ -122,7 +123,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             ),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+              child: YogMilkDropLoader(size: 52),
             )
           : _errorMessage != null
               ? Center(
@@ -132,13 +133,13 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Icons.error_outline_rounded,
-                            size: 44, color: Color(0xFFB91C1C)),
+                            size: 44, color: AppColors.statusError),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           l10n.somethingWentWrongLabel,
                           style: AppTypography.titleMedium.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -168,7 +169,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                               l10n.invoiceUnavailableLabel,
                               style: AppTypography.titleMedium.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.md),
@@ -213,7 +214,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                       invoice.supplierBusinessName,
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -289,7 +290,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 invoice.retailerBusinessName,
                 style: AppTypography.titleSmall.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               if (invoice.retailerOwnerName.isNotEmpty)
@@ -329,7 +330,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 l10n.productLabel,
                 style: AppTypography.titleSmall.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const Divider(height: 16),
@@ -347,7 +348,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                               it.productName,
                               style: AppTypography.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
@@ -364,7 +365,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                         '₹${it.lineTotal.toStringAsFixed(2)}',
                         style: AppTypography.titleSmall.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -380,9 +381,9 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         Container(
           padding: const EdgeInsets.all(AppSpacing.base),
           decoration: BoxDecoration(
-            color: const Color(0xFFFBF1DC),
+            color: AppColors.surfaceContainerHigh,
             borderRadius: AppRadius.radiusLg,
-            border: Border.all(color: const Color(0xFFE5D7BC)),
+            border: Border.all(color: AppColors.borderOutline),
           ),
           child: Column(
             children: [
@@ -443,7 +444,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             child: Text(
               label,
               style: AppTypography.bodySmall.copyWith(
-                color: bold ? AppColors.primary : AppColors.textMuted,
+                color: bold ? AppColors.textPrimary : AppColors.textMuted,
                 fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
               ),
             ),
@@ -455,7 +456,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               value,
               textAlign: TextAlign.right,
               style: AppTypography.bodySmall.copyWith(
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
               ),
             ),

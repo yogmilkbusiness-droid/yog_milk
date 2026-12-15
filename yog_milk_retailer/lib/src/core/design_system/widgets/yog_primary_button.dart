@@ -30,7 +30,7 @@ class YogPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBg = backgroundColor ?? AppColors.primary;
-    final effectiveFg = foregroundColor ?? Colors.white;
+    final effectiveFg = foregroundColor ?? AppColors.onPrimary;
 
     final buttonChild = isLoading
         ? SizedBox(
@@ -67,8 +67,8 @@ class YogPrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: effectiveBg,
           foregroundColor: effectiveFg,
-          disabledBackgroundColor: effectiveBg.withValues(alpha: 0.5),
-          disabledForegroundColor: effectiveFg.withValues(alpha: 0.7),
+          disabledBackgroundColor: AppColors.surfaceDisabled,
+          disabledForegroundColor: AppColors.textDisabled,
           shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
           elevation: 0,
         ),

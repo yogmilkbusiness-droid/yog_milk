@@ -144,12 +144,13 @@ void main() {
       await tester.pumpWidget(createTestApp(const CatalogScreen()));
       await tester.pumpAndSettle();
 
-      // Enter search query matching Paneer
-      await tester.enterText(find.byType(TextField), 'Paneer');
+      // Enter search query matching Buffalo Milk (only Cow & Buffalo milk shown)
+      await tester.enterText(find.byType(TextField), 'Buffalo');
       await tester.pumpAndSettle();
 
-      expect(find.text('Fresh Malai Paneer'), findsOneWidget);
+      expect(find.text('Buffalo Full Cream Gold Milk'), findsOneWidget);
       expect(find.text('Gir Cow Full Cream Milk'), findsNothing);
+      expect(find.text('Fresh Malai Paneer'), findsNothing);
 
       // Enter search query matching nothing
       await tester.enterText(find.byType(TextField), 'NonExistentSoyProduct');

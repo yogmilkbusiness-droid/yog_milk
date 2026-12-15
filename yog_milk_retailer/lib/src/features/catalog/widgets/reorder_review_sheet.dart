@@ -88,9 +88,9 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x2E051256),
-            blurRadius: 32,
-            offset: Offset(0, -8),
+            color: Color(0x202B2118),
+            blurRadius: 24,
+            offset: Offset(0, -6),
           ),
         ],
       ),
@@ -129,7 +129,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.headlineSmall.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -160,7 +160,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded,
-                          color: AppColors.primary),
+                          color: AppColors.textPrimary),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -175,20 +175,20 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.base),
               children: [
-                // 1. Dawn Batch Sync Banner
+                // 1. Dawn Batch Sync Banner (Rare Light Blue accent)
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
+                    color: AppColors.infoLightBlue,
                     borderRadius: AppRadius.radiusLg,
-                    border: Border.all(color: AppColors.borderSubtle),
+                    border: Border.all(color: AppColors.infoLightBlueBorder),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Icon(
                         Icons.wb_twilight_rounded,
-                        color: AppColors.secondary,
+                        color: AppColors.onInfoLightBlue,
                         size: 20,
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -199,7 +199,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                             Text(
                               "Tomorrow's Dawn Batch Sync",
                               style: AppTypography.titleSmall.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.onInfoLightBlue,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -207,7 +207,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                             Text(
                               'Wholesale prices and stock quotas updated for tomorrow dawn delivery.',
                               style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
+                                color: AppColors.onInfoLightBlue,
                               ),
                             ),
                           ],
@@ -233,7 +233,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                     Text(
                       '$selectedCount Selected',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -289,6 +289,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                                   }
                                 : null,
                             activeColor: AppColors.primary,
+                            checkColor: AppColors.onPrimary,
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           // Details
@@ -347,7 +348,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                               '₹${lineTotal.toStringAsFixed(2)}',
                               style: AppTypography.titleMedium.copyWith(
                                 color: isAvailable
-                                    ? AppColors.primary
+                                    ? AppColors.textPrimary
                                     : AppColors.textMuted,
                                 fontWeight: FontWeight.w700,
                                 decoration: isAvailable
@@ -402,7 +403,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                               Text(
                                 'Updated available total',
                                 style: AppTypography.titleMedium.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -417,7 +418,7 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                           Text(
                             '₹${updatedTotal.toStringAsFixed(2)}',
                             style: AppTypography.headlineMedium.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -496,10 +497,10 @@ class _ReorderReviewSheetState extends ConsumerState<ReorderReviewSheet> {
                               content: Text(
                                 '$selectedCount items added to your morning basket!',
                               ),
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: AppColors.textPrimary,
                               action: SnackBarAction(
                                 label: 'View Cart',
-                                textColor: AppColors.secondaryLight,
+                                textColor: AppColors.primary,
                                 onPressed: () {
                                   context.push('/cart');
                                 },

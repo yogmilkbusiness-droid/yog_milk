@@ -29,7 +29,7 @@ class PendingPaymentAlertCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.statusErrorContainer,
         borderRadius: AppRadius.radiusLg,
-        border: Border.all(color: const Color(0xFFFECACA), width: 1.5),
+        border: Border.all(color: AppColors.statusErrorBorder, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

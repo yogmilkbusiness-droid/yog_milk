@@ -69,7 +69,7 @@ class CartScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -79,7 +79,7 @@ class CartScreen extends ConsumerWidget {
               l10n.yourBasket,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
               ),
             ),
             Text(
@@ -113,7 +113,7 @@ class CartScreen extends ConsumerWidget {
                 Text(
                   'Morning 5:30 AM',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -189,7 +189,7 @@ class CartScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: AppColors.statusErrorContainer,
                       borderRadius: AppRadius.radiusLg,
-                      border: Border.all(color: const Color(0xFFFECACA)),
+                      border: Border.all(color: AppColors.statusErrorBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,13 +254,13 @@ class CartScreen extends ConsumerWidget {
                         const Icon(
                           Icons.verified_rounded,
                           size: 14,
-                          color: AppColors.primary,
+                          color: AppColors.secondary,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           'Fresh Morning Batch',
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -289,7 +289,7 @@ class CartScreen extends ConsumerWidget {
                       color: Colors.white,
                       borderRadius: AppRadius.radiusLg,
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.3),
+                        color: AppColors.primary,
                         style: BorderStyle.solid,
                       ),
                     ),
@@ -307,7 +307,7 @@ class CartScreen extends ConsumerWidget {
                             l10n.addMoreItems,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelMedium.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -352,7 +352,7 @@ class CartScreen extends ConsumerWidget {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 6,
             offset: Offset(0, 2),
           ),
@@ -375,7 +375,7 @@ class CartScreen extends ConsumerWidget {
                 const Center(
                   child: Icon(
                     Icons.water_drop_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     size: 24,
                   ),
                 ),
@@ -394,7 +394,7 @@ class CartScreen extends ConsumerWidget {
                     child: Text(
                       item.packSize.split(' ').first,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 8,
                         fontWeight: FontWeight.bold,
                       ),
@@ -418,7 +418,7 @@ class CartScreen extends ConsumerWidget {
                       child: Text(
                         item.productName,
                         style: AppTypography.titleMedium.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                         maxLines: 1,
@@ -457,7 +457,7 @@ class CartScreen extends ConsumerWidget {
                         Text(
                           '₹${item.lineTotal.toStringAsFixed(2)}',
                           style: AppTypography.titleMedium.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -500,7 +500,7 @@ class CartScreen extends ConsumerWidget {
                             child: Text(
                               '${item.quantity}',
                               style: AppTypography.titleSmall.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -551,14 +551,14 @@ class CartScreen extends ConsumerWidget {
             children: [
               const Icon(
                 Icons.location_on_rounded,
-                color: AppColors.primary,
+                color: AppColors.secondary,
                 size: 18,
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.deliveryDestination,
                 style: AppTypography.titleSmall.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -613,7 +613,7 @@ class CartScreen extends ConsumerWidget {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -628,14 +628,14 @@ class CartScreen extends ConsumerWidget {
                 children: [
                   const Icon(
                     Icons.receipt_long_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'Bill Summary',
                     style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -647,13 +647,13 @@ class CartScreen extends ConsumerWidget {
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: AppColors.surfaceContainerHigh,
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
                   '${cart.itemCount} Items',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -707,7 +707,7 @@ class CartScreen extends ConsumerWidget {
                     child: Text(
                       'Direct Farm',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.onPrimaryContainer,
                         fontSize: 9,
                       ),
                     ),
@@ -759,7 +759,7 @@ class CartScreen extends ConsumerWidget {
                   Text(
                     l10n.totalToPay,
                     style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -775,7 +775,7 @@ class CartScreen extends ConsumerWidget {
               Text(
                 '₹${cart.totalPayable.toStringAsFixed(2)}',
                 style: AppTypography.headlineMedium.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -790,7 +790,7 @@ class CartScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerHigh.withValues(alpha: 0.5),
+        color: AppColors.surfaceContainerHigh,
         borderRadius: AppRadius.radiusLg,
         border: Border.all(color: AppColors.borderSubtle),
       ),
@@ -855,12 +855,12 @@ class CartScreen extends ConsumerWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 20, color: AppColors.primary),
+            Icon(icon, size: 20, color: AppColors.secondary),
             const SizedBox(height: 2),
             Text(
               title,
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 10,
               ),
@@ -895,8 +895,8 @@ class CartScreen extends ConsumerWidget {
         border: Border(top: BorderSide(color: AppColors.borderSubtle)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x10051256),
-            blurRadius: 16,
+            color: Color(0x0E2B2118),
+            blurRadius: 14,
             offset: Offset(0, -4),
           ),
         ],
@@ -925,7 +925,7 @@ class CartScreen extends ConsumerWidget {
                     child: Text(
                       '₹${cart.totalPayable.toStringAsFixed(2)}',
                       style: AppTypography.headlineSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

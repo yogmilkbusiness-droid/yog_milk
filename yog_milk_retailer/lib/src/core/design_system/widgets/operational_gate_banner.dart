@@ -30,8 +30,8 @@ class OperationalGateBanner extends StatelessWidget {
         ? AppColors.statusSuccessContainer
         : AppColors.statusErrorContainer;
     final borderColor = isOpen
-        ? const Color(0xFF86EFAC)
-        : const Color(0xFFFECACA);
+        ? AppColors.statusSuccessBorder
+        : AppColors.statusErrorBorder;
     final iconColor = isOpen ? AppColors.statusSuccess : AppColors.statusError;
     final textColor = isOpen
         ? AppColors.onStatusSuccess

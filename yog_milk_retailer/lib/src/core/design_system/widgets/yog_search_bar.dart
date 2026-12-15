@@ -28,7 +28,7 @@ class YogSearchBar extends StatelessWidget {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x05051256),
+            color: Color(0x052B2118),
             blurRadius: 4,
             offset: Offset(0, 1),
           ),
@@ -45,7 +45,7 @@ class YogSearchBar extends StatelessWidget {
           ),
           prefixIcon: const Icon(
             Icons.search,
-            color: AppColors.primary,
+            color: AppColors.secondary,
             size: 20,
           ),
           suffixIcon: controller != null && controller!.text.isNotEmpty

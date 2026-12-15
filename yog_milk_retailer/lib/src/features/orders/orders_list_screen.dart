@@ -113,7 +113,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                               'Your Orders',
                               style: AppTypography.headlineMedium.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
@@ -151,7 +151,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   Container(
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
+                      color: AppColors.surfaceVedic,
                       borderRadius: AppRadius.radiusLg,
                       border: Border.all(color: AppColors.borderSubtle),
                     ),
@@ -252,13 +252,18 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                           ),
                         ],
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(AppSpacing.base),
-                        itemCount: filteredOrders.length,
-                        itemBuilder: (context, index) {
-                          final order = filteredOrders[index];
-                          return _buildOrderCard(context, order);
-                        },
+                    : AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        switchInCurve: Curves.easeOut,
+                        child: ListView.builder(
+                          key: ValueKey('$_selectedTab|$_searchQuery'),
+                          padding: const EdgeInsets.all(AppSpacing.base),
+                          itemCount: filteredOrders.length,
+                          itemBuilder: (context, index) {
+                            final order = filteredOrders[index];
+                            return _buildOrderCard(context, order);
+                          },
+                        ),
                       ),
               ),
             ),
@@ -283,7 +288,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
           decoration: BoxDecoration(
             color: isSelected
                 ? AppColors.primary
-                : AppColors.surfaceContainerLow,
+                : AppColors.surfaceVedic,
             borderRadius: AppRadius.radiusPill,
             border: Border.all(
               color: isSelected ? AppColors.primary : AppColors.borderSubtle,
@@ -294,7 +299,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
               Text(
                 label,
                 style: AppTypography.labelSmall.copyWith(
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected
+                      ? AppColors.onPrimary
+                      : AppColors.textSecondary,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
@@ -303,7 +310,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Colors.white.withValues(alpha: 0.25)
+                      ? Colors.white.withValues(alpha: 0.45)
                       : AppColors.surfaceContainerHigh,
                   borderRadius: AppRadius.radiusPill,
                 ),
@@ -312,7 +319,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : AppColors.primary,
+                    color: isSelected
+                        ? AppColors.onPrimary
+                        : AppColors.onPrimaryContainer,
                   ),
                 ),
               ),
@@ -335,13 +344,13 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
         borderRadius: AppRadius.radiusXl,
         border: Border.all(
           color: isPaymentPending
-              ? const Color(0xFFFDE68A)
+              ? AppColors.statusWarningBorder
               : AppColors.borderSubtle,
           width: isPaymentPending ? 1.5 : 1.0,
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06051256),
+            color: Color(0x062B2118),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -363,7 +372,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontFamily: 'monospace',
                         ),
                       ),
@@ -431,7 +440,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -439,7 +448,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                     Text(
                       order.orderStatusLabel,
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.onPrimaryContainer,
                         fontWeight: FontWeight.w700,
                         fontSize: 10,
                       ),
@@ -453,13 +462,13 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: isPaymentPending
-                      ? const Color(0xFFFFF3CD)
+                      ? AppColors.statusWarningContainer
                       : AppColors.statusSuccessContainer,
                   borderRadius: AppRadius.radiusPill,
                   border: Border.all(
                     color: isPaymentPending
-                        ? const Color(0xFFFFEEBA)
-                        : AppColors.statusSuccess.withValues(alpha: 0.3),
+                        ? AppColors.statusWarningBorder
+                        : AppColors.statusSuccessBorder,
                   ),
                 ),
                 child: Row(
@@ -471,7 +480,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: isPaymentPending
-                            ? const Color(0xFF856404)
+                            ? AppColors.onStatusWarning
                             : AppColors.onStatusSuccess,
                       ),
                     ),
@@ -479,7 +488,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                       order.paymentStatusLabel,
                       style: AppTypography.labelSmall.copyWith(
                         color: isPaymentPending
-                            ? const Color(0xFF856404)
+                            ? AppColors.onStatusWarning
                             : AppColors.onStatusSuccess,
                         fontWeight: FontWeight.w700,
                         fontSize: 10,
@@ -535,14 +544,14 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                       const Icon(
                         Icons.water_drop_rounded,
                         size: 14,
-                        color: AppColors.primary,
+                        color: AppColors.secondary,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '×${item.quantity}',
                         style: AppTypography.labelSmall.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontSize: 10,
                         ),
                       ),
@@ -587,7 +596,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                         '₹${order.totalPayable.toStringAsFixed(2)}',
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),

@@ -8,6 +8,7 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_confirmation_dialog.dart';
+import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/mock_engine/contracts/order_repository.dart';
 import '../../core/mock_engine/order_controller.dart';
 import '../../core/mock_engine/seed/mock_orders.dart';
@@ -42,7 +43,7 @@ class OrderDetailScreen extends ConsumerWidget {
           leading: IconButton(
             icon: const Icon(
               Icons.arrow_back_rounded,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
             ),
             onPressed: () => context.pop(),
           ),
@@ -50,7 +51,7 @@ class OrderDetailScreen extends ConsumerWidget {
         ),
         body: Center(
           child: ordersMeta.isLoading
-              ? const CircularProgressIndicator(color: AppColors.primary)
+              ? const YogMilkDropLoader(size: 52)
               : Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
@@ -95,14 +96,14 @@ class OrderDetailScreen extends ConsumerWidget {
         backgroundColor: Colors.white,
         elevation: 0.5,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Order Details',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
@@ -122,7 +123,7 @@ class OrderDetailScreen extends ConsumerWidget {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.receipt_long_rounded, color: AppColors.textPrimary),
             tooltip: 'View Invoice',
             onPressed: () {
               final refId = order.invoiceNumber ?? order.orderCode;
@@ -261,12 +262,12 @@ class OrderDetailScreen extends ConsumerWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
+                    color: AppColors.surfaceContainerHigh,
                     borderRadius: AppRadius.radiusMd,
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     size: 20,
                   ),
                 ),
@@ -288,7 +289,7 @@ class OrderDetailScreen extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontFamily: 'monospace',
                         ),
                       ),
@@ -311,8 +312,8 @@ class OrderDetailScreen extends ConsumerWidget {
             icon: const Icon(Icons.content_copy_rounded, size: 14),
             label: const Text('Copy'),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              backgroundColor: AppColors.surfaceContainerLow,
+              foregroundColor: AppColors.textPrimary,
+              backgroundColor: AppColors.surfaceVedic,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             ),
           ),
@@ -326,9 +327,9 @@ class OrderDetailScreen extends ConsumerWidget {
       return Container(
         padding: const EdgeInsets.all(AppSpacing.base),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF8EC),
+          color: AppColors.statusWarningContainer,
           borderRadius: AppRadius.radiusXl,
-          border: Border.all(color: const Color(0xFFF4BE77)),
+          border: Border.all(color: AppColors.statusWarningBorder),
         ),
         child: Column(
           children: [
@@ -339,12 +340,12 @@ class OrderDetailScreen extends ConsumerWidget {
                   width: 36,
                   height: 36,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFFE8C2),
+                    color: AppColors.primaryContainer,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.pending_actions_rounded,
-                    color: Color(0xFF994700),
+                    color: AppColors.secondary,
                     size: 20,
                   ),
                 ),
@@ -362,7 +363,7 @@ class OrderDetailScreen extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.titleMedium.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFF602A00),
+                                color: AppColors.onStatusWarning,
                               ),
                             ),
                           ),
@@ -373,7 +374,7 @@ class OrderDetailScreen extends ConsumerWidget {
                               '₹${order.totalPayable.toStringAsFixed(2)}',
                               style: AppTypography.titleLarge.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: const Color(0xFF602A00),
+                                color: AppColors.onStatusWarning,
                               ),
                             ),
                           ),
@@ -383,7 +384,7 @@ class OrderDetailScreen extends ConsumerWidget {
                       Text(
                         'Payment stays pending until our delivery partner collects cash at your doorstep and admin confirms recording.',
                         style: AppTypography.bodySmall.copyWith(
-                          color: const Color(0xFF753400),
+                          color: AppColors.onStatusWarning,
                           fontSize: 11,
                           height: 1.4,
                         ),
@@ -393,7 +394,10 @@ class OrderDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            const Divider(height: AppSpacing.base, color: Color(0xFFF4BE77)),
+            const Divider(
+              height: AppSpacing.base,
+              color: AppColors.statusWarningBorder,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -414,7 +418,7 @@ class OrderDetailScreen extends ConsumerWidget {
                           'Awaiting Dawn Handover',
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
-                            color: const Color(0xFF753400),
+                            color: AppColors.onStatusWarning,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -426,7 +430,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 Text(
                   'Doorstep Cash (COD)',
                   style: AppTypography.labelSmall.copyWith(
-                    color: const Color(0xFF753400),
+                    color: AppColors.onStatusWarning,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -528,7 +532,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     order.orderStatusLabel,
                     maxLines: 1,
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.onPrimaryContainer,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -545,13 +549,13 @@ class OrderDetailScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             decoration: BoxDecoration(
               color: isPending
-                  ? const Color(0xFFFFF3CD)
+                  ? AppColors.statusWarningContainer
                   : AppColors.statusSuccessContainer,
               borderRadius: AppRadius.radiusMd,
               border: Border.all(
                 color: isPending
-                    ? const Color(0xFFFFEEBA)
-                    : AppColors.statusSuccess.withValues(alpha: 0.4),
+                    ? AppColors.statusWarningBorder
+                    : AppColors.statusSuccessBorder,
               ),
             ),
             child: Column(
@@ -560,7 +564,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   'Payment',
                   style: AppTypography.labelSmall.copyWith(
                     color: isPending
-                        ? const Color(0xFF856404)
+                        ? AppColors.onStatusWarning
                         : AppColors.onStatusSuccess,
                     fontSize: 10,
                   ),
@@ -573,7 +577,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     maxLines: 1,
                     style: AppTypography.labelSmall.copyWith(
                       color: isPending
-                          ? const Color(0xFF856404)
+                          ? AppColors.onStatusWarning
                           : AppColors.onStatusSuccess,
                       fontWeight: FontWeight.w800,
                     ),
@@ -668,7 +672,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     style: AppTypography.labelSmall.copyWith(
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -711,8 +715,9 @@ class OrderDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: const Color(0xFFFBF1DC),
+                color: AppColors.surfaceVedic,
                 borderRadius: AppRadius.radiusMd,
+                border: Border.all(color: AppColors.borderSubtle),
               ),
               child: Row(
                 children: [
@@ -758,7 +763,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 children: [
                   const Icon(
                     Icons.inventory_2_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
@@ -766,7 +771,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     'Items Ordered',
                     style: AppTypography.titleMedium.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -819,7 +824,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     '₹${item.lineTotal.toStringAsFixed(2)}',
                     style: AppTypography.titleSmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -849,7 +854,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 'Bill Breakdown',
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               Container(
@@ -861,7 +866,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 child: Text(
                   'Non-GST Farm Bill',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.onPrimaryContainer,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                   ),
@@ -921,14 +926,14 @@ class OrderDetailScreen extends ConsumerWidget {
                 'Total Payable',
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 '₹${order.totalPayable.toStringAsFixed(2)}',
                 style: AppTypography.headlineSmall.copyWith(
                   fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -943,33 +948,31 @@ class OrderDetailScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLow,
+                color: AppColors.surfaceVedic,
                 borderRadius: AppRadius.radiusMd,
                 border: Border.all(color: AppColors.borderSubtle),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.description_outlined,
                     size: 16,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     'View Non-GST Commercial Bill (PDF)',
-                    style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 12,
+                    style: AppTypography.labelMedium.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-                  SizedBox(width: 4),
-                  Icon(
+                  const SizedBox(width: 4),
+                  const Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 11,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                   ),
                 ],
               ),
@@ -998,7 +1001,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 children: [
                   const Icon(
                     Icons.payments_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.secondary,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
@@ -1006,7 +1009,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     'Payment Details',
                     style: AppTypography.titleMedium.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -1015,7 +1018,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: isPending
-                      ? const Color(0xFFFFF3CD)
+                      ? AppColors.statusWarningContainer
                       : AppColors.statusSuccessContainer,
                   borderRadius: AppRadius.radiusPill,
                 ),
@@ -1023,7 +1026,7 @@ class OrderDetailScreen extends ConsumerWidget {
                   isPending ? 'Pending Handover' : 'Paid & Settled',
                   style: AppTypography.labelSmall.copyWith(
                     color: isPending
-                        ? const Color(0xFF856404)
+                        ? AppColors.onStatusWarning
                         : AppColors.onStatusSuccess,
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
@@ -1057,7 +1060,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 '₹${order.totalPayable.toStringAsFixed(2)}',
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: isPending ? AppColors.secondary : AppColors.primary,
+                  color: isPending ? AppColors.secondary : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -1098,7 +1101,7 @@ class OrderDetailScreen extends ConsumerWidget {
             children: [
               const Icon(
                 Icons.timeline_rounded,
-                color: AppColors.primary,
+                color: AppColors.secondary,
                 size: 18,
               ),
               const SizedBox(width: 6),
@@ -1106,7 +1109,7 @@ class OrderDetailScreen extends ConsumerWidget {
                 'Order Progression',
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -1131,7 +1134,9 @@ class OrderDetailScreen extends ConsumerWidget {
                     ),
                     child: Icon(
                       isDone ? Icons.check_rounded : Icons.circle,
-                      color: isDone ? Colors.white : AppColors.borderOutline,
+                      color: isDone
+                          ? AppColors.onPrimary
+                          : AppColors.borderOutline,
                       size: isDone ? 13 : 8,
                     ),
                   ),
@@ -1147,7 +1152,7 @@ class OrderDetailScreen extends ConsumerWidget {
                               milestone.title,
                               style: AppTypography.titleSmall.copyWith(
                                 color: isDone
-                                    ? AppColors.primary
+                                    ? AppColors.textPrimary
                                     : AppColors.textSecondary,
                                 fontWeight: FontWeight.w700,
                               ),

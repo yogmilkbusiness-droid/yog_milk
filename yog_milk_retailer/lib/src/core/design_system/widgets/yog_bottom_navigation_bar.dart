@@ -26,7 +26,7 @@ class YogBottomNavigationBar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x0A051256),
+            color: Color(0x0A2B2118),
             blurRadius: 10,
             offset: Offset(0, -2),
           ),
@@ -83,7 +83,7 @@ class YogBottomNavigationBar extends StatelessWidget {
     required String label,
   }) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? AppColors.primary : AppColors.textMuted;
+    final color = isSelected ? AppColors.secondary : AppColors.textMuted;
 
     return Expanded(
       child: InkWell(
@@ -94,17 +94,36 @@ class YogBottomNavigationBar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(isSelected ? activeIcon : icon, color: color, size: 22),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isSelected ? 12 : 6,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primaryContainer.withValues(alpha: 0.7)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  isSelected ? activeIcon : icon,
+                  color: color,
+                  size: 21,
+                ),
+              ),
               const SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
+                child: AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 180),
                   style: AppTypography.labelSmall.copyWith(
                     color: color,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     fontSize: 10,
                   ),
+                  child: Text(label),
                 ),
               ),
             ],

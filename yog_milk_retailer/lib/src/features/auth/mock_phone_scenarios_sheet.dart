@@ -63,12 +63,12 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
                     width: 36,
                     height: 36,
                     decoration: const BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
+                      color: AppColors.surfaceContainerHigh,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.phonelink_setup_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.secondary,
                       size: 20,
                     ),
                   ),
@@ -102,7 +102,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
                   phoneDigits: '9822077665',
                   subtitle: '+91 98220 77665 · Opens Registration Flow',
                   badgeText: 'NEW',
-                  badgeColor: AppColors.primary,
+                  badgeColor: AppColors.secondary,
                 ),
                 const SizedBox(height: AppSpacing.xs),
               ],
@@ -215,7 +215,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               child: Icon(
                 Icons.person_add_alt_1_rounded,
                 size: 18,
-                color: AppColors.primary,
+                color: AppColors.secondary,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -284,7 +284,7 @@ class MockPhoneScenariosSheet extends ConsumerWidget {
               child: Text(
                 profile.ownerName[0],
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   fontWeight: FontWeight.bold,
                 ),
               ),

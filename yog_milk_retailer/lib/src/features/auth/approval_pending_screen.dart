@@ -49,12 +49,10 @@ class ApprovalPendingScreen extends ConsumerWidget {
                         width: 90,
                         height: 90,
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: Colors.white,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.secondaryContainer.withValues(
-                              alpha: 0.5,
-                            ),
+                            color: AppColors.primary,
                             width: 2,
                           ),
                         ),
@@ -91,7 +89,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                       Text(
                         'Application Submitted',
                         style: AppTypography.headlineMedium.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -130,7 +128,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                                   '#APP-2026-7719',
                                   style: AppTypography.titleSmall.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ],
@@ -171,7 +169,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                           const Icon(
                             Icons.phone_in_talk_outlined,
                             size: 16,
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           Flexible(
@@ -179,7 +177,7 @@ class ApprovalPendingScreen extends ConsumerWidget {
                               'Support: ${AppConstants.supportPhone}',
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelMedium.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -275,8 +273,8 @@ class ApprovalPendingScreen extends ConsumerWidget {
           backgroundColor: isCompleted
               ? AppColors.statusSuccess
               : isCurrent
-              ? AppColors.secondary
-              : AppColors.surfaceContainerLow,
+              ? AppColors.primary
+              : AppColors.surfaceContainerHigh,
           child: isCompleted
               ? const Icon(Icons.check, size: 14, color: Colors.white)
               : Text(
@@ -284,7 +282,9 @@ class ApprovalPendingScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: isCurrent ? Colors.white : AppColors.textMuted,
+                    color: isCurrent
+                        ? AppColors.onPrimary
+                        : AppColors.textMuted,
                   ),
                 ),
         ),

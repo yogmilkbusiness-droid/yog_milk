@@ -273,7 +273,7 @@ class _RetailerRegistrationScreenState
                                         '${idx + 1}',
                                         style: AppTypography.labelSmall.copyWith(
                                           color: isActive
-                                              ? Colors.white
+                                              ? AppColors.onPrimary
                                               : AppColors.textMuted,
                                           fontWeight: FontWeight.w800,
                                         ),
@@ -302,7 +302,7 @@ class _RetailerRegistrationScreenState
                             fontWeight:
                                 isActive ? FontWeight.w800 : FontWeight.w600,
                             color: isActive
-                                ? AppColors.primary
+                                ? AppColors.textPrimary
                                 : AppColors.textSecondary,
                           ),
                         ),
@@ -406,7 +406,7 @@ class _RetailerRegistrationScreenState
           '1. Owner Information',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -450,7 +450,7 @@ class _RetailerRegistrationScreenState
                     Text(
                       verifiedPhone,
                       style: AppTypography.titleSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -467,7 +467,7 @@ class _RetailerRegistrationScreenState
           label: 'Proprietor / Owner Full Name *',
           hint: 'e.g. Suresh Shinde',
           controller: _ownerNameController,
-          prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary, size: 20),
+          prefixIcon: const Icon(Icons.person_outline, color: AppColors.secondary, size: 20),
         ),
         const SizedBox(height: AppSpacing.md),
         YogTextField(
@@ -475,7 +475,7 @@ class _RetailerRegistrationScreenState
           hint: 'e.g. krishna.dairy@example.com',
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
-          prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary, size: 20),
+          prefixIcon: const Icon(Icons.email_outlined, color: AppColors.secondary, size: 20),
         ),
       ],
     );
@@ -489,7 +489,7 @@ class _RetailerRegistrationScreenState
           '2. Dairy Booth / Business Identity',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -502,7 +502,7 @@ class _RetailerRegistrationScreenState
           label: 'Shop / Dairy Booth Name *',
           hint: 'e.g. Shree Krishna Daily Dairy',
           controller: _shopNameController,
-          prefixIcon: const Icon(Icons.storefront_outlined, color: AppColors.primary, size: 20),
+          prefixIcon: const Icon(Icons.storefront_outlined, color: AppColors.secondary, size: 20),
         ),
         const SizedBox(height: AppSpacing.md),
         YogDropdown<String>(
@@ -528,7 +528,7 @@ class _RetailerRegistrationScreenState
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(14),
           ],
-          prefixIcon: const Icon(Icons.verified_outlined, color: AppColors.primary, size: 20),
+          prefixIcon: const Icon(Icons.verified_outlined, color: AppColors.secondary, size: 20),
         ),
       ],
     );
@@ -542,7 +542,7 @@ class _RetailerRegistrationScreenState
           '3. Shop & Dawn Delivery Address',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -616,6 +616,7 @@ class _RetailerRegistrationScreenState
           contentPadding: EdgeInsets.zero,
           value: _sameAsShopAddress,
           activeColor: AppColors.primary,
+          checkColor: AppColors.onPrimary,
           title: Text(
             l10n.regSameAsShop,
             style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600),
@@ -649,7 +650,7 @@ class _RetailerRegistrationScreenState
           '4. Review & Submit Application',
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),

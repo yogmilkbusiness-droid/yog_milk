@@ -180,7 +180,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: _handleChangeNumber,
         ),
       ),
@@ -197,7 +197,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: Colors.white,
                   borderRadius: AppRadius.radiusPill,
                   border: Border.all(color: AppColors.borderSubtle),
                 ),
@@ -213,7 +213,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                     Text(
                       AppConstants.appName,
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
                       ),
@@ -227,7 +227,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                 l10n.verifyNumberHeading,
                 style: AppTypography.headlineMedium.copyWith(
                   fontFamily: AppTypography.fontHeading,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -293,7 +293,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                             : TextInputAction.next,
                         maxLength: _otpLength, // Allows pasting 6 digits
                         style: AppTypography.titleLarge.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w800,
                         ),
                         inputFormatters: [
@@ -379,7 +379,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   children: [
                     const Icon(
                       Icons.developer_mode_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -421,7 +421,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                         child: Text(
                           l10n.resendOtpBtn,
                           style: AppTypography.labelLarge.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -464,7 +464,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   l10n.checkingRetailerProfile,
                   textAlign: TextAlign.center,
                   style: AppTypography.titleLarge.copyWith(
-                    color: AppColors.primary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -474,7 +474,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                   height: 28,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                   ),
                 ),
               ],

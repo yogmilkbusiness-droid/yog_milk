@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
+import 'yog_dairy_artwork.dart';
 import 'yog_primary_button.dart';
 
 /// Standard empty state component complying with Section 5.2 Mandatory UI States.
@@ -24,21 +25,32 @@ class YogEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceContainerLow,
-                shape: BoxShape.circle,
+      child: YogEntrance(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                alignment: Alignment.bottomRight,
+                children: [
+                  const YogDairyIllustration(
+                    variant: YogDairyIllustrationVariant.milkBottle,
+                    size: 92,
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Icon(icon, size: 18, color: AppColors.secondary),
+                  ),
+                ],
               ),
-              child: Icon(icon, size: 48, color: AppColors.primary),
-            ),
-            const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.lg),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -54,15 +66,16 @@ class YogEmptyState extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.xl),
-              YogPrimaryButton(
-                label: actionLabel!,
-                onPressed: onAction,
-                isFullWidth: false,
-              ),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: AppSpacing.xl),
+                YogPrimaryButton(
+                  label: actionLabel!,
+                  onPressed: onAction,
+                  isFullWidth: false,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -139,7 +139,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                         children: [
                           const Icon(
                             Icons.spa_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                             size: 20,
                           ),
                           const SizedBox(width: AppSpacing.xs),
@@ -147,7 +147,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                             'Yog Milk',
                             style: AppTypography.titleMedium.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -177,7 +177,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.15),
+                            color: AppColors.primary.withValues(alpha: 0.35),
                             width: 3,
                           ),
                         ),
@@ -190,7 +190,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                 width: 14,
                                 height: 14,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.secondary,
+                                  color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -203,7 +203,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color(0x10051256),
+                                    color: Color(0x0E2B2118),
                                     blurRadius: 10,
                                     offset: Offset(0, 4),
                                   ),
@@ -211,7 +211,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                               ),
                               child: const Icon(
                                 Icons.water_drop_rounded,
-                                color: AppColors.primary,
+                                color: AppColors.secondary,
                                 size: 36,
                               ),
                             ),
@@ -224,7 +224,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                     Text(
                       'Verifying your payment...',
                       style: AppTypography.headlineMedium.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                       ),
                       textAlign: TextAlign.center,
@@ -249,7 +249,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                         border: Border.all(color: AppColors.borderSubtle),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x06051256),
+                            color: Color(0x062B2118),
                             blurRadius: 10,
                             offset: Offset(0, 3),
                           ),
@@ -291,7 +291,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                 child: Text(
                                   'A2 Pure Fresh Milk',
                                   style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.primary,
+                                    color: AppColors.onPrimaryContainer,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 10,
                                   ),
@@ -312,7 +312,7 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                               Text(
                                 '₹${totalAmount.toStringAsFixed(2)}',
                                 style: AppTypography.titleMedium.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -333,13 +333,13 @@ class _VerifyingPaymentScreenState extends ConsumerState<VerifyingPaymentScreen>
                                   const Icon(
                                     Icons.account_balance_wallet_rounded,
                                     size: 14,
-                                    color: AppColors.primary,
+                                    color: AppColors.secondary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     'UPI / Razorpay Gateway',
                                     style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.primary,
+                                      color: AppColors.textPrimary,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),

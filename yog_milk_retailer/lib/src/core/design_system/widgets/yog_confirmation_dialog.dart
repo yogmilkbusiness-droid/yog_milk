@@ -70,14 +70,14 @@ class YogConfirmationDialog extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isDestructive
                       ? AppColors.statusErrorContainer
-                      : AppColors.surfaceContainerLow,
+                      : AppColors.surfaceContainerHigh,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   icon,
                   color: isDestructive
                       ? AppColors.statusError
-                      : AppColors.primary,
+                      : AppColors.secondary,
                   size: 28,
                 ),
               ),

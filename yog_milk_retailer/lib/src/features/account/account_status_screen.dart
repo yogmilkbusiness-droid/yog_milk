@@ -65,7 +65,7 @@ class AccountStatusScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
             tooltip: 'Refresh Account Status',
             onPressed: authState.isLoading
                 ? null
@@ -118,7 +118,7 @@ class AccountStatusScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: AppTypography.headlineSmall.copyWith(
                   fontFamily: AppTypography.fontHeading,
-                  color: AppColors.primary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -153,7 +153,7 @@ class AccountStatusScreen extends ConsumerWidget {
                           const Icon(
                             Icons.badge_outlined,
                             size: 18,
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                           ),
                           const SizedBox(width: 8),
                           Flexible(
@@ -161,7 +161,7 @@ class AccountStatusScreen extends ConsumerWidget {
                               '${profile?.businessName ?? 'Retailer'} • $customerId',
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.labelMedium.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -198,7 +198,7 @@ class AccountStatusScreen extends ConsumerWidget {
                     Text(
                       l10n.statusDetails,
                       style: AppTypography.titleSmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

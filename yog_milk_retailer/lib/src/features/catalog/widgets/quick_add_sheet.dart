@@ -6,6 +6,7 @@ import '../../../core/design_system/tokens/app_radius.dart';
 import '../../../core/design_system/tokens/app_spacing.dart';
 import '../../../core/design_system/tokens/app_typography.dart';
 import '../../../core/design_system/widgets/yog_button.dart';
+import '../../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../../core/mock_engine/auth_controller.dart';
 import '../../../core/mock_engine/cart_controller.dart';
 import '../../../core/mock_engine/catalog_controller.dart';
@@ -29,20 +30,24 @@ class QuickAddSheet extends ConsumerWidget {
     final cartState = ref.watch(cartProvider);
     final cartNotifier = ref.read(cartProvider.notifier);
     final authState = ref.watch(authControllerProvider);
-    final products = ref.watch(catalogProvider).products;
+    final products = ref.watch(catalogProvider).retailerProducts;
     final retailer = authState.profile;
 
     final shopName = retailer?.businessName ?? 'Om Sai Dairy & Sweets';
     final address = retailer?.deliveryAddress ?? 'Shop No. 4, Kothrud, Pune';
 
-    // Top 4 frequently ordered available items
+    // Approved Cow Milk & Buffalo Milk popular items
     final available = products.where((p) => p.isAvailable).toList();
     final source = available.isNotEmpty ? available : products;
     final usualProducts = [
-      if (source.isNotEmpty) (source[0], 14, 'A2 PURE'),
-      if (source.length > 1) (source[1], 11, 'FULL CREAM'),
-      if (source.length > 3) (source[3], 9, 'CHILLED TAAK'),
-      if (source.length > 2) (source[2], 7, 'FRESH MALAI'),
+      for (int i = 0; i < source.length && i < 4; i++)
+        (
+          source[i],
+          i == 0 ? 14 : 11 - (i * 2),
+          source[i].categoryName.toLowerCase().contains('buffalo')
+              ? 'BUFFALO MILK'
+              : 'COW MILK',
+        ),
     ];
 
     return Container(
@@ -52,9 +57,9 @@ class QuickAddSheet extends ConsumerWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x2E051256),
-            blurRadius: 32,
-            offset: Offset(0, -8),
+            color: Color(0x202B2118),
+            blurRadius: 24,
+            offset: Offset(0, -6),
           ),
         ],
       ),
@@ -93,7 +98,7 @@ class QuickAddSheet extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.headlineSmall.copyWith(
-                              color: AppColors.primary,
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -111,7 +116,7 @@ class QuickAddSheet extends ConsumerWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded,
-                          color: AppColors.primary),
+                          color: AppColors.textPrimary),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -151,7 +156,7 @@ class QuickAddSheet extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelMedium.copyWith(
-                            color: AppColors.primary,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -187,7 +192,7 @@ class QuickAddSheet extends ConsumerWidget {
                     border: Border.all(color: AppColors.borderSubtle),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x06051256),
+                        color: Color(0x062B2118),
                         blurRadius: 8,
                         offset: Offset(0, 2),
                       ),
@@ -229,7 +234,7 @@ class QuickAddSheet extends ConsumerWidget {
                             child: Text(
                               'Morning Batch',
                               style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.primary,
+                                color: AppColors.onPrimaryContainer,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -242,7 +247,7 @@ class QuickAddSheet extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleMedium.copyWith(
-                          color: AppColors.primary,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -252,7 +257,7 @@ class QuickAddSheet extends ConsumerWidget {
                           const Icon(
                             Icons.location_on_rounded,
                             size: 16,
-                            color: AppColors.primary,
+                            color: AppColors.secondary,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -262,7 +267,7 @@ class QuickAddSheet extends ConsumerWidget {
                                 Text(
                                   'Configured for Dawn 5:30 AM drop',
                                   style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.primary,
+                                    color: AppColors.textPrimary,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -327,33 +332,23 @@ class QuickAddSheet extends ConsumerWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Tag Badge & Thumbnail representation
+                        // Dairy Illustration Thumbnail
                         Container(
                           width: 54,
                           height: 54,
+                          padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: AppColors.surfaceVedic,
                             borderRadius: AppRadius.radiusMd,
                             border: Border.all(color: AppColors.borderSubtle),
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.water_drop_rounded,
-                                color: AppColors.primary,
-                                size: 20,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                tag,
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.secondary,
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
+                          child: Center(
+                            child: YogDairyIllustration(
+                              variant: tag.contains('BUFFALO')
+                                  ? YogDairyIllustrationVariant.buffaloMilk
+                                  : YogDairyIllustrationVariant.cowMilk,
+                              size: 42,
+                            ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -405,7 +400,7 @@ class QuickAddSheet extends ConsumerWidget {
                               Text(
                                 '₹${product.wholesalePrice.toStringAsFixed(2)} / unit',
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -466,7 +461,7 @@ class QuickAddSheet extends ConsumerWidget {
                                       icon: const Icon(
                                         Icons.remove,
                                         size: 16,
-                                        color: Colors.white,
+                                        color: AppColors.onPrimary,
                                       ),
                                       onPressed: () {
                                         cartNotifier.decrementUnit(product);
@@ -477,7 +472,7 @@ class QuickAddSheet extends ConsumerWidget {
                                       child: Text(
                                         '$qtyInCart',
                                         style: AppTypography.titleSmall.copyWith(
-                                          color: Colors.white,
+                                          color: AppColors.onPrimary,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
@@ -491,7 +486,7 @@ class QuickAddSheet extends ConsumerWidget {
                                       icon: const Icon(
                                         Icons.add,
                                         size: 16,
-                                        color: Colors.white,
+                                        color: AppColors.onPrimary,
                                       ),
                                       onPressed: () {
                                         cartNotifier.incrementUnit(product);
@@ -505,7 +500,7 @@ class QuickAddSheet extends ConsumerWidget {
                               Text(
                                 '₹${lineTotal.toStringAsFixed(2)}',
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),

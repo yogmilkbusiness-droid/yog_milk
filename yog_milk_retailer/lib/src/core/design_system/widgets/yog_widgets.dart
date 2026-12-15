@@ -6,6 +6,7 @@ export 'yog_bottom_sheet.dart';
 export 'yog_button.dart';
 export 'yog_category_chip.dart';
 export 'yog_confirmation_dialog.dart';
+export 'yog_dairy_artwork.dart';
 export 'yog_dropdown.dart';
 export 'yog_empty_state.dart';
 export 'yog_error_banner.dart';
