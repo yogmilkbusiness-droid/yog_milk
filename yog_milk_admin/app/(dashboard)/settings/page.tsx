@@ -47,7 +47,7 @@ import {
 import { SupabaseStaffRepository } from "@/lib/repositories/staff-repository";
 import { cn } from "@/lib/utils";
 
-const INITIAL_SETTINGS_PLACEHOLDER: BusinessSettingsData = {
+const EMPTY_BUSINESS_SETTINGS: BusinessSettingsData = {
   id: 1,
   firmName: "",
   legalEntityName: "",
@@ -58,7 +58,7 @@ const INITIAL_SETTINGS_PLACEHOLDER: BusinessSettingsData = {
   invoiceSubtitle: "",
   invoiceReturnMemo: "",
   defaultDeliverySlot: "",
-  dawnCutoffBufferMinutes: 30,
+  dawnCutoffBufferMinutes: 0,
   deliveryFee: "0.00",
   freeDeliveryThreshold: "0.00",
   codMaxOrderAmount: null,
@@ -69,10 +69,11 @@ const INITIAL_SETTINGS_PLACEHOLDER: BusinessSettingsData = {
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<BusinessSettingsData>(
-    INITIAL_SETTINGS_PLACEHOLDER
+    EMPTY_BUSINESS_SETTINGS
   );
   const { user: currentAdmin } = useAdminAuth();
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [staffLoadError, setStaffLoadError] = useState<string | null>(null);
   const [isClientLoaded, setIsClientLoaded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -124,10 +125,14 @@ export default function SettingsPage() {
   }, [getSettingsService]);
 
   const loadStaff = useCallback(async () => {
+    setStaffLoadError(null);
     try {
       const repo = new SupabaseStaffRepository(createSupabaseBrowserClient());
       setAdminUsers(await repo.listStaff());
-    } catch {
+    } catch (err) {
+      setStaffLoadError(
+        err instanceof Error ? err.message : "Unable to load staff roles from Supabase."
+      );
       setAdminUsers([]);
     }
   }, []);
@@ -635,6 +640,22 @@ export default function SettingsPage() {
           </div>
 
           <div className="overflow-x-auto">
+            {staffLoadError ? (
+              <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-4">
+                <span>{staffLoadError}</span>
+                <button
+                  type="button"
+                  onClick={() => void loadStaff()}
+                  className="px-3 py-1 rounded-lg bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : adminUsers.length === 0 ? (
+              <div className="p-6 text-center text-xs text-muted-foreground bg-dairy-surface-low rounded-xl border border-dairy-subtle">
+                No staff role assignments found in Supabase.
+              </div>
+            ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/60">
@@ -750,6 +771,7 @@ export default function SettingsPage() {
                 ))}
               </tbody>
             </table>
+            )}
           </div>
         </section>
       )}
@@ -769,14 +791,30 @@ export default function SettingsPage() {
             </p>
           </div>
 
+          {loadError ? (
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{loadError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadSettings()}
+                className="px-3 py-1.5 rounded-lg bg-white border border-red-200 font-semibold text-red-700 hover:bg-red-100 flex items-center gap-1.5 shrink-0"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry</span>
+              </button>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs items-stretch">
             <div className="p-4 rounded-xl bg-dairy-surface-low border border-dairy-subtle space-y-2 h-full">
               <h3 className="font-serif text-sm font-bold text-primary block">Morning Delivery Hours</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Morning milk deliveries happen daily between {settings.defaultDeliverySlot}.
+                Morning milk deliveries happen daily between {settings.defaultDeliverySlot || "Not configured"}.
               </p>
               <span className="text-[11px] font-semibold text-emerald-700 block">
-                Standard Slot: {settings.defaultDeliverySlot}
+                Standard Slot: {settings.defaultDeliverySlot || "Not configured"}
               </span>
             </div>
 
@@ -797,10 +835,11 @@ export default function SettingsPage() {
                 Non-GST Farm Billing
               </h3>
               <p className="text-emerald-900 text-xs leading-relaxed">
-                YOG MILK is not GST registered and sells GST-exempt dairy produce. Bills are titled <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with FSSAI #{settings.fssaiLicenseNumber}.
+                YOG MILK is not GST registered and sells GST-exempt dairy produce. Bills are titled <strong>&ldquo;Commercial Invoice / Delivery Memo&rdquo;</strong> with FSSAI #{settings.fssaiLicenseNumber || "Not configured"}.
               </p>
             </div>
           </div>
+          )}
         </section>
       )}
 

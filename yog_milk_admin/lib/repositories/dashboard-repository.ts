@@ -111,7 +111,7 @@ export class SupabaseDashboardRepository {
     let ordersReq = this.supabase
       .from("orders")
       .select(
-        "id, order_code, order_status, payment_status, payment_method, total_payable, amount_paid, placed_at, delivery_slot, retailers(area, business_name)"
+        "id, order_code, order_status, payment_status, payment_method, total_payable, amount_paid, placed_at, scheduled_slot, retailers(area, business_name)"
       )
       .order("placed_at", { ascending: false })
       .limit(500);
@@ -133,13 +133,14 @@ export class SupabaseDashboardRepository {
           .limit(500),
         this.supabase
           .from("business_settings")
-          .select("central_hub_address")
+          .select("firm_name, central_hub_address")
           .eq("id", 1)
           .maybeSingle(),
       ]);
 
     if (ordersRes.error) throw new Error(ordersRes.error.message);
     if (retailersRes.error) throw new Error(retailersRes.error.message);
+    if (deliveriesRes.error) throw new Error(deliveriesRes.error.message);
 
     const orders = (ordersRes.data ?? []) as Array<{
       id: string;
@@ -150,7 +151,7 @@ export class SupabaseDashboardRepository {
       total_payable: number | string;
       amount_paid: number | string;
       placed_at: string;
-      delivery_slot: string;
+      scheduled_slot: string;
       retailers:
       | { area: string; business_name: string }
       | Array<{ area: string; business_name: string }>
@@ -179,14 +180,14 @@ export class SupabaseDashboardRepository {
       paymentsCollected += paid;
 
       if (paid > 0) {
-        if (o.payment_method === "RAZORPAY") onlineCollected += paid;
+        if (o.payment_method !== "COD") onlineCollected += paid;
         else codCollected += paid;
       }
 
       const due = Math.max(0, total - paid);
       if (due > 0 && o.payment_status !== "PAID") {
         pendingPayments += due;
-        if (o.payment_method === "RAZORPAY") onlineVerifyingOrdersCount += 1;
+        if (o.payment_method !== "COD") onlineVerifyingOrdersCount += 1;
         else codPendingOrdersCount += 1;
       }
 
@@ -209,10 +210,16 @@ export class SupabaseDashboardRepository {
         r.approval_status === "DEACTIVATED"
     ).length;
 
-    const hubRaw =
-      (settingsRes.data as { central_hub_address?: string } | null)
-        ?.central_hub_address ?? "";
-    const hubName = hubRaw.trim() ? hubRaw.split(",")[0].trim() : "Central Hub";
+    const bizSettings = settingsRes.data as {
+      firm_name?: string;
+      central_hub_address?: string;
+    } | null;
+    const hubRaw = (bizSettings?.central_hub_address ?? "").trim();
+    const isHubConfigured =
+      hubRaw.length > 0 && hubRaw.toUpperCase() !== "PENDING_CONFIGURATION";
+    const hubName = isHubConfigured
+      ? hubRaw.split(",")[0].trim()
+      : (bizSettings?.firm_name?.trim() || "Hub Configuration Pending");
 
     const exportRows = orders.map((o) => {
       const ret = Array.isArray(o.retailers) ? o.retailers[0] : o.retailers;
@@ -276,15 +283,21 @@ export class SupabaseDashboardRepository {
     };
   }
 
-  async getChartsData(): Promise<{
+  async getChartsData(range: DashboardDateRange = "ALL_ORDERS"): Promise<{
     hourlyCurve: LiveHourlyIntakePoint[];
     statusDist: LiveStatusSegment[];
   }> {
-    const { data, error } = await this.supabase
+    const { fromIso, toIso } = getRangeBounds(range);
+    let chartReq = this.supabase
       .from("orders")
       .select("id, order_status, placed_at")
       .order("placed_at", { ascending: false })
       .limit(500);
+
+    if (fromIso) chartReq = chartReq.gte("placed_at", fromIso);
+    if (toIso) chartReq = chartReq.lt("placed_at", toIso);
+
+    const { data, error } = await chartReq;
 
     if (error) throw new Error(error.message);
     const rows = (data ?? []) as Array<{
@@ -342,31 +355,31 @@ export class SupabaseDashboardRepository {
         {
           key: "DELIVERED",
           label: "Delivered",
-          colorClass: "bg-emerald-600",
+          colorClass: "#059669",
           badgeVariant: "delivered",
         },
         {
           key: "OUT_FOR_DELIVERY",
           label: "On the Way",
-          colorClass: "bg-secondary",
+          colorClass: "#fc8127",
           badgeVariant: "outForDelivery",
         },
         {
           key: "PROCESSING",
           label: "Packing",
-          colorClass: "bg-primary",
+          colorClass: "#051256",
           badgeVariant: "processing",
         },
         {
           key: "PLACED",
           label: "Needs Action",
-          colorClass: "bg-amber-500",
+          colorClass: "#d97706",
           badgeVariant: "placed",
         },
         {
           key: "CANCELLED",
           label: "Cancelled",
-          colorClass: "bg-rose-500",
+          colorClass: "#e11d48",
           badgeVariant: "cancelled",
         },
       ];
@@ -394,7 +407,7 @@ export class SupabaseDashboardRepository {
     const { data, error } = await this.supabase
       .from("orders")
       .select(
-        "id, order_code, retailer_id, placed_at, order_status, payment_status, payment_method, subtotal_amount, delivery_charge, total_payable, amount_paid, delivery_slot, delivery_address_snapshot, special_instructions, retailers(business_name, owner_name, phone, area), deliveries(delivery_status)"
+        "id, order_code, retailer_id, placed_at, order_status, payment_status, payment_method, subtotal, delivery_charge, total_payable, amount_paid, scheduled_slot, delivery_address, special_instructions, retailers(business_name, owner_name, phone, area), deliveries(delivery_status, driver_name, driver_phone, common_van_info)"
       )
       .order("placed_at", { ascending: false })
       .limit(20);
@@ -423,16 +436,20 @@ export class SupabaseDashboardRepository {
           hour: "2-digit",
           minute: "2-digit",
         }),
-        deliverySlot: String(r.delivery_slot ?? ""),
-        deliveryAddress: String(r.delivery_address_snapshot ?? ""),
+        deliverySlot: String(r.scheduled_slot ?? ""),
+        scheduledSlot: String(r.scheduled_slot ?? ""),
+        deliveryAddress: String(r.delivery_address ?? ""),
         orderStatus: String(r.order_status) as Order["orderStatus"],
         paymentStatus: String(r.payment_status) as Order["paymentStatus"],
         paymentMethod: String(r.payment_method) as Order["paymentMethod"],
         deliveryStatus: String(
           del.delivery_status ?? "NOT_ASSIGNED"
         ) as Order["deliveryStatus"],
+        deliveryDriverName: del.driver_name ? String(del.driver_name) : undefined,
+        deliveryDriverPhone: del.driver_phone ? String(del.driver_phone) : undefined,
+        deliveryVehicleNumber: del.common_van_info ? String(del.common_van_info) : undefined,
         items: [],
-        subtotal: Number(r.subtotal_amount ?? 0),
+        subtotal: Number(r.subtotal ?? 0),
         deliveryCharge: Number(r.delivery_charge ?? 0),
         totalPayable: Number(r.total_payable ?? 0),
         specialInstructions: (r.special_instructions as string | null) ?? undefined,

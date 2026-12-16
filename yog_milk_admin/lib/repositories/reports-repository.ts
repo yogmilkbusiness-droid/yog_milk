@@ -103,55 +103,93 @@ export class SupabaseReportsRepository {
     dateRange: OperationsAnalyticsSummary["dateRange"]
   ): Promise<OperationsAnalyticsSummary> {
     const fromIso = getIstRangeStart(dateRange);
+    const istStartDay = fromIso
+      ? new Date(new Date(fromIso).getTime() + 5.5 * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 10)
+      : null;
 
     let ordersReq = this.supabase
       .from("orders")
       .select(
-        "id, order_status, payment_status, payment_method, total_payable, amount_paid, placed_at"
+        "id, retailer_id, order_status, payment_status, payment_method, total_payable, amount_paid, placed_at, order_items(product_id, product_name_snapshot, pack_size_snapshot, quantity, line_total)"
       )
       .order("placed_at", { ascending: false })
       .limit(1000);
 
     if (fromIso) ordersReq = ordersReq.gte("placed_at", fromIso);
 
-    const [ordersRes, dailyViewRes, topProdRes, retailer360Res, retailersRes] =
-      await Promise.all([
-        ordersReq,
-        this.supabase
-          .from("v_daily_revenue_summary")
-          .select("order_day, order_count, gross_billed, collected_revenue, pending_cod")
-          .order("order_day", { ascending: true })
-          .limit(60),
-        this.supabase
-          .from("v_top_products_summary")
-          .select(
-            "product_id, product_name, pack_size, total_units_sold, total_revenue"
-          )
-          .order("total_revenue", { ascending: false })
-          .limit(10),
-        this.supabase
-          .from("v_retailer_360_summary")
-          .select(
-            "retailer_id, business_name, total_orders_count, total_billed_value, total_payments_received, outstanding_balance"
-          )
-          .order("total_billed_value", { ascending: false })
-          .limit(15),
-        this.supabase
-          .from("retailers")
-          .select("id, owner_name, area, has_pending_payment_block, approval_status")
-          .limit(500),
-      ]);
+    let dailyViewReq = this.supabase
+      .from("v_daily_revenue_summary")
+      .select("order_day, order_count, gross_billed, collected_revenue, pending_cod")
+      .order("order_day", { ascending: true })
+      .limit(60);
+
+    if (istStartDay) {
+      dailyViewReq = dailyViewReq.gte("order_day", istStartDay);
+    }
+
+    const [
+      ordersRes,
+      dailyViewRes,
+      topProdRes,
+      retailer360Res,
+      retailersRes,
+      productsRes,
+      bizInfoRes,
+    ] = await Promise.all([
+      ordersReq,
+      dailyViewReq,
+      this.supabase
+        .from("v_top_products_summary")
+        .select(
+          "product_id, product_name, pack_size, total_units_sold, total_revenue"
+        )
+        .order("total_revenue", { ascending: false })
+        .limit(10),
+      this.supabase
+        .from("v_retailer_360_summary")
+        .select(
+          "retailer_id, business_name, total_orders_count, total_billed_value, total_payments_received, outstanding_balance"
+        )
+        .order("total_billed_value", { ascending: false })
+        .limit(15),
+      this.supabase
+        .from("retailers")
+        .select(
+          "id, business_name, owner_name, area, has_pending_payment_block, approval_status"
+        )
+        .limit(500),
+      this.supabase
+        .from("products")
+        .select("id, stock_in_crates, is_available, is_active, categories(name_en)")
+        .limit(500),
+      this.supabase.rpc("get_public_business_info").maybeSingle(),
+    ]);
 
     if (ordersRes.error) throw new Error(ordersRes.error.message);
+    if (dailyViewRes.error) throw new Error(dailyViewRes.error.message);
+    if (topProdRes.error) throw new Error(topProdRes.error.message);
+    if (retailer360Res.error) throw new Error(retailer360Res.error.message);
+    if (retailersRes.error) throw new Error(retailersRes.error.message);
+    if (productsRes.error) throw new Error(productsRes.error.message);
 
     const orders = (ordersRes.data ?? []) as Array<{
       id: string;
+      retailer_id: string;
       order_status: string;
       payment_status: string;
       payment_method: string;
       total_payable: number | string;
       amount_paid: number | string;
       placed_at: string;
+      order_items?: Array<{
+        product_id: string;
+        product_name_snapshot: string;
+        pack_size_snapshot: string;
+        quantity: number;
+        line_total: number | string;
+      }>;
     }>;
 
     const nonCancelled = orders.filter((o) => o.order_status !== "CANCELLED");
@@ -166,7 +204,7 @@ export class SupabaseReportsRepository {
       const paid = Number(o.amount_paid ?? 0);
       totalOrderValue += total;
       totalPaymentsCollected += paid;
-      if (o.payment_method === "RAZORPAY") upiPaymentsTotal += paid;
+      if (o.payment_method !== "COD") upiPaymentsTotal += paid;
       else codPaymentsTotal += paid;
       if (o.payment_status !== "PAID") {
         totalPendingBalance += Math.max(0, total - paid);
@@ -272,24 +310,37 @@ export class SupabaseReportsRepository {
       monthlyMap.set(monthKey, existing);
     }
 
-    const topProducts: TopProductAnalytics[] = (topProdRes.data ?? []).map(
-      (p) => {
-        const r = p as Record<string, unknown>;
-        return {
-          productId: String(r.product_id),
-          productName: String(r.product_name ?? "Product"),
-          category: "Dairy",
-          packSize: String(r.pack_size ?? ""),
-          unitsSold: Number(r.total_units_sold ?? 0),
-          totalRevenue: Number(r.total_revenue ?? 0),
-          stockStatus: "ACTIVE",
-        };
-      }
-    );
+    const productMeta = new Map<
+      string,
+      { category: string; stockStatus: string }
+    >();
+    for (const p of productsRes.data ?? []) {
+      const row = p as {
+        id: string;
+        stock_in_crates: number;
+        is_available: boolean;
+        is_active: boolean;
+        categories?: { name_en?: string } | Array<{ name_en?: string }> | null;
+      };
+      const cat = Array.isArray(row.categories)
+        ? row.categories[0]
+        : row.categories;
+      const stockStatus = !row.is_active
+        ? "INACTIVE"
+        : !row.is_available
+          ? "UNAVAILABLE"
+          : row.stock_in_crates > 0
+            ? `${row.stock_in_crates} Crates`
+            : "ACTIVE";
+      productMeta.set(String(row.id), {
+        category: cat?.name_en?.trim() || "Uncategorized",
+        stockStatus,
+      });
+    }
 
     const retailerMeta = new Map<
       string,
-      { ownerName: string; area: string; hasBlock: boolean }
+      { businessName: string; ownerName: string; area: string; hasBlock: boolean }
     >();
     let blockedRetailersCount = 0;
     for (const r of retailersRes.data ?? []) {
@@ -299,14 +350,88 @@ export class SupabaseReportsRepository {
         blockedRetailersCount += 1;
       }
       retailerMeta.set(String(row.id), {
+        businessName: String(row.business_name ?? "Retailer"),
         ownerName: String(row.owner_name ?? ""),
         area: String(row.area ?? ""),
         hasBlock,
       });
     }
 
-    const topRetailers: TopRetailerAnalytics[] = (retailer360Res.data ?? []).map(
-      (r) => {
+    let topProducts: TopProductAnalytics[];
+    let topRetailers: TopRetailerAnalytics[];
+
+    if (fromIso) {
+      const prodAgg = new Map<string, TopProductAnalytics>();
+      const retAgg = new Map<string, TopRetailerAnalytics>();
+
+      for (const o of nonCancelled) {
+        const billed = Number(o.total_payable ?? 0);
+        const paid = Number(o.amount_paid ?? 0);
+        const due =
+          o.payment_status !== "PAID" ? Math.max(0, billed - paid) : 0;
+        const rMeta = retailerMeta.get(String(o.retailer_id));
+        const existingRet = retAgg.get(String(o.retailer_id)) ?? {
+          retailerId: String(o.retailer_id),
+          shopName: rMeta?.businessName ?? "Retailer",
+          ownerName: rMeta?.ownerName ?? "",
+          area: rMeta?.area ?? "",
+          orderCount: 0,
+          totalBilledValue: 0,
+          totalPaid: 0,
+          pendingBalance: 0,
+          settlementRate: 100,
+        };
+        existingRet.orderCount += 1;
+        existingRet.totalBilledValue += billed;
+        existingRet.totalPaid += paid;
+        existingRet.pendingBalance += due;
+        existingRet.settlementRate =
+          existingRet.totalBilledValue > 0
+            ? Math.round(
+                (existingRet.totalPaid / existingRet.totalBilledValue) * 100
+              )
+            : 100;
+        retAgg.set(String(o.retailer_id), existingRet);
+
+        for (const it of o.order_items ?? []) {
+          const pMeta = productMeta.get(String(it.product_id));
+          const existingProd = prodAgg.get(String(it.product_id)) ?? {
+            productId: String(it.product_id),
+            productName: String(it.product_name_snapshot ?? "Product"),
+            category: pMeta?.category ?? "Uncategorized",
+            packSize: String(it.pack_size_snapshot ?? ""),
+            unitsSold: 0,
+            totalRevenue: 0,
+            stockStatus: pMeta?.stockStatus ?? "ACTIVE",
+          };
+          existingProd.unitsSold += Number(it.quantity ?? 0);
+          existingProd.totalRevenue += Number(it.line_total ?? 0);
+          prodAgg.set(String(it.product_id), existingProd);
+        }
+      }
+
+      topProducts = Array.from(prodAgg.values())
+        .sort((a, b) => b.totalRevenue - a.totalRevenue)
+        .slice(0, 10);
+      topRetailers = Array.from(retAgg.values())
+        .sort((a, b) => b.totalBilledValue - a.totalBilledValue)
+        .slice(0, 15);
+    } else {
+      topProducts = (topProdRes.data ?? []).map((p) => {
+        const r = p as Record<string, unknown>;
+        const pMeta = productMeta.get(String(r.product_id));
+        return {
+          productId: String(r.product_id),
+          productName: String(r.product_name ?? "Product"),
+          category: pMeta?.category ?? "Uncategorized",
+          packSize: String(r.pack_size ?? ""),
+          unitsSold: Number(r.total_units_sold ?? 0),
+          totalRevenue: Number(r.total_revenue ?? 0),
+          stockStatus: pMeta?.stockStatus ?? "ACTIVE",
+        };
+      });
+
+      topRetailers = (retailer360Res.data ?? []).map((r) => {
         const row = r as Record<string, unknown>;
         const billed = Number(row.total_billed_value ?? 0);
         const paid = Number(row.total_payments_received ?? 0);
@@ -322,11 +447,23 @@ export class SupabaseReportsRepository {
           pendingBalance: Number(row.outstanding_balance ?? 0),
           settlementRate: billed > 0 ? Math.round((paid / billed) * 100) : 100,
         };
-      }
-    );
+      });
+    }
+
+    const biz = (bizInfoRes.data ?? {}) as {
+      firm_name?: string;
+      fssai_license_number?: string;
+    };
+    const rawFssai = (biz.fssai_license_number ?? "").trim();
+    const cleanedFssai =
+      rawFssai && rawFssai.toUpperCase() !== "PENDING_CONFIGURATION"
+        ? rawFssai
+        : undefined;
 
     return {
       dateRange,
+      firmName: biz.firm_name?.trim() || "YOG MILK",
+      fssaiNumber: cleanedFssai,
       totalOrderVolume: nonCancelled.length,
       totalOrderValue,
       totalPaymentsCollected,

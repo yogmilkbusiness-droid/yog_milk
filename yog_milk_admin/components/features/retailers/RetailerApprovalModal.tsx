@@ -30,6 +30,12 @@ interface RetailerApprovalModalProps {
   onApprove: (slot: string) => void | Promise<void>;
 }
 
+const DEFAULT_APPROVAL_SLOTS = [
+  "Dawn Slot (05:00 – 06:30 AM)",
+  "Dawn Slot (05:30 – 07:00 AM)",
+  "Early Morning (06:30 – 08:00 AM)",
+];
+
 export function RetailerApprovalModal({
   retailer,
   isOpen,
@@ -37,19 +43,24 @@ export function RetailerApprovalModal({
   onApprove,
 }: RetailerApprovalModalProps) {
   const [selectedSlot, setSelectedSlot] = useState(
-    retailer.deliverySlot || "Dawn Slot (05:30 – 07:00 AM)"
+    retailer.deliverySlot || DEFAULT_APPROVAL_SLOTS[1]
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setSelectedSlot(retailer.deliverySlot || "Dawn Slot (05:30 – 07:00 AM)");
+      setSelectedSlot(retailer.deliverySlot || DEFAULT_APPROVAL_SLOTS[1]);
       setLocalError(null);
     }
   }, [isOpen, retailer.deliverySlot]);
 
   if (!isOpen) return null;
+
+  const slotOptions =
+    selectedSlot && !DEFAULT_APPROVAL_SLOTS.includes(selectedSlot)
+      ? [selectedSlot, ...DEFAULT_APPROVAL_SLOTS]
+      : DEFAULT_APPROVAL_SLOTS;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,7 +144,7 @@ export function RetailerApprovalModal({
                 </div>
                 <div>
                   <span className="text-[10px] text-muted-foreground block">Est. Daily Milk</span>
-                  <span className="font-bold text-primary">{retailer.dailyMilkDemandLiters || 40} Liters / day</span>
+                  <span className="font-bold text-primary">{retailer.dailyMilkDemandLiters ?? 0} Liters / day</span>
                 </div>
               </div>
             </div>
@@ -170,7 +181,7 @@ export function RetailerApprovalModal({
                 ))
               ) : (
                 <div className="p-3 rounded-xl border border-dashed border-dairy-subtle text-xs text-muted-foreground text-center">
-                  Standard FSSAI and Storefront photographs recorded in applicant file.
+                  No verification documents uploaded yet.
                 </div>
               )}
             </div>
@@ -187,9 +198,11 @@ export function RetailerApprovalModal({
                 onChange={(e) => setSelectedSlot(e.target.value)}
                 className="w-full text-xs rounded-xl px-3 py-2.5 bg-dairy-surface-low border border-dairy-subtle focus:bg-white focus:border-primary outline-none font-medium"
               >
-                <option>Dawn Slot (05:00 – 06:30 AM)</option>
-                <option>Dawn Slot (05:30 – 07:00 AM)</option>
-                <option>Early Morning (06:30 – 08:00 AM)</option>
+                {slotOptions.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
               </select>
             </div>
 

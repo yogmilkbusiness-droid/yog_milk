@@ -39,6 +39,8 @@ export interface TopRetailerAnalytics {
 
 export interface OperationsAnalyticsSummary {
   dateRange: "TODAY" | "LAST_7_DAYS" | "CURRENT_MONTH" | "ALL_TIME";
+  firmName?: string;
+  fssaiNumber?: string;
   totalOrderVolume: number;
   totalOrderValue: number;
   totalPaymentsCollected: number;

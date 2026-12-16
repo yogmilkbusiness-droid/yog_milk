@@ -24,6 +24,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { Order, OrderStatus, DeliveryStatus } from "@/lib/contracts/order";
+import { useAdminAuth } from "@/components/auth/AuthContext";
 import { formatCurrency, cn } from "@/lib/utils";
 
 interface OrderDetailStatusDialogProps {
@@ -47,6 +48,7 @@ export function OrderDetailStatusDialog({
   canTransition,
   isMutating = false,
 }: OrderDetailStatusDialogProps) {
+  const { user } = useAdminAuth();
   // Sensitive action confirmation state
   const [confirmModal, setConfirmModal] = useState<{
     type: "CANCEL" | "FAIL_DELIVERY" | "CONFIRM_DELIVERY";
@@ -142,7 +144,7 @@ export function OrderDetailStatusDialog({
         actionLabel: "Confirm Cancellation",
         actionColor: "bg-red-600 hover:bg-red-700 text-white",
       });
-      setReasonInput("Cancelled before dawn dispatch upon request.");
+      setReasonInput("");
       return;
     }
 
@@ -155,7 +157,7 @@ export function OrderDetailStatusDialog({
         actionLabel: "Log Exception",
         actionColor: "bg-amber-600 hover:bg-amber-700 text-white",
       });
-      setReasonInput("Customer outlet closed / shutter down at dawn.");
+      setReasonInput("");
       return;
     }
 
@@ -168,7 +170,7 @@ export function OrderDetailStatusDialog({
         actionLabel: "Confirm Delivery",
         actionColor: "bg-emerald-700 hover:bg-emerald-800 text-white",
       });
-      setReasonInput("Delivered at doorstep. Returnable crates received.");
+      setReasonInput("");
       return;
     }
 
@@ -333,7 +335,13 @@ export function OrderDetailStatusDialog({
                 <div className="flex items-center justify-between font-mono text-sm mb-1">
                   <span className="text-muted-foreground text-xs font-sans">Settlement:</span>
                   <strong className="text-dairy-dark">
-                    {order.paymentMethod === "COD" ? "Cash on Delivery (COD)" : "Online (Razorpay)"}
+                    {order.paymentMethod === "COD"
+                      ? "Cash on Delivery (COD)"
+                      : order.paymentMethod === "UPI"
+                        ? "UPI Transfer"
+                        : order.paymentMethod === "BANK_TRANSFER"
+                          ? "Bank Transfer"
+                          : "Online (Razorpay)"}
                   </strong>
                 </div>
                 <div className="flex items-center justify-between font-mono text-sm mb-3">
@@ -598,20 +606,24 @@ export function OrderDetailStatusDialog({
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Consignment:</span>
                     <span className="font-mono font-bold text-secondary">
-                      {order.consignmentId || "YMD-2026-PENDING"}
+                      {order.consignmentId || "Not Assigned"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Scheduled Window:</span>
-                    <span className="font-medium text-dairy-dark">{order.scheduledSlot || "Dawn 05:30 – 07:00 AM"}</span>
+                    <span className="font-medium text-dairy-dark">{order.scheduledSlot || "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Insulated Crate Volume:</span>
-                    <span className="font-bold text-dairy-dark">{order.crateCount || 3} Crates</span>
+                    <span className="font-bold text-dairy-dark">{order.crateCount ?? 0} Crates</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Chiller Van Telemetry:</span>
-                    <span className="text-emerald-700 font-bold">{order.coldBoxTemp || "3.8°C Nominal"}</span>
+                    {order.coldBoxTemp ? (
+                      <span className="text-emerald-700 font-bold">{order.coldBoxTemp}</span>
+                    ) : (
+                      <span className="text-muted-foreground font-medium">Not recorded</span>
+                    )}
                   </div>
                 </div>
 
@@ -648,7 +660,7 @@ export function OrderDetailStatusDialog({
         {/* Modal Footer */}
         <div className="px-6 py-3 bg-dairy-surface-low border-t border-dairy-subtle flex items-center justify-between shrink-0">
           <div className="text-[11px] text-muted-foreground">
-            Yog Milk Master Admin · Session User: <strong>Vikram Mehta (Operations Lead)</strong>
+            Yog Milk Master Admin · Session User: <strong>{user.name} ({user.roleLabel})</strong>
           </div>
           <button
             onClick={onClose}

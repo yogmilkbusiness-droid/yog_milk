@@ -159,9 +159,9 @@ function mapDeliveryRow(row: DeliveryRow): LiveDeliveryConsignment {
     area: retailer?.area ?? "",
     driverName: row.driver_name ?? "",
     driverPhone: row.driver_phone ?? "",
-    commonVanInfo: row.common_van_info || "Yog Milk Delivery Van",
-    cratesCount: cratesCount > 0 ? cratesCount : 1,
-    itemsSummary: itemsSummary || "Dairy Assortment",
+    commonVanInfo: row.common_van_info || "",
+    cratesCount: cratesCount > 0 ? cratesCount : 0,
+    itemsSummary: itemsSummary || "No line items",
     orderTotal: Number(order?.total_payable) || 0,
     paymentMethod: order?.payment_method ?? "COD",
     deliveryStatus: row.delivery_status,
@@ -177,6 +177,33 @@ function mapDeliveryRow(row: DeliveryRow): LiveDeliveryConsignment {
 
 export class SupabaseDeliveriesRepository {
   constructor(private readonly supabase: SupabaseClient) {}
+
+  async getRecentDrivers(): Promise<
+    Array<{ name: string; phone: string; vanInfo: string }>
+  > {
+    const { data, error } = await this.supabase
+      .from("deliveries")
+      .select("driver_name, driver_phone, common_van_info, updated_at")
+      .not("driver_name", "is", null)
+      .order("updated_at", { ascending: false })
+      .limit(50);
+
+    if (error) throw new Error(error.message);
+
+    const seen = new Set<string>();
+    const drivers: Array<{ name: string; phone: string; vanInfo: string }> = [];
+    for (const row of data ?? []) {
+      const name = String(row.driver_name ?? "").trim();
+      const phone = String(row.driver_phone ?? "").trim();
+      const vanInfo = String(row.common_van_info ?? "").trim();
+      if (!name) continue;
+      const key = `${name.toLowerCase()}|${phone}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      drivers.push({ name, phone, vanInfo });
+    }
+    return drivers;
+  }
 
   async listDeliveries(query: DeliveryListQuery): Promise<DeliveryListResult> {
     const cleanSearch = query.search?.trim() ?? "";
@@ -258,6 +285,7 @@ export class SupabaseDeliveriesRepository {
     ]);
 
     if (delivRes.error) throw new Error(delivRes.error.message);
+    if (statsRes.error) throw new Error(statsRes.error.message);
 
     const stats: DeliveryDashboardStats = {
       total: 0,

@@ -19,13 +19,20 @@ type FilterTab = "ALL" | "AWAITING" | "PROCESSING" | "OUT_FOR_DELIVERY" | "DELIV
 export function RecentOrdersWidget() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("ALL");
   const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
+    setErrorMsg(null);
     try {
       const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
       setOrders(await repo.getRecentOrders());
-    } catch {
-      // Preserve last rendered list on transient error
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to load recent orders."
+      );
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -112,7 +119,26 @@ export function RecentOrdersWidget() {
             </tr>
           </thead>
           <tbody className="divide-y divide-dairy-subtle/70">
-            {filteredOrders.map((order) => {
+            {isLoading ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-muted-foreground">
+                  Loading recent orders...
+                </td>
+              </tr>
+            ) : errorMsg ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-rose-700">
+                  {errorMsg}
+                </td>
+              </tr>
+            ) : filteredOrders.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-muted-foreground">
+                  No orders found for this filter.
+                </td>
+              </tr>
+            ) : (
+            filteredOrders.map((order) => {
               // Order status badge variant
               let orderVariant: "placed" | "confirmed" | "processing" | "ready" | "outForDelivery" | "delivered" | "cancelled" = "placed";
               if (order.orderStatus === "CONFIRMED") orderVariant = "confirmed";
@@ -219,7 +245,7 @@ export function RecentOrdersWidget() {
                   </td>
                 </tr>
               );
-            })}
+            }))}
           </tbody>
         </table>
       </div>

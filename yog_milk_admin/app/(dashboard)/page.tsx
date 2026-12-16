@@ -27,9 +27,9 @@ import { downloadCsvFile } from "@/lib/utils/export";
 import { formatCurrency, cn } from "@/lib/utils";
 
 const EMPTY_METRICS: LiveDashboardMetrics = {
-  hubName: "Central Hub",
+  hubName: "—",
   ordersInRange: 0,
-  ordersDeltaLabel: "Today (IST)",
+  ordersDeltaLabel: "—",
   awaitingActionCount: 0,
   processingCount: 0,
   deliveriesDueCount: 0,
@@ -50,21 +50,29 @@ const EMPTY_METRICS: LiveDashboardMetrics = {
 };
 
 export default function DashboardOverviewPage() {
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedRange, setSelectedRange] = useState<DashboardDateRange>("ALL_ORDERS");
   const [metrics, setMetrics] = useState<LiveDashboardMetrics>(EMPTY_METRICS);
   const [exportRows, setExportRows] = useState<(string | number | null)[][]>([]);
   const [lastSyncedLabel, setLastSyncedLabel] = useState("Live");
 
   const loadDashboard = useCallback(async () => {
+    setLoadError(null);
     try {
       const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
       const res = await repo.getOverview(selectedRange);
       setMetrics(res.metrics);
       setExportRows(res.exportRows);
       setLastSyncedLabel("Live");
-    } catch {
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Unable to load dashboard metrics from Supabase."
+      );
       setLastSyncedLabel("Sync error");
+    } finally {
+      setIsInitialLoading(false);
     }
   }, [selectedRange]);
 
@@ -143,9 +151,35 @@ export default function DashboardOverviewPage() {
         }
       />
 
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* ===================================================================== */}
       {/* OPERATIONAL PIPELINE (6 Uniform Cards)                                */}
       {/* ===================================================================== */}
+      {isInitialLoading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-28 rounded-2xl bg-white border border-dairy-subtle animate-pulse"
+            />
+          ))}
+        </div>
+      ) : (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch">
         {/* Metric 1: Orders */}
         <div className="bg-white p-4 rounded-2xl border border-dairy-subtle shadow-xs h-full flex flex-col justify-between">
@@ -228,6 +262,7 @@ export default function DashboardOverviewPage() {
           </span>
         </div>
       </div>
+      )}
 
       {/* ===================================================================== */}
       {/* FINANCIAL SEPARATION: ORDERS vs COLLECTED vs PENDING COD              */}
@@ -349,7 +384,7 @@ export default function DashboardOverviewPage() {
       {/* ===================================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-8">
-          <DashboardCharts />
+          <DashboardCharts range={selectedRange} />
         </div>
 
         <div className="lg:col-span-4">

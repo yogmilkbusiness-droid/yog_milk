@@ -153,6 +153,11 @@ export function NotificationPanel() {
           {/* List Content */}
           <div className="max-h-[380px] overflow-y-auto divide-y divide-dairy-subtle/80">
             {activeTab === "alerts" ? (
+              notifications.length === 0 ? (
+                <div className="p-6 text-center text-xs text-muted-foreground">
+                  No notifications recorded in Supabase yet.
+                </div>
+              ) : (
               notifications.slice(0, 12).map((notif) => {
                 const isUrgent = notif.priority === "URGENT" || notif.priority === "HIGH";
                 const isPayment = notif.category === "PAYMENTS";
@@ -240,7 +245,7 @@ export function NotificationPanel() {
                     </div>
                   </div>
                 );
-              })
+              }))
             ) : (
               <div className="p-6 text-center text-xs text-muted-foreground space-y-2">
                 <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">

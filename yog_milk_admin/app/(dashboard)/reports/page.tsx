@@ -18,6 +18,8 @@ import {
   Layers,
   ShieldCheck,
   Package,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { PageHeading } from "@/components/layout/PageHeading";
 import { OperationsAnalyticsSummary } from "@/lib/contracts/analytics";
@@ -31,6 +33,7 @@ import { formatCurrency, cn } from "@/lib/utils";
 export default function ReportsAnalyticsPage() {
   const [analytics, setAnalytics] = useState<OperationsAnalyticsSummary | null>(null);
   const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Date Range filter
   const [dateRange, setDateRange] = useState<"TODAY" | "LAST_7_DAYS" | "CURRENT_MONTH" | "ALL_TIME">("CURRENT_MONTH");
@@ -45,12 +48,16 @@ export default function ReportsAnalyticsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const loadAnalytics = useCallback(async () => {
+    setLoadError(null);
     try {
       const repo = new SupabaseReportsRepository(createSupabaseBrowserClient());
       const data = await repo.getOperationsAnalytics(dateRange);
       setAnalytics(data);
       setIsClientLoaded(true);
-    } catch {
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Unable to load operational analytics from Supabase."
+      );
       setIsClientLoaded(true);
     }
   }, [dateRange]);
@@ -84,15 +91,18 @@ export default function ReportsAnalyticsPage() {
   // Export Audited PDF Handler (Simulated Download)
   const handleExportPdf = () => {
     if (!analytics) return;
+    const fssaiLine = analytics.fssaiNumber
+      ? `                 FSSAI Central License #${analytics.fssaiNumber}`
+      : "                 FSSAI Registration: Pending Configuration";
     const summaryText = `
 ========================================================================
-                      YOG MILK DIRECT AGRO FARMS
+                      ${analytics.firmName || "YOG MILK"} DIRECT AGRO FARMS
              AUDITED OPERATIONS & NON-GST COMMODITY REPORT
-                 FSSAI Central License #11524022000189
+${fssaiLine}
 ========================================================================
 Date Range: ${dateRange}
 Report Generated: ${new Date().toLocaleString()}
-Status: VALIDATED AGAINST IMMUTABLE PRODUCTION AUDIT LOG
+Status: VALIDATED AGAINST SUPABASE PRODUCTION DATA
 ------------------------------------------------------------------------
 
 1. FINANCIAL REALIZATION & VOLUMES:
@@ -128,7 +138,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
     showToast("Audited Operations Report summary exported");
   };
 
-  if (!isClientLoaded || !analytics) {
+  if (!isClientLoaded) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-dairy-surface-high animate-pulse rounded-lg" />
@@ -136,6 +146,28 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
           <div className="h-44 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
           <div className="h-44 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
           <div className="h-44 bg-white border border-dairy-subtle animate-pulse rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError || !analytics) {
+    return (
+      <div className="space-y-6">
+        <PageHeading title="Reports" />
+        <div className="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <span>{loadError || "Unable to load analytics data."}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadAnalytics()}
+            className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 shrink-0"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Retry</span>
+          </button>
         </div>
       </div>
     );
@@ -454,7 +486,14 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {activeTrendData.map((row) => {
+                {activeTrendData.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-slate-500">
+                      No revenue or collection trends recorded for the selected period.
+                    </td>
+                  </tr>
+                ) : (
+                activeTrendData.map((row) => {
                   const rate =
                     row.orderValue > 0
                       ? Math.round((row.paymentsCollected / row.orderValue) * 100)
@@ -488,7 +527,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                       </td>
                     </tr>
                   );
-                })}
+                }))}
               </tbody>
             </table>
           </div>
@@ -519,7 +558,14 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {analytics.topProducts.map((p) => (
+                {analytics.topProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-slate-500">
+                      No product sales recorded for the selected period.
+                    </td>
+                  </tr>
+                ) : (
+                analytics.topProducts.map((p) => (
                   <tr key={p.productId} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-slate-900">{p.productName}</td>
                     <td className="py-3.5 px-4 text-slate-600">{p.category}</td>
@@ -536,7 +582,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                       </span>
                     </td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
@@ -569,7 +615,14 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {analytics.topRetailers.map((r) => (
+                {analytics.topRetailers.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-10 text-center text-slate-500">
+                      No retailer orders recorded for the selected period.
+                    </td>
+                  </tr>
+                ) : (
+                analytics.topRetailers.map((r) => (
                   <tr key={r.retailerId} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-slate-900">{r.shopName}</td>
                     <td className="py-3.5 px-4 text-slate-600">{r.ownerName}</td>
@@ -597,7 +650,7 @@ NOTE: Pure agricultural dairy products. Non-GST commercial operations.
                       </span>
                     </td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>

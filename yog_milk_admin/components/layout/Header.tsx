@@ -155,7 +155,8 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const isGateOpen = gateStatus ? gateStatus.isOpen : true;
+  const hasGateStatus = Boolean(gateStatus) && !scheduleLoadFailed;
+  const isGateOpen = gateStatus?.isOpen ?? false;
 
   return (
     <header className="h-16 bg-white border-b border-dairy-subtle px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-sm">
@@ -269,22 +270,32 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
           title="Configure ordering schedule & holiday closures"
           className={cn(
             "hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border transition-colors shadow-xs text-xs font-medium",
-            isGateOpen
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-              : "bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100"
+            !hasGateStatus
+              ? "bg-dairy-surface-low border-dairy-subtle text-muted-foreground hover:bg-dairy-surface"
+              : isGateOpen
+                ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+                : "bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100"
           )}
         >
           <span className="relative flex h-2.5 w-2.5">
             <span
               className={cn(
                 "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
-                isGateOpen ? "bg-emerald-500" : "bg-rose-500"
+                !hasGateStatus
+                  ? "bg-slate-400"
+                  : isGateOpen
+                    ? "bg-emerald-500"
+                    : "bg-rose-500"
               )}
             />
             <span
               className={cn(
                 "relative inline-flex rounded-full h-2.5 w-2.5",
-                isGateOpen ? "bg-emerald-600" : "bg-rose-600"
+                !hasGateStatus
+                  ? "bg-slate-500"
+                  : isGateOpen
+                    ? "bg-emerald-600"
+                    : "bg-rose-600"
               )}
             />
           </span>
@@ -305,7 +316,7 @@ export function Header({ onToggleMobileSidebar }: HeaderProps) {
         {/* IST Clock */}
         <div className="hidden 2xl:flex items-center gap-1.5 text-xs text-muted-foreground font-sans tabular-nums bg-dairy-surface-low px-3 py-1.5 rounded-xl border border-dairy-subtle">
           <Clock className="h-3.5 w-3.5 text-primary" />
-          <span>{time || "05:00:00 PM"} IST</span>
+          <span>{time || "--:--:--"} IST</span>
         </div>
 
         <div className="h-5 w-px bg-dairy-subtle hidden sm:block" />

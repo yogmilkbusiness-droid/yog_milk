@@ -3,27 +3,39 @@
 import { useCallback, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
+  DashboardDateRange,
   LiveHourlyIntakePoint,
   LiveStatusSegment,
   SupabaseDashboardRepository,
 } from "@/lib/repositories/dashboard-repository";
 import { cn } from "@/lib/utils";
 
-export function DashboardCharts() {
+export function DashboardCharts({
+  range = "ALL_ORDERS",
+}: {
+  range?: DashboardDateRange;
+}) {
   const [hoveredHour, setHoveredHour] = useState<string | null>(null);
   const [hourlyCurve, setHourlyCurve] = useState<LiveHourlyIntakePoint[]>([]);
   const [statusDist, setStatusDist] = useState<LiveStatusSegment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadCharts = useCallback(async () => {
+    setErrorMsg(null);
     try {
       const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
-      const res = await repo.getChartsData();
+      const res = await repo.getChartsData(range);
       setHourlyCurve(res.hourlyCurve);
       setStatusDist(res.statusDist);
-    } catch {
-      // Preserve last rendered chart data on transient error
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to load chart metrics."
+      );
+    } finally {
+      setIsLoading(false);
     }
-  }, []);
+  }, [range]);
 
   useEffect(() => {
     void loadCharts();
@@ -60,11 +72,29 @@ export function DashboardCharts() {
 
       {/* Stylized Bar Curve with Tabular Hours */}
       <div className="mt-6">
+        {isLoading ? (
+          <div className="h-48 sm:h-56 rounded-xl bg-dairy-surface-low animate-pulse" />
+        ) : errorMsg ? (
+          <div className="h-48 sm:h-56 rounded-xl bg-rose-50 border border-rose-200 p-4 flex flex-col items-center justify-center text-center gap-2 text-xs text-rose-800">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => void loadCharts()}
+              className="px-3 py-1 rounded-lg bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100"
+            >
+              Retry
+            </button>
+          </div>
+        ) : totalOrders === 0 ? (
+          <div className="h-48 sm:h-56 rounded-xl bg-dairy-surface-low/60 border border-dairy-subtle p-4 flex items-center justify-center text-center text-xs text-muted-foreground">
+            No orders recorded for the selected time range.
+          </div>
+        ) : (
         <div className="h-48 sm:h-56 flex items-end gap-2 sm:gap-4 px-2 pb-2 border-b border-dairy-subtle">
           {hourlyCurve.map((item) => {
             const isDawn = item.dawnDispatch > 0;
-            const value = isDawn ? item.dawnDispatch : item.afternoonIntake;
-            const heightPercent = Math.max(12, Math.round((value / maxHourly) * 100));
+            const value = item.dawnDispatch + item.afternoonIntake;
+            const heightPercent = value > 0 ? Math.max(10, Math.round((value / maxHourly) * 100)) : 3;
             const isHovered = hoveredHour === item.time;
 
             return (
@@ -72,7 +102,7 @@ export function DashboardCharts() {
                 key={item.time}
                 onMouseEnter={() => setHoveredHour(item.time)}
                 onMouseLeave={() => setHoveredHour(null)}
-                className="flex-1 flex flex-col items-center gap-2 group cursor-pointer relative"
+                className="flex-1 flex flex-col items-center gap-2 group cursor-pointer relative h-full justify-end"
               >
                 {/* Bar */}
                 <div
@@ -82,14 +112,16 @@ export function DashboardCharts() {
                   <div
                     className={cn(
                       "w-full h-full rounded-t-md transition-colors",
-                      isDawn
-                        ? item.highlight
-                          ? "bg-primary group-hover:bg-primary-container"
-                          : "bg-primary/80 group-hover:bg-primary"
-                        : "bg-secondary/70 group-hover:bg-secondary"
+                      value === 0
+                        ? "bg-dairy-subtle/60"
+                        : isDawn
+                          ? item.highlight
+                            ? "bg-primary group-hover:bg-primary-container"
+                            : "bg-primary/80 group-hover:bg-primary"
+                          : "bg-secondary/70 group-hover:bg-secondary"
                     )}
                   >
-                    {item.highlight && (
+                    {value > 0 && item.highlight && (
                       <div className="w-full h-1.5 bg-secondary rounded-t" />
                     )}
                   </div>
@@ -120,6 +152,7 @@ export function DashboardCharts() {
             );
           })}
         </div>
+        )}
 
         {/* Status Distribution Progress Bar */}
         <div className="mt-5 pt-4 border-t border-dairy-subtle">
