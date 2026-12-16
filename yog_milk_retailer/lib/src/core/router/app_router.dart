@@ -29,7 +29,6 @@ import '../../features/orders/order_success_screen.dart';
 import '../../features/orders/orders_list_screen.dart';
 import '../../features/payments/payment_history_screen.dart';
 import '../../features/purchases/purchases_screen.dart';
-import '../../features/splash/splash_screen.dart';
 import '../mock_engine/auth_controller.dart';
 
 class _RouterAuthRefreshNotifier extends ChangeNotifier {
@@ -65,6 +64,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       final isPublicOrAuthRoute = publicAuthRoutes.contains(loc);
 
+      if (loc == '/') {
+        if (auth.isLoading) return null;
+        if (auth.isAuthenticated || auth.isWaitingApproval) {
+          return '/home';
+        }
+        if (auth.isOnHold) {
+          return '/account-status';
+        }
+        if (auth.needsRegistration) {
+          return '/complete-profile';
+        }
+        return '/onboarding';
+      }
+
       if (loc == '/approval-pending') {
         if (auth.isAuthenticated || auth.status == AuthStatus.pendingApproval) {
           return '/home';
@@ -96,7 +109,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         name: 'splash',
-        builder: (context, state) => const SplashScreen(),
+        builder: (context, state) => const SizedBox.shrink(),
       ),
       GoRoute(
         path: '/onboarding',

@@ -10,6 +10,7 @@ import 'src/core/mock_engine/mock_schedule_repository.dart';
 import 'src/core/mock_engine/notification_controller.dart';
 import 'src/core/notifications/fcm_service.dart';
 import 'src/core/router/app_router.dart';
+import 'src/features/splash/splash_screen.dart';
 
 /// Root application widget for Yog Milk Retailer Android App.
 class YogMilkRetailerApp extends ConsumerStatefulWidget {
@@ -97,6 +98,12 @@ class _YogMilkRetailerAppState extends ConsumerState<YogMilkRetailerApp>
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) {
+        return SplashUncover(
+          home: child ?? const SizedBox.shrink(),
+          splash: const SplashScreen(),
+        );
+      },
     );
   }
 }
