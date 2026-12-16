@@ -218,6 +218,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildDawnSlotRibbon() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -478,7 +479,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               boxShadow: _selectedPaymentMethod == 'ONLINE'
                   ? const [
                       BoxShadow(
-                        color: Color(0x14128F83),
+                        color: Color(0x1414244D),
                         blurRadius: 10,
                         offset: Offset(0, 3),
                       ),
@@ -595,7 +596,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               boxShadow: _selectedPaymentMethod == 'COD'
                   ? const [
                       BoxShadow(
-                        color: Color(0x14128F83),
+                        color: Color(0x1414244D),
                         blurRadius: 10,
                         offset: Offset(0, 3),
                       ),

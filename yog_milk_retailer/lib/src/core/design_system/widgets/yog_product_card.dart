@@ -96,13 +96,13 @@ class YogProductCard extends StatelessWidget {
                                 vertical: AppSpacing.xxs,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.surfaceContainerHigh,
+                                color: AppColors.statusWarningContainer,
                                 borderRadius: AppRadius.radiusPill,
                               ),
                               child: Text(
                                 packSize,
                                 style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.onPrimaryContainer,
+                                  color: AppColors.onStatusWarning,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -114,7 +114,7 @@ class YogProductCard extends StatelessWidget {
                                   vertical: AppSpacing.xxs,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.background,
+                                  color: AppColors.surface,
                                   borderRadius: AppRadius.radiusPill,
                                   border: Border.all(
                                     color: AppColors.borderSubtle,

@@ -9,9 +9,11 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/design_system/widgets/yog_bottom_navigation_bar.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/contracts/invoice_repository.dart';
 import '../../core/mock_engine/invoice_controller.dart';
 
@@ -81,6 +83,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final invoices = ref.watch(invoicesProvider);
+    final cartState = ref.watch(cartProvider);
     final meta = ref.watch(invoiceMetaProvider);
     final notifier = ref.read(invoicesProvider.notifier);
 
@@ -108,6 +111,23 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: YogBottomNavigationBar(
+        currentIndex: 3, // Invoices active
+        cartItemCount: cartState.itemCount,
+        onTap: (index) {
+          if (index == 0) {
+            context.go('/home');
+          } else if (index == 1) {
+            context.go('/catalog');
+          } else if (index == 2) {
+            context.go('/orders');
+          } else if (index == 3) {
+            // Already here
+          } else if (index == 4) {
+            context.go('/account');
+          }
+        },
+      ),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
