@@ -278,7 +278,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.titleMedium
                                             .copyWith(
-                                              color: AppColors.textPrimary,
+                                              fontSize: 22,
+                                              color: AppColors.brandOrange,
                                               fontWeight: FontWeight.w800,
                                             ),
                                       ),

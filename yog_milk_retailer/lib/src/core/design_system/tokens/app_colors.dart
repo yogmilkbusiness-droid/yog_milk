@@ -23,6 +23,7 @@ class AppColors {
   static const Color onSecondaryContainer = Color(0xFF0D1B3E);
 
   // Explicit Reference Palette Tokens
+  static const Color brandOrange = Color(0xFFFF7F26);
   static const Color accentGold = Color(0xFFE89C1E);
   static const Color amberGold = Color(0xFFF59E0B);
   static const Color amberGoldContainer = Color(0xFFFEF3C7);
@@ -30,8 +31,8 @@ class AppColors {
   static const Color slateNavy = Color(0xFF3A5075);
   static const Color paleNavyTint = Color(0xFFEEF2F6);
 
-  // Surface Cream (#FAF8F2) Screen Background & Base White Card Containers
-  static const Color background = Color(0xFFFAF8F2); // Screen Background (#FAF8F2)
+  // White (#FFFFFF) Screen Background & Base White Card Containers
+  static const Color background = Color(0xFFFFFFFF); // Screen Background (#FFFFFF)
   static const Color surfaceVedic = Color(0xFFFAF8F2); // Surface Cream
   static const Color surface = Color(0xFFFFFFFF); // Base White Card Container
   static const Color surfaceContainerLow = Color(0xFFFAF8F2); // Surface Cream

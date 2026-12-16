@@ -57,7 +57,7 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
           l10n.tr('Yog Milk'),
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: AppColors.brandOrange,
           ),
         ),
         actions: [

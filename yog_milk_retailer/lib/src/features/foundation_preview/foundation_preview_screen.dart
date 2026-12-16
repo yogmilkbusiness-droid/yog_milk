@@ -52,7 +52,7 @@ class _FoundationPreviewScreenState
               l10n.appTitle,
               style: AppTypography.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: AppColors.brandOrange,
                 letterSpacing: 0.5,
               ),
             ),

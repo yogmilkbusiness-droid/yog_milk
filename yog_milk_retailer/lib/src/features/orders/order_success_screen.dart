@@ -77,7 +77,7 @@ class OrderSuccessScreen extends ConsumerWidget {
           l10n.tr('Yog Milk'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: AppColors.brandOrange,
           ),
         ),
         actions: [

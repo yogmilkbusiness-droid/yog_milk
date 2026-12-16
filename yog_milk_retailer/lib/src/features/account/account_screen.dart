@@ -94,8 +94,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             Text(
               l10n.tr('Yog Milk'),
               style: AppTypography.titleLarge.copyWith(
+                fontSize: 22,
                 fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
+                color: AppColors.brandOrange,
                 letterSpacing: -0.3,
               ),
             ),
