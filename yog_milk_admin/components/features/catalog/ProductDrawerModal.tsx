@@ -42,10 +42,10 @@ export function ProductDrawerModal({
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [packSize, setPackSize] = useState("Pack of 20");
-  const [unit, setUnit] = useState("1L pouch");
-  const [unitsPerCrate, setUnitsPerCrate] = useState("20");
-  const [price, setPrice] = useState("85.00");
+  const [packSize, setPackSize] = useState("");
+  const [unit, setUnit] = useState("");
+  const [unitsPerCrate, setUnitsPerCrate] = useState("");
+  const [price, setPrice] = useState("");
   const [minimumQuantity, setMinimumQuantity] = useState("1");
   const [quantityIncrement, setQuantityIncrement] = useState("1");
   const [isAvailable, setIsAvailable] = useState(true);
@@ -90,18 +90,18 @@ export function ProductDrawerModal({
       setDescription("");
       setCategoryId(categories[0]?.id || "");
       setImageUrl("");
-      setPackSize("Pack of 20");
-      setUnit("1L pouch");
-      setUnitsPerCrate("20");
-      setPrice("85.00");
+      setPackSize("");
+      setUnit("");
+      setUnitsPerCrate("");
+      setPrice("");
       setMinimumQuantity("1");
       setQuantityIncrement("1");
       setIsAvailable(true);
       setIsActive(true);
-      setFatPercentage("4.8");
-      setSnfPercentage("8.8");
+      setFatPercentage("");
+      setSnfPercentage("");
       setBatchCode("");
-      setStorageCondition("Cold storage 3.8°C");
+      setStorageCondition("");
     }
   }, [product, categories, isOpen]);
 
@@ -420,6 +420,7 @@ export function ProductDrawerModal({
                     disabled={isSubmitting}
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
+                    placeholder="0.00"
                     className="w-full h-10 pl-7 pr-3 rounded-xl border border-dairy-subtle bg-white text-xs font-mono font-bold text-dairy-dark focus:border-primary outline-none"
                   />
                 </div>
@@ -436,6 +437,7 @@ export function ProductDrawerModal({
                   disabled={isSubmitting}
                   value={unitsPerCrate}
                   onChange={(e) => setUnitsPerCrate(e.target.value)}
+                  placeholder="e.g. 20"
                   className="w-full h-10 px-3 rounded-xl border border-dairy-subtle bg-white text-xs font-mono font-semibold text-dairy-dark focus:border-primary outline-none"
                 />
               </div>

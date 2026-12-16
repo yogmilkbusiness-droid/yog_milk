@@ -13,13 +13,20 @@ import { cn } from "@/lib/utils";
 
 export function OperationalAlertsWidget() {
   const [alerts, setAlerts] = useState<AdminNotification[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadAlerts = useCallback(async () => {
+    setErrorMsg(null);
     try {
       const service = new NotificationsService(createSupabaseBrowserClient());
       setAlerts(await service.listNotifications({ category: "ALL" }));
-    } catch {
-      // Ignore transient error
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to load operational alerts."
+      );
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -49,6 +56,16 @@ export function OperationalAlertsWidget() {
         </div>
 
         <div className="divide-y divide-dairy-subtle/80 mt-1">
+          {isLoading ? (
+            <p className="py-6 text-center text-xs text-muted-foreground">
+              Loading alerts...
+            </p>
+          ) : errorMsg ? (
+            <p className="py-6 text-center text-xs text-rose-700">
+              {errorMsg}
+            </p>
+          ) : (
+            <>
           {alerts.slice(0, 5).map((alert) => {
             const isUrgent = alert.priority === "URGENT" || alert.priority === "HIGH";
             const isWarning = alert.category === "PAYMENTS";
@@ -111,6 +128,8 @@ export function OperationalAlertsWidget() {
             <p className="py-6 text-center text-xs text-muted-foreground">
               No active operational alerts.
             </p>
+          )}
+            </>
           )}
         </div>
       </div>

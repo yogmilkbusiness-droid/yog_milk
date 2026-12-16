@@ -4,8 +4,15 @@ import { useState, useEffect } from "react";
 import { X, Truck, Check, MapPin, User, Phone } from "lucide-react";
 import { Order } from "@/lib/contracts/order";
 
+interface KnownDriverOption {
+  name: string;
+  phone: string;
+  vanInfo?: string;
+}
+
 interface DeliveryAssignModalProps {
   order: Order | null;
+  knownDrivers?: KnownDriverOption[];
   isOpen: boolean;
   onClose: () => void;
   onAssign: (
@@ -16,28 +23,23 @@ interface DeliveryAssignModalProps {
   ) => void;
 }
 
-const COMMON_DRIVERS = [
-  { name: "Santosh Jadhav", phone: "+91 98230 11223" },
-  { name: "Kishore Pawar", phone: "+91 98231 44556" },
-  { name: "Sachin Jadhav", phone: "+91 98232 77889" },
-];
-
 export function DeliveryAssignModal({
   order,
+  knownDrivers = [],
   isOpen,
   onClose,
   onAssign,
 }: DeliveryAssignModalProps) {
-  const [driverName, setDriverName] = useState("Santosh Jadhav");
-  const [driverPhone, setDriverPhone] = useState("+91 98230 11223");
-  const [commonVanInfo, setCommonVanInfo] = useState("Yog Milk Delivery Van");
+  const [driverName, setDriverName] = useState("");
+  const [driverPhone, setDriverPhone] = useState("");
+  const [commonVanInfo, setCommonVanInfo] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (order) {
-      setDriverName(order.deliveryDriverName || "Santosh Jadhav");
-      setDriverPhone(order.deliveryDriverPhone || "+91 98230 11223");
-      setCommonVanInfo(order.deliveryVehicleNumber || "Yog Milk Delivery Van");
+      setDriverName(order.deliveryDriverName || "");
+      setDriverPhone(order.deliveryDriverPhone || "");
+      setCommonVanInfo(order.deliveryVehicleNumber || "");
       setError(null);
     }
   }, [order]);
@@ -104,23 +106,25 @@ export function DeliveryAssignModal({
               {order.deliveryAddress}
             </p>
             <div className="mt-2 text-[11px] font-mono text-secondary font-bold">
-              {order.crateCount || 3} Crates · ₹{order.totalPayable.toFixed(2)}
+              {order.crateCount ?? 0} Crates · ₹{order.totalPayable.toFixed(2)}
             </div>
           </div>
 
-          {/* Quick-Pick Drivers */}
+          {/* Quick-Pick Previously Assigned Drivers (from Supabase) */}
+          {knownDrivers.length > 0 && (
           <div>
             <label className="block font-bold text-dairy-dark mb-1.5">
-              Quick Select Driver
+              Recent Drivers
             </label>
             <div className="flex flex-wrap gap-1.5">
-              {COMMON_DRIVERS.map((d) => (
+              {knownDrivers.map((d) => (
                 <button
-                  key={d.name}
+                  key={`${d.name}-${d.phone}`}
                   type="button"
                   onClick={() => {
                     setDriverName(d.name);
                     setDriverPhone(d.phone);
+                    if (d.vanInfo) setCommonVanInfo(d.vanInfo);
                     setError(null);
                   }}
                   className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${
@@ -134,6 +138,7 @@ export function DeliveryAssignModal({
               ))}
             </div>
           </div>
+          )}
 
           {/* Driver Name */}
           <div>
@@ -146,7 +151,7 @@ export function DeliveryAssignModal({
                 type="text"
                 value={driverName}
                 onChange={(e) => setDriverName(e.target.value)}
-                placeholder="e.g. Santosh Jadhav"
+                placeholder="Enter driver full name"
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -163,7 +168,7 @@ export function DeliveryAssignModal({
                 type="tel"
                 value={driverPhone}
                 onChange={(e) => setDriverPhone(e.target.value)}
-                placeholder="+91 98230 11223"
+                placeholder="+91 98XXXXXXXX"
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -180,7 +185,7 @@ export function DeliveryAssignModal({
                 type="text"
                 value={commonVanInfo}
                 onChange={(e) => setCommonVanInfo(e.target.value)}
-                placeholder="Yog Milk Delivery Van"
+                placeholder="Enter delivery van or route info"
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-dairy-subtle bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>

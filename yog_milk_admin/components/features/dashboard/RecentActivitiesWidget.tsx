@@ -19,13 +19,20 @@ import {
 
 export function RecentActivitiesWidget() {
   const [activities, setActivities] = useState<LiveAdminActivity[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadActivities = useCallback(async () => {
+    setErrorMsg(null);
     try {
       const repo = new SupabaseDashboardRepository(createSupabaseBrowserClient());
       setActivities(await repo.getRecentActivities());
-    } catch {
-      // Ignore transient error
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to load recent activity."
+      );
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -50,7 +57,20 @@ export function RecentActivitiesWidget() {
         </div>
 
         <div className="space-y-3.5 mt-3">
-          {activities.slice(0, 5).map((act) => {
+          {isLoading ? (
+            <div className="py-6 text-center text-xs text-muted-foreground">
+              Loading activity log...
+            </div>
+          ) : errorMsg ? (
+            <div className="py-6 text-center text-xs text-rose-700">
+              {errorMsg}
+            </div>
+          ) : activities.length === 0 ? (
+            <div className="py-6 text-center text-xs text-muted-foreground">
+              No administrative activity logged yet.
+            </div>
+          ) : (
+          activities.slice(0, 5).map((act) => {
             let IconComponent = Clock;
             if (act.category === "PAYMENT") IconComponent = IndianRupee;
             else if (act.category === "LOGISTICS") IconComponent = Truck;
@@ -82,7 +102,7 @@ export function RecentActivitiesWidget() {
                 </div>
               </div>
             );
-          })}
+          }))}
         </div>
       </div>
 

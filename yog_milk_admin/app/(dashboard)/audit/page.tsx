@@ -22,6 +22,7 @@ import {
   CalendarClock,
   Settings,
   Fingerprint,
+  RefreshCw,
 } from "lucide-react";
 import { PageHeading } from "@/components/layout/PageHeading";
 import { AuditLogEntry, AuditActionType } from "@/lib/contracts/audit";
@@ -40,6 +41,7 @@ export default function AuditLogPage() {
     brokenAtSeq: null,
   });
   const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
@@ -52,6 +54,7 @@ export default function AuditLogPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const loadAuditLogs = useCallback(async () => {
+    setLoadError(null);
     try {
       const repo = new SupabaseAuditRepository(createSupabaseBrowserClient());
       const [entries, chain] = await Promise.all([
@@ -61,7 +64,10 @@ export default function AuditLogPage() {
       setLogs(entries);
       setChainInfo(chain);
       setIsClientLoaded(true);
-    } catch {
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : "Unable to load audit log records from Supabase."
+      );
       setIsClientLoaded(true);
     }
   }, []);
@@ -108,10 +114,13 @@ export default function AuditLogPage() {
 
   // Export Audit Trail
   const handleExportAuditTrail = () => {
+    const latestSealHash = logs[0]?.tamperSealHash ?? "NONE";
     const lines = [
       `"YOG MILK — TAMPER-EVIDENT APPEND-ONLY OPERATIONS AUDIT LOG"`,
       `"Export Timestamp","${new Date().toISOString()}"`,
-      `"Root Block Hash","sha256:7f0c1a89b4e2d781f33c90e54b12a81203de94028bfe77382109cf8832a884e1"`,
+      `"Chain Verification Status","${chainInfo.isValid ? "VERIFIED" : `BROKEN_AT_SEQ_${chainInfo.brokenAtSeq ?? "UNKNOWN"}`}"`,
+      `"Verified Chain Rows","${chainInfo.totalRows}"`,
+      `"Latest Seal Hash","${latestSealHash}"`,
       `""`,
       `"ID","Timestamp","Actor","Role","Action","Record Type","Record ID","Previous Value","New Value","Reason","Seal Hash"`,
       ...logs.map(
@@ -198,6 +207,23 @@ export default function AuditLogPage() {
           </div>
         }
       />
+
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadAuditLogs()}
+            className="px-3 py-1.5 rounded-lg bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 shrink-0"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">

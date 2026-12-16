@@ -45,7 +45,7 @@ interface OrderRow {
   order_status: OrderStatus;
   payment_status: PaymentStatus;
   delivery_status: DeliveryStatus;
-  payment_method: "COD" | "ONLINE";
+  payment_method: "COD" | "ONLINE" | "UPI" | "BANK_TRANSFER";
   subtotal: string | number;
   delivery_charge: string | number;
   total_payable: string | number;
@@ -324,6 +324,7 @@ export class SupabaseOrdersRepository {
     ]);
 
     if (ordersRes.error) throw new Error(ordersRes.error.message);
+    if (countsRes.error) throw new Error(countsRes.error.message);
 
     const counts: OrderTabCounts = {
       all: 0,

@@ -93,34 +93,35 @@ export function DeliveryUpdateDrawer({
   onConfirmUpdate,
 }: DeliveryUpdateDrawerProps) {
   const [selectedStatus, setSelectedStatus] = useState<DeliveryStatus | null>(null);
-  const [failureReason, setFailureReason] = useState(
-    "Customer outlet closed / shutter down at dawn"
-  );
-  const [followUpAction, setFollowUpAction] = useState(
-    "Return crates to Central Chiller B (Zero spoilage)"
-  );
+  const [failureReason, setFailureReason] = useState("");
+  const [followUpAction, setFollowUpAction] = useState("");
   const [dispatchNotes, setDispatchNotes] = useState("");
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
     if (consignment) {
       setSelectedStatus(permittedStatuses[0] ?? null);
-      setFailureReason(
-        consignment.failureReason ||
-          "Customer outlet closed / shutter down at dawn"
-      );
-      setFollowUpAction(
-        consignment.followUpAction ||
-          "Return crates to Central Chiller B (Zero spoilage)"
-      );
+      setFailureReason(consignment.failureReason || "");
+      setFollowUpAction(consignment.followUpAction || "");
       setDispatchNotes(consignment.dispatchNotes || "");
+      setValidationError(null);
     }
   }, [consignment, permittedStatuses]);
 
   if (!isOpen || !consignment) return null;
 
+  const isFailed = selectedStatus === "DELIVERY_FAILED";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedStatus) return;
+    if (selectedStatus === "DELIVERY_FAILED") {
+      if (!failureReason.trim() || !followUpAction.trim()) {
+        setValidationError("Select both a failure reason and a follow-up action.");
+        return;
+      }
+    }
+    setValidationError(null);
     await onConfirmUpdate(consignment.deliveryId, selectedStatus, {
       failureReason:
         selectedStatus === "DELIVERY_FAILED" ? failureReason : undefined,
@@ -129,8 +130,6 @@ export function DeliveryUpdateDrawer({
       notes: dispatchNotes,
     });
   };
-
-  const isFailed = selectedStatus === "DELIVERY_FAILED";
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-primary/40 backdrop-blur-xs transition-opacity animate-in fade-in">
@@ -258,9 +257,13 @@ export function DeliveryUpdateDrawer({
                   </label>
                   <select
                     value={failureReason}
-                    onChange={(e) => setFailureReason(e.target.value)}
+                    onChange={(e) => {
+                      setFailureReason(e.target.value);
+                      setValidationError(null);
+                    }}
                     className="w-full bg-white border border-dairy-subtle rounded-xl p-2.5 text-xs text-dairy-dark"
                   >
+                    <option value="">Select failure reason...</option>
                     <option>Customer outlet closed / shutter down at dawn</option>
                     <option>Cold-chain temp excursion &gt;6°C in van</option>
                     <option>Customer rejected consignment (crate count / seal dispute)</option>
@@ -274,15 +277,24 @@ export function DeliveryUpdateDrawer({
                   </label>
                   <select
                     value={followUpAction}
-                    onChange={(e) => setFollowUpAction(e.target.value)}
+                    onChange={(e) => {
+                      setFollowUpAction(e.target.value);
+                      setValidationError(null);
+                    }}
                     className="w-full bg-white border border-dairy-subtle rounded-xl p-2.5 text-xs text-dairy-dark"
                   >
+                    <option value="">Select follow-up action...</option>
                     <option>Return crates to Central Chiller B (Zero spoilage)</option>
                     <option>Retry on Afternoon Dusk Route (15:30 PM)</option>
                     <option>Cancel order &amp; restock Vedic inventory</option>
                     <option>Hold at Hub Cold Vault for direct merchant pickup</option>
                   </select>
                 </div>
+                {validationError && (
+                  <p className="text-[11px] font-semibold text-red-700">
+                    {validationError}
+                  </p>
+                )}
               </div>
             )}
 

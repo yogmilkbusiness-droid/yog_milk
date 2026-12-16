@@ -62,6 +62,8 @@ function toModalOrder(c: LiveDeliveryConsignment): Order {
     deliveryDriverName: c.driverName || undefined,
     deliveryDriverPhone: c.driverPhone || undefined,
     deliveryVehicleNumber: c.commonVanInfo,
+    crateCount: c.cratesCount,
+    scheduledSlot: c.scheduledSlot,
   };
 }
 
@@ -92,6 +94,9 @@ export default function DeliveriesPage() {
   const [selectedHistory, setSelectedHistory] = useState<DeliveryHistoryItem[]>([]);
   const [assigningConsignment, setAssigningConsignment] =
     useState<LiveDeliveryConsignment | null>(null);
+  const [recentDrivers, setRecentDrivers] = useState<
+    Array<{ name: string; phone: string; vanInfo: string }>
+  >([]);
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -107,17 +112,21 @@ export default function DeliveriesPage() {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const result = await deliveriesService.listDeliveries({
-        page: currentPage,
-        pageSize,
-        search: searchQuery,
-        status: statusFilter,
-        dateFilter,
-        sortOrder,
-      });
+      const [result, drivers] = await Promise.all([
+        deliveriesService.listDeliveries({
+          page: currentPage,
+          pageSize,
+          search: searchQuery,
+          status: statusFilter,
+          dateFilter,
+          sortOrder,
+        }),
+        deliveriesService.getRecentDrivers().catch(() => []),
+      ]);
       setConsignments(result.deliveries);
       setTotalCount(result.totalCount);
       setStats(result.stats);
+      setRecentDrivers(drivers);
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -659,6 +668,7 @@ export default function DeliveriesPage() {
       {assigningConsignment && (
         <DeliveryAssignModal
           order={toModalOrder(assigningConsignment)}
+          knownDrivers={recentDrivers}
           isOpen={!!assigningConsignment}
           onClose={() => setAssigningConsignment(null)}
           onAssign={handleAssignDriver}

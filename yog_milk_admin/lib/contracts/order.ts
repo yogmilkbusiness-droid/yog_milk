@@ -67,7 +67,7 @@ export interface Order {
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
   deliveryStatus: DeliveryStatus;
-  paymentMethod: "COD" | "ONLINE";
+  paymentMethod: "COD" | "ONLINE" | "UPI" | "BANK_TRANSFER";
   items: OrderItem[];
   subtotal: number;
   deliveryCharge: number;

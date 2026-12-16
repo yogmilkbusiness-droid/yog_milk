@@ -23,6 +23,12 @@ export class DeliveriesService {
     return this.repo.getDeliveryHistory(deliveryId);
   }
 
+  async getRecentDrivers(): Promise<
+    Array<{ name: string; phone: string; vanInfo: string }>
+  > {
+    return this.repo.getRecentDrivers();
+  }
+
   canRoleAssignDriver(
     role: AdminRole | null | undefined,
     orderStatus: OrderStatus,
