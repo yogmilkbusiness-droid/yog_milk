@@ -192,100 +192,140 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         existingQty,
         scheduleState.isWindowOpen,
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
-        children: [
-          const SizedBox(height: AppSpacing.sm),
+      body: SingleChildScrollView(
+        child: Stack(
+          children: [
+            // 1. Full-width Hero Product Image
+            _buildHeroShowcase(l10n, product),
 
-          // 1. Hero Showcase Container (Warm Cream Accent)
-          _buildHeroShowcase(l10n, product),
-          const SizedBox(height: AppSpacing.md),
+            // 2. Overlapping White Content Panel with Rounded Top Corners
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 316),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.base,
+                AppSpacing.lg,
+                AppSpacing.base,
+                AppSpacing.xxl,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.textPrimary.withValues(alpha: 0.06),
+                    blurRadius: 16,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Editorial Title & Wholesale Price Structure
+                  _buildPriceStructure(l10n, product, singleCratePrice),
+                  const SizedBox(height: AppSpacing.md),
 
-          // 2. Editorial Title & Wholesale Price Structure
-          _buildPriceStructure(l10n, product, singleCratePrice),
-          const SizedBox(height: AppSpacing.md),
+                  // Purity Standards Ribbon (Horizontal Scroll)
+                  _buildPurityStandardsRibbon(l10n),
+                  const SizedBox(height: AppSpacing.md),
 
-          // 3. Purity Standards Ribbon (Horizontal Scroll)
-          _buildPurityStandardsRibbon(l10n),
-          const SizedBox(height: AppSpacing.md),
+                  // Vedic Heritage & Provenance Narrative Box
+                  _buildHeritageBox(l10n, product),
+                  const SizedBox(height: AppSpacing.md),
 
-          // 4. Vedic Heritage & Provenance Narrative Box
-          _buildHeritageBox(l10n, product),
-          const SizedBox(height: AppSpacing.md),
+                  // Commercial B2B Product Specifications Table
+                  _buildSpecificationsTable(l10n, product),
+                  const SizedBox(height: AppSpacing.md),
 
-          // 5. Commercial B2B Product Specifications Table
-          _buildSpecificationsTable(l10n, product),
-          const SizedBox(height: AppSpacing.md),
-
-          // 6. Purity & Lab Guarantee Card
-          _buildLabGuaranteeCard(l10n),
-          const SizedBox(height: AppSpacing.xxl),
-        ],
+                  // Purity & Lab Guarantee Card
+                  _buildLabGuaranteeCard(l10n),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildHeroShowcase(AppLocalizations l10n, ProductEntity product) {
+    final hasImage =
+        product.imageUrl != null && product.imageUrl!.trim().isNotEmpty;
+
     return Container(
       width: double.infinity,
-      height: 240,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
+      height: 344,
+      color: AppColors.surfaceContainerHigh,
       child: Stack(
+        fit: StackFit.expand,
         children: [
-          // Decorative Watermark
-          Positioned(
-            right: -20,
-            bottom: -20,
-            child: Icon(
-              Icons.spa_rounded,
-              size: 140,
-              color: AppColors.secondary.withValues(alpha: 0.08),
+          // Single Product Image (Prominent full-width hero, aspect ratio preserved)
+          if (hasImage)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: CachedNetworkImage(
+                imageUrl: product.imageUrl!.trim(),
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.contain,
+                placeholder: (_, _) =>
+                    Center(child: _buildHeroFallbackIcon(product)),
+                errorWidget: (_, _, _) =>
+                    Center(child: _buildHeroFallbackIcon(product)),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: Center(child: _buildHeroFallbackIcon(product)),
             ),
-          ),
+
           // Floating Badges Row
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 8,
-              runSpacing: 6,
+          Positioned(
+            top: AppSpacing.md,
+            left: AppSpacing.md,
+            right: AppSpacing.md,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.95),
-                    borderRadius: AppRadius.radiusPill,
-                    border: Border.all(color: AppColors.borderSubtle),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.workspace_premium_rounded,
-                        color: AppColors.secondary,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          l10n.tr('100% Desi Dairy Sanctuary'),
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      borderRadius: AppRadius.radiusPill,
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.workspace_premium_rounded,
+                          color: AppColors.secondary,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            l10n.tr('100% Desi Dairy Sanctuary'),
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   width: 32,
                   height: 32,
@@ -306,84 +346,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Product Silhouette / Image Centerpiece
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (product.imageUrl != null &&
-                    product.imageUrl!.trim().isNotEmpty)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: CachedNetworkImage(
-                      imageUrl: product.imageUrl!.trim(),
-                      width: 112,
-                      height: 112,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => _buildHeroFallbackIcon(product),
-                      errorWidget: (_, _, _) => _buildHeroFallbackIcon(product),
-                    ),
-                  )
-                else
-                  _buildHeroFallbackIcon(product),
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: AppRadius.radiusPill,
-                  ),
-                  child: Text(
-                    product.packSize,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Carousel Dots Overlay
-          Positioned(
-            bottom: AppSpacing.sm,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 20,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: AppRadius.radiusPill,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.25),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.25),
-                    shape: BoxShape.circle,
                   ),
                 ),
               ],

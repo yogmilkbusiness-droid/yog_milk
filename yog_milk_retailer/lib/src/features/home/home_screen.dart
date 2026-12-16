@@ -119,19 +119,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             _buildRetailerGreeting(l10n, ownerName, area),
             const SizedBox(height: AppSpacing.md),
 
-            // 2. Rule 4.1: Operational Ordering Gate Banner
-            OperationalGateBanner(
-              isOpen: scheduleState.isWindowOpen,
-              closesAtTime: scheduleState.closesAtDisplay,
-              nextOpenTime: scheduleState.nextOpenDisplay,
-              closedReason:
-                  scheduleState.closureReason ?? scheduleState.errorMessage,
-              exceptionName: scheduleState.exceptionName,
-              onInfoTap: () {
-                _showScheduleInfoDialog(context, scheduleState);
-              },
-            ),
-            const SizedBox(height: AppSpacing.sm),
+            // 2. Rule 4.1: Operational Ordering Gate Banner (Shown only when CLOSED)
+            if (!scheduleState.isWindowOpen) ...[
+              OperationalGateBanner(
+                isOpen: scheduleState.isWindowOpen,
+                closesAtTime: scheduleState.closesAtDisplay,
+                nextOpenTime: scheduleState.nextOpenDisplay,
+                closedReason:
+                    scheduleState.closureReason ?? scheduleState.errorMessage,
+                exceptionName: scheduleState.exceptionName,
+                onInfoTap: () {
+                  _showScheduleInfoDialog(context, scheduleState);
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
 
             // 3. Pending Payment Restriction Notice (When Active)
             if (hasPendingBlock) ...[

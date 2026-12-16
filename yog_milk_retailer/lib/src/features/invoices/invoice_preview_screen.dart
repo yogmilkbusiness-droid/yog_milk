@@ -240,8 +240,9 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
                       pdfFileName: '${inv.invoiceNumber}.pdf',
                       canChangeOrientation: false,
                       canChangePageFormat: false,
-                      allowPrinting: true,
-                      allowSharing: true,
+                      allowPrinting: false,
+                      allowSharing: false,
+                      useActions: false,
                     ),
     );
   }
