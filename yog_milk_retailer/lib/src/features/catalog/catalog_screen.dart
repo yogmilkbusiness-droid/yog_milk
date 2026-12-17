@@ -5,6 +5,7 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_bottom_navigation_bar.dart';
 import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
@@ -158,8 +159,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           }
         },
       ),
-      body: SafeArea(
-        child: Stack(
+      body: YogAmbientBackground(
+        child: SafeArea(
+          child: Stack(
           children: [
             // Main Scrollable Content
             RefreshIndicator(
@@ -178,7 +180,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                         horizontal: AppSpacing.base,
                         vertical: AppSpacing.xs,
                       ),
-                      color: AppColors.infoLightBlue,
+                      color: AppColors.infoLightBlue.withValues(alpha: 0.55),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -234,14 +236,23 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     ),
                   ),
 
-                  // 2. Sticky Header with Brand & Cart Icon
+                  // 2. Navy Header with Brand & Cart Icon
                   SliverToBoxAdapter(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.base,
-                        vertical: AppSpacing.sm,
+                        vertical: AppSpacing.md,
                       ),
-                      color: Colors.white,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.primary, AppColors.secondary],
+                        ),
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(24),
+                        ),
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -249,20 +260,17 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                             child: Row(
                               children: [
                                 Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surfaceContainerLow,
+                                  width: 38,
+                                  height: 38,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
                                     shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: AppColors.borderSubtle,
-                                    ),
                                   ),
                                   child: ClipOval(
                                     child: Image.asset(
                                       'assets/images/yog_milk_logo.png',
-                                      width: 36,
-                                      height: 36,
+                                      width: 38,
+                                      height: 38,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -278,8 +286,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.titleMedium
                                             .copyWith(
-                                              fontSize: 22,
-                                              color: AppColors.brandOrange,
+                                              fontSize: 21,
+                                              color: Colors.white,
                                               fontWeight: FontWeight.w800,
                                             ),
                                       ),
@@ -288,7 +296,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.labelSmall
                                             .copyWith(
-                                              color: AppColors.textMuted,
+                                              color: AppColors.primaryContainer,
                                               fontSize: 9,
                                               letterSpacing: 0.5,
                                             ),
@@ -305,8 +313,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 icon: Icon(
                                   Icons.bolt_rounded,
                                   color: scheduleState.isWindowOpen
-                                      ? AppColors.accentGold
-                                      : AppColors.textMuted,
+                                      ? AppColors.brandOrange
+                                      : AppColors.primaryContainer,
                                 ),
                                 tooltip: scheduleState.isWindowOpen
                                     ? l10n.tr('Quick Add Usual')
@@ -320,7 +328,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                   IconButton(
                                     icon: const Icon(
                                       Icons.shopping_bag_outlined,
-                                      color: AppColors.textPrimary,
+                                      color: Colors.white,
                                     ),
                                     tooltip: l10n.cart,
                                     onPressed: () => context.push('/cart'),
@@ -373,11 +381,18 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 child: Container(
                                   height: 46,
                                   decoration: BoxDecoration(
-                                    color: AppColors.surfaceContainerLow,
-                                    borderRadius: AppRadius.radiusLg,
+                                    color: Colors.white,
+                                    borderRadius: AppRadius.radiusPill,
                                     border: Border.all(
                                       color: AppColors.borderSubtle,
                                     ),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x08142F68),
+                                        blurRadius: 10,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
                                   child: TextField(
                                     controller: _searchController,
@@ -523,7 +538,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     ),
                   ),
 
-                  // 5. Dawn Guarantee Ribbon
+                  // 5. Dawn Guarantee Ribbon (Boxless)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
@@ -532,17 +547,10 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                         AppSpacing.base,
                         AppSpacing.xs,
                       ),
-                      child: Container(
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
+                          horizontal: 2,
                           vertical: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerHigh.withValues(
-                            alpha: 0.6,
-                          ),
-                          borderRadius: AppRadius.radiusMd,
-                          border: Border.all(color: AppColors.borderSubtle),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -896,7 +904,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   ),
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

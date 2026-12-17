@@ -123,7 +123,7 @@ class YogButton extends StatelessWidget {
             side: colors.border != null
                 ? BorderSide(color: colors.border!, width: 1.5)
                 : BorderSide.none,
-            shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
+            shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusLg),
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
           ),
@@ -137,24 +137,24 @@ class YogButton extends StatelessWidget {
     switch (variant) {
       case YogButtonVariant.primary:
         return const _ButtonColorConfig(
-          bg: AppColors.primary,
-          fg: AppColors.onPrimary,
+          bg: AppColors.brandOrange,
+          fg: AppColors.primary,
         );
       case YogButtonVariant.secondary:
         return const _ButtonColorConfig(
-          bg: AppColors.surfaceContainerHigh,
-          fg: AppColors.textPrimary,
+          bg: AppColors.primary,
+          fg: AppColors.onPrimary,
         );
       case YogButtonVariant.outline:
         return const _ButtonColorConfig(
           bg: Colors.white,
-          fg: AppColors.textPrimary,
+          fg: AppColors.primary,
           border: AppColors.borderOutline,
         );
       case YogButtonVariant.text:
         return const _ButtonColorConfig(
           bg: Colors.transparent,
-          fg: AppColors.secondary,
+          fg: AppColors.primary,
         );
       case YogButtonVariant.destructive:
         return const _ButtonColorConfig(

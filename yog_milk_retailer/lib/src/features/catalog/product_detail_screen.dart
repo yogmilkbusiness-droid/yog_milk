@@ -105,17 +105,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Text(
           product.name,
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: Colors.white,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -124,7 +125,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           IconButton(
             icon: const Icon(
               Icons.share_outlined,
-              color: AppColors.textSecondary,
+              color: Colors.white,
             ),
             tooltip: l10n.tr('Share Product'),
             onPressed: () {
@@ -147,7 +148,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               IconButton(
                 icon: const Icon(
                   Icons.shopping_bag_outlined,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
                 tooltip: l10n.tr('Shopping Cart'),
                 onPressed: () => context.push('/cart'),
@@ -159,7 +160,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                      color: AppColors.brandOrange,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(
@@ -169,9 +170,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     child: Text(
                       '${cartState.itemCount}',
                       style: const TextStyle(
-                        color: AppColors.onPrimary,
+                        color: AppColors.primary,
                         fontSize: 9,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w900,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -579,13 +580,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Widget _buildHeritageBox(AppLocalizations l10n, ProductEntity product) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -661,111 +657,91 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       (l10n.tr('Shelf Life'), l10n.tr('48 Hours from Dawn Dispatch')),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.tr('Product Specifications'),
+                style: AppTypography.titleMedium.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.tr('Product Specifications'),
-                  style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                l10n.tr('Batch Transparency'),
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textSecondary,
                 ),
-                Text(
-                  l10n.tr('Batch Transparency'),
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: rows.length,
-            separatorBuilder: (context, index) =>
-                const Divider(height: 1, indent: 16, endIndent: 16),
-            itemBuilder: (context, index) {
-              final row = rows[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.base,
-                  vertical: AppSpacing.sm,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: Text(
-                        row.$1,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+        ),
+        const Divider(height: 1, color: AppColors.borderSubtle),
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: rows.length,
+          separatorBuilder: (context, index) =>
+              const Divider(height: 1, color: AppColors.borderSubtle),
+          itemBuilder: (context, index) {
+            final row = rows[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: Text(
+                      row.$1,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      flex: 5,
-                      child: Text(
-                        row.$2,
-                        textAlign: TextAlign.end,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    flex: 5,
+                    child: Text(
+                      row.$2,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 
   Widget _buildLabGuaranteeCard(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerHigh,
-        borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: AppRadius.radiusMd,
-              border: Border.all(color: AppColors.borderSubtle),
+              color: AppColors.softLavender,
+              shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.task_alt_rounded,
-              color: AppColors.secondary,
-              size: 24,
+              color: AppColors.primary,
+              size: 22,
             ),
           ),
           const SizedBox(width: AppSpacing.md),

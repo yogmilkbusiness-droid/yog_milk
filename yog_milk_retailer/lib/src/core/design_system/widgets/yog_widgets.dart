@@ -1,6 +1,7 @@
 export 'crate_quantity_stepper.dart';
 export 'operational_gate_banner.dart';
 export 'pending_payment_alert_card.dart';
+export 'yog_ambient_background.dart';
 export 'yog_bottom_navigation_bar.dart';
 export 'yog_bottom_sheet.dart';
 export 'yog_button.dart';

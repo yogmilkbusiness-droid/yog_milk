@@ -134,10 +134,11 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
     return Scaffold(
       backgroundColor: AppColors.statusNeutralContainer,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -147,14 +148,14 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
               l10n.previewInvoiceLabel,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: Colors.white,
               ),
             ),
             if (inv != null)
               Text(
                 '${inv.invoiceNumber}.pdf · ${inv.hasArchivedPdf ? l10n.pdfAvailableLabel : l10n.pdfOnDemandLabel}',
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textMuted,
+                  color: AppColors.primaryContainer,
                   fontSize: 10,
                 ),
               ),
@@ -163,12 +164,12 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
         actions: [
           if (bytes != null) ...[
             IconButton(
-              icon: const Icon(Icons.download_rounded, color: AppColors.textPrimary),
+              icon: const Icon(Icons.download_rounded, color: Colors.white),
               tooltip: l10n.downloadPdfLabel,
               onPressed: _isSaving ? null : _downloadToDevice,
             ),
             IconButton(
-              icon: const Icon(Icons.share_outlined, color: AppColors.textPrimary),
+              icon: const Icon(Icons.share_outlined, color: Colors.white),
               tooltip: l10n.shareInvoiceLabel,
               onPressed: _sharePdf,
             ),

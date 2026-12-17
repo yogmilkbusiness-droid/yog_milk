@@ -45,6 +45,9 @@ flutter:
     - assets/images/yog_milk_logo.png
     - assets/images/yog_milk_logo_transparent.png
     - assets/images/yog_milk_splash.jpg
+    - assets/images/onboarding_farm_purity.jpg
+    - assets/images/onboarding_booth_dispatch.jpg
+    - assets/images/onboarding_crate_bills.jpg
 
   fonts:
     - family: Philosopher

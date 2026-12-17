@@ -37,8 +37,8 @@ class CrateQuantityStepper extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
-            borderRadius: AppRadius.radiusMd,
+            color: AppColors.lightBlueBackground,
+            borderRadius: AppRadius.radiusPill,
             border: Border.all(color: AppColors.borderSubtle, width: 1),
           ),
           child: Row(
@@ -53,13 +53,13 @@ class CrateQuantityStepper extends StatelessWidget {
                     : null,
               ),
               Container(
-                constraints: const BoxConstraints(minWidth: 44),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                constraints: const BoxConstraints(minWidth: 34),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 alignment: Alignment.center,
                 child: Text(
                   '$quantity',
                   style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
                   ),
                 ),

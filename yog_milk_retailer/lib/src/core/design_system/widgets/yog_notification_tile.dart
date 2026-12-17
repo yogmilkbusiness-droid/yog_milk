@@ -29,23 +29,22 @@ class YogNotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final typeConfig = _resolveTypeConfig();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: isRead ? Colors.white : AppColors.surfaceVedic,
-        borderRadius: AppRadius.radiusMd,
-        border: Border.all(
-          color: isRead ? AppColors.borderSubtle : AppColors.primary,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
+    return Column(
+      children: [
+        Material(
+          color: isRead
+              ? Colors.transparent
+              : AppColors.softLavender.withValues(alpha: 0.45),
           borderRadius: AppRadius.radiusMd,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.radiusMd,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
@@ -114,6 +113,8 @@ class YogNotificationTile extends StatelessWidget {
           ),
         ),
       ),
+      const Divider(height: 1, color: AppColors.borderSubtle),
+    ],
     );
   }
 

@@ -5,6 +5,7 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_bottom_navigation_bar.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/localization/locale_controller.dart';
@@ -72,14 +73,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: Container(
           margin: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.borderSubtle),
           ),
           child: ClipOval(
             child: Image.asset(
@@ -94,16 +95,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             Text(
               l10n.tr('Yog Milk'),
               style: AppTypography.titleLarge.copyWith(
-                fontSize: 22,
+                fontSize: 21,
                 fontWeight: FontWeight.w900,
-                color: AppColors.brandOrange,
+                color: Colors.white,
                 letterSpacing: -0.3,
               ),
             ),
             Text(
               l10n.tr('FRESH DAIRY WHOLESALE'),
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textMuted,
+                color: AppColors.primaryContainer,
                 fontSize: 8.5,
                 letterSpacing: 0.8,
                 fontWeight: FontWeight.w700,
@@ -118,7 +119,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               children: [
                 const Icon(
                   Icons.notifications_outlined,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
                 if (unreadCount > 0)
                   Positioned(
@@ -128,7 +129,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.brandOrange,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -143,7 +144,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               children: [
                 const Icon(
                   Icons.shopping_bag_outlined,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
                 if (cartState.itemCount > 0)
                   Positioned(
@@ -152,7 +153,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.brandOrange,
                         shape: BoxShape.circle,
                       ),
                       constraints: const BoxConstraints(
@@ -163,7 +164,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         '${cartState.itemCount}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: AppColors.onPrimary,
+                          color: AppColors.primary,
                           fontSize: 8.5,
                           fontWeight: FontWeight.bold,
                         ),
@@ -192,7 +193,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           }
         },
       ),
-      body: ListView(
+      body: YogAmbientBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
         padding: const EdgeInsets.all(AppSpacing.base),
         children: [
           // Page Title Subheader
@@ -473,6 +477,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           const SizedBox(height: AppSpacing.xl),
         ],
       ),
+      ),
+      ),
     );
   }
 
@@ -731,17 +737,23 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Widget _buildMenuContainer(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: AppRadius.radiusXl,
-        child: Column(children: children),
-      ),
+    final spaced = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      spaced.add(children[i]);
+      if (i < children.length - 1) {
+        spaced.add(
+          const Divider(
+            height: 1,
+            indent: 56,
+            endIndent: 8,
+            color: AppColors.borderSubtle,
+          ),
+        );
+      }
+    }
+    return Material(
+      color: Colors.transparent,
+      child: Column(children: spaced),
     );
   }
 
@@ -756,19 +768,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       onTap: onTap,
       borderRadius: AppRadius.radiusXl,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.base, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerHigh,
+                color: AppColors.softLavender,
                 borderRadius: AppRadius.radiusMd,
               ),
               child:
-                  leadingOverride ?? Icon(icon, color: AppColors.secondary, size: 20),
+                  leadingOverride ?? Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(

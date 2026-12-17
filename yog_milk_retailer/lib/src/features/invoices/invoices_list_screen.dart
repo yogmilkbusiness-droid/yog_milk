@@ -9,6 +9,7 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_bottom_navigation_bar.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
@@ -129,10 +130,11 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -144,7 +146,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: Colors.white,
               ),
             ),
             Text(
@@ -152,7 +154,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textMuted,
+                color: AppColors.primaryContainer,
                 fontSize: 10,
               ),
             ),
@@ -160,16 +162,19 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
+            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             tooltip: l10n.retryLabel,
             onPressed: () => notifier.refresh(),
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => notifier.refresh(),
-        color: AppColors.secondary,
-        child: ListView(
+      body: YogAmbientBackground(
+        child: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            onRefresh: () => notifier.refresh(),
+            color: AppColors.secondary,
+            child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.base),
           children: [
@@ -230,6 +235,8 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
             const SizedBox(height: AppSpacing.xxl),
           ],
         ),
+        ),
+        ),
       ),
     );
   }
@@ -249,9 +256,9 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x062B2118),
-            blurRadius: 10,
-            offset: Offset(0, 3),
+            color: Color(0x0A142F68),
+            blurRadius: 14,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -339,8 +346,15 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: AppRadius.radiusLg,
+        borderRadius: AppRadius.radiusPill,
         border: Border.all(color: AppColors.borderSubtle),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x08142F68),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: TextField(
         controller: _searchController,

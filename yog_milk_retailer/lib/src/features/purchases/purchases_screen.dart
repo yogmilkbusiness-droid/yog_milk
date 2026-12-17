@@ -35,17 +35,18 @@ class _PurchasesScreenState extends ConsumerState<PurchasesScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.myPurchases,
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: Colors.white,
           ),
         ),
         actions: [

@@ -27,110 +27,107 @@ class PendingPaymentAlertCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.base),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: AppColors.statusErrorContainer,
-        borderRadius: AppRadius.radiusLg,
-        border: Border.all(color: AppColors.statusErrorBorder, width: 1.5),
+        borderRadius: AppRadius.radiusXl,
+        border: Border.all(color: AppColors.statusErrorBorder, width: 1),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A9F1239),
+            blurRadius: 12,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                color: AppColors.statusError,
-                size: 24,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
+          Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(
+              color: AppColors.statusError,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.priority_high_rounded,
+              color: Colors.white,
+              size: 19,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   l10n.debtBlockTitle,
-                  style: AppTypography.titleMedium.copyWith(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleSmall.copyWith(
                     color: AppColors.onStatusError,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.statusError,
-                  borderRadius: AppRadius.radiusPill,
-                ),
-                child: Text(
-                  l10n.trParams(
-                    '₹{amount} DUE',
-                    {'amount': pendingAmount.toStringAsFixed(2)},
-                  ),
-                  style: AppTypography.labelSmall.copyWith(
-                    color: Colors.white,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.trParams(
-              'You cannot place a new order yet. You have an unpaid bill on Order #{orderCode} ({method}). Once our team marks this paid, you can order again.',
-              {
-                'orderCode': orderCode,
-                'method': l10n.paymentMethodLabel(paymentMethod),
-              },
-            ),
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.onStatusError,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: double.infinity,
-            height: 40,
-            child: OutlinedButton(
-              onPressed: onViewOrder,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.statusError,
-                side: const BorderSide(
-                  color: AppColors.statusError,
-                  width: 1.2,
-                ),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadius.radiusMd,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.trParams(
-                        'View Order #{orderCode} Details',
-                        {'orderCode': orderCode},
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.statusError,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.trParams(
+                    'Order #{orderCode} • ₹{amount} due ({method})',
+                    {
+                      'orderCode': orderCode,
+                      'amount': pendingAmount.toStringAsFixed(2),
+                      'method': l10n.paymentMethodLabel(paymentMethod),
+                    },
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 16,
-                    color: AppColors.statusError,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.onStatusError.withValues(alpha: 0.85),
+                    fontSize: 12,
+                    height: 1.3,
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          OutlinedButton(
+            onPressed: onViewOrder,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.onStatusError,
+              minimumSize: const Size(0, 34),
+              side: const BorderSide(
+                color: AppColors.statusErrorBorder,
+                width: 1,
               ),
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppRadius.radiusPill,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.tr('View Details'),
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.onStatusError,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 14,
+                  color: AppColors.onStatusError,
+                ),
+              ],
             ),
           ),
         ],

@@ -12,14 +12,14 @@ import '../../core/localization/locale_controller.dart';
 class OnboardingSlide {
   final String title;
   final String description;
-  final IconData icon;
-  final String tag;
+  final String imagePath;
+  final double imageScale;
 
   const OnboardingSlide({
     required this.title,
     required this.description,
-    required this.icon,
-    required this.tag,
+    required this.imagePath,
+    this.imageScale = 1.0,
   });
 }
 
@@ -37,27 +37,35 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   final List<OnboardingSlide> _slides = const [
     OnboardingSlide(
-      tag: 'VEDIC PURITY',
       title: 'Pure Dairy Direct from Certified Farms',
       description:
           'A2 Gir Cow & Buffalo milk cold-transported from Satara and Kolhapur. 100% pure, farm-fresh milk with consistent daily fat and SNF testing.',
-      icon: Icons.local_florist_outlined,
+      imagePath: 'assets/images/onboarding_farm_purity.jpg',
+      imageScale: 1.0,
     ),
     OnboardingSlide(
-      tag: 'DAILY RELIABILITY',
       title: 'Guaranteed Morning Booth Dispatch',
       description:
           'Place orders during our automated daily ordering window (07:00 to 17:00 IST). Refrigerated routes arrive at your shop before 06:00 AM.',
-      icon: Icons.local_shipping_outlined,
+      imagePath: 'assets/images/onboarding_booth_dispatch.jpg',
+      imageScale: 1.0,
     ),
     OnboardingSlide(
-      tag: 'B2B ADVANTAGE',
       title: 'Transparent Crate Rates & Farm Bills',
       description:
           'Wholesale pricing with clear crate economics. Download compliant non-GST commercial invoices directly to your phone for seamless bookkeeping.',
-      icon: Icons.receipt_long_outlined,
+      imagePath: 'assets/images/onboarding_crate_bills.jpg',
+      imageScale: 1.0,
     ),
   ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (final slide in _slides) {
+      precacheImage(AssetImage(slide.imagePath), context);
+    }
+  }
 
   @override
   void dispose() {
@@ -72,10 +80,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final localizedSlides = _slides
         .map(
           (s) => OnboardingSlide(
-            tag: l10n.tr(s.tag),
             title: l10n.tr(s.title),
             description: l10n.tr(s.description),
-            icon: s.icon,
+            imagePath: s.imagePath,
+            imageScale: s.imageScale,
           ),
         )
         .toList();
@@ -108,53 +116,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Hero Icon Container
-                        Container(
-                          width: 130,
-                          height: 130,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.borderSubtle,
-                              width: 2,
+                        // Hero Illustration (feathered radial blend into lavender background, no circular frame)
+                        SizedBox(
+                          width: 240,
+                          height: 240,
+                          child: ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (bounds) => const RadialGradient(
+                              center: Alignment.center,
+                              radius: 0.50,
+                              colors: [
+                                Colors.white,
+                                Colors.white,
+                                Colors.transparent,
+                              ],
+                              stops: [0.0, 0.62, 1.0],
+                            ).createShader(bounds),
+                            child: Image.asset(
+                              slide.imagePath,
+                              width: 240,
+                              height: 240,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.high,
+                              gaplessPlayback: true,
                             ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0A051256),
-                                blurRadius: 16,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            slide.icon,
-                            size: 58,
-                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
-
-                        // Tag Pill
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.xxs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondary.withValues(alpha: 0.1),
-                            borderRadius: AppRadius.radiusPill,
-                          ),
-                          child: Text(
-                            slide.tag,
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.secondary,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
 
                         // Title
                         Text(

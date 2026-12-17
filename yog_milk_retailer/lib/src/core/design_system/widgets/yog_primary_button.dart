@@ -29,8 +29,8 @@ class YogPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBg = backgroundColor ?? AppColors.primary;
-    final effectiveFg = foregroundColor ?? AppColors.onPrimary;
+    final effectiveBg = backgroundColor ?? AppColors.brandOrange;
+    final effectiveFg = foregroundColor ?? AppColors.primary;
 
     final buttonChild = isLoading
         ? SizedBox(

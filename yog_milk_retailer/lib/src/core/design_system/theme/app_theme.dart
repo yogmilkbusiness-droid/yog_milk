@@ -60,16 +60,19 @@ class AppTheme {
         labelSmall: AppTypography.labelSmall,
       ),
 
-      // AppBar Theme
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
+      // AppBar Theme (Consistent Navy Blue Header)
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.headlineSmall,
-        iconTheme: IconThemeData(color: AppColors.textPrimary, size: 24),
+        titleTextStyle: AppTypography.headlineSmall.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+        iconTheme: const IconThemeData(color: Colors.white, size: 22),
       ),
 
       // Card Theme
@@ -78,25 +81,26 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.radiusLg,
+          borderRadius: AppRadius.radiusXl,
           side: const BorderSide(color: AppColors.borderSubtle, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
 
-      // Elevated Button Theme
+      // Elevated Button Theme (Primary Orange CTA with readable dark navy text)
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
+          backgroundColor: AppColors.brandOrange,
+          foregroundColor: AppColors.primary,
           disabledBackgroundColor: AppColors.surfaceDisabled,
           disabledForegroundColor: AppColors.textDisabled,
           minimumSize: const Size(64, 48),
           elevation: 0,
           textStyle: AppTypography.labelLarge.copyWith(
-            color: AppColors.onPrimary,
+            color: AppColors.primary,
+            fontWeight: FontWeight.w800,
           ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusLg),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
         ),
       ),
@@ -107,9 +111,9 @@ class AppTheme {
           backgroundColor: AppColors.surface,
           foregroundColor: AppColors.textPrimary,
           minimumSize: const Size(64, 48),
-          side: const BorderSide(color: AppColors.borderOutline, width: 1.5),
+          side: const BorderSide(color: AppColors.borderOutline, width: 1.2),
           textStyle: AppTypography.labelLarge,
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusMd),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.radiusLg),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
         ),
       ),

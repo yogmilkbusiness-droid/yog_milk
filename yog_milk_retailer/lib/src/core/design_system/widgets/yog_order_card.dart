@@ -35,29 +35,16 @@ class YogOrderCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isPaymentPending = paymentStatus.toUpperCase() == 'PENDING';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadius.radiusLg,
-        border: Border.all(
-          color: isPaymentPending
-              ? AppColors.statusWarningBorder
-              : AppColors.borderSubtle,
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x062B2118),
-            blurRadius: 8,
-            offset: Offset(0, 2),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.md,
           ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Row 1: Order Code, Date & Order Status Badge
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -159,6 +146,8 @@ class YogOrderCard extends StatelessWidget {
           ],
         ),
       ),
+      const Divider(height: 1, color: AppColors.borderSubtle),
+    ],
     );
   }
 }

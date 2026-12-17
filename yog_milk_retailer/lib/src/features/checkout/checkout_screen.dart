@@ -7,6 +7,7 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/operational_gate_banner.dart';
 import '../../core/design_system/widgets/pending_payment_alert_card.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
@@ -94,15 +95,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Row(
           children: [
-            const Icon(Icons.spa_rounded, color: AppColors.secondary, size: 20),
+            const Icon(Icons.spa_rounded, color: AppColors.brandOrange, size: 20),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
@@ -110,7 +112,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -124,21 +126,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
+              color: AppColors.secondary,
               borderRadius: AppRadius.radiusPill,
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.lock_rounded,
-                  color: AppColors.onPrimaryContainer,
+                  color: AppColors.brandOrange,
                   size: 14,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   l10n.tr('256-bit Secure'),
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.onPrimaryContainer,
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -157,9 +159,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ordersNotifier,
         address,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        children: [
+      body: YogAmbientBackground(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.base),
+          children: [
           // 1. Operational Gate Banner (Rule 4.1)
           if (!scheduleState.isWindowOpen) ...[
             OperationalGateBanner(
@@ -213,6 +216,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           _buildPurityReassurance(),
           const SizedBox(height: 100), // Space for sticky bottom bar
         ],
+      ),
       ),
     );
   }

@@ -26,13 +26,13 @@ class YogSearchBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: AppRadius.radiusMd,
+        borderRadius: AppRadius.radiusPill,
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x052B2118),
-            blurRadius: 4,
-            offset: Offset(0, 1),
+            color: Color(0x08142F68),
+            blurRadius: 12,
+            offset: Offset(0, 3),
           ),
         ],
       ),

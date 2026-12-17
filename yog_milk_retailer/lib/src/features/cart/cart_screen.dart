@@ -7,6 +7,7 @@ import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
 import '../../core/design_system/widgets/operational_gate_banner.dart';
 import '../../core/design_system/widgets/pending_payment_alert_card.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_confirmation_dialog.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
@@ -66,10 +67,11 @@ class CartScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -79,13 +81,13 @@ class CartScreen extends ConsumerWidget {
               l10n.yourBasket,
               style: AppTypography.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: Colors.white,
               ),
             ),
             Text(
               '${cartState.totalUnits} ${l10n.itemsReserved}',
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textSecondary,
+                color: AppColors.primaryContainer,
               ),
             ),
           ],
@@ -98,22 +100,21 @@ class CartScreen extends ConsumerWidget {
               vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
+              color: AppColors.secondary,
               borderRadius: AppRadius.radiusPill,
-              border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.wb_twilight_rounded,
-                  color: AppColors.secondary,
+                  color: AppColors.brandOrange,
                   size: 14,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   l10n.morningDrop,
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.onPrimaryContainer,
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -155,7 +156,8 @@ class CartScreen extends ConsumerWidget {
               hasPendingBlock,
               l10n,
             ),
-      body: cartState.isEmpty
+      body: YogAmbientBackground(
+        child: cartState.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -346,6 +348,7 @@ class CartScreen extends ConsumerWidget {
                 const SizedBox(height: 100), // Spacing for sticky checkout bar
               ],
             ),
+      ),
     );
   }
 
@@ -355,22 +358,14 @@ class CartScreen extends ConsumerWidget {
     CartNotifier cartNotifier,
     AppLocalizations l10n,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x062B2118),
-            blurRadius: 6,
-            offset: Offset(0, 2),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.md,
           ),
-        ],
-      ),
-      child: Row(
+          child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Thumbnail with pack size
@@ -494,8 +489,8 @@ class CartScreen extends ConsumerWidget {
                     Container(
                       height: 36,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        borderRadius: AppRadius.radiusMd,
+                        color: AppColors.lightBlueBackground,
+                        borderRadius: AppRadius.radiusPill,
                         border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Row(
@@ -548,6 +543,9 @@ class CartScreen extends ConsumerWidget {
           ),
         ],
       ),
+        ),
+        const Divider(height: 1, color: AppColors.borderSubtle),
+      ],
     );
   }
 

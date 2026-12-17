@@ -56,17 +56,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.tr('Notifications'),
           style: AppTypography.headlineMedium.copyWith(
             fontSize: 20,
-            color: AppColors.textPrimary,
+            color: Colors.white,
           ),
         ),
         actions: [
@@ -84,7 +85,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               child: Text(
                 l10n.tr('Mark all read'),
                 style: AppTypography.titleSmall.copyWith(
-                  color: AppColors.secondary,
+                  color: AppColors.brandOrange,
                 ),
               ),
             ),
@@ -461,36 +462,30 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationEntity notif,
     NotificationNotifier notifier,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: notif.isRead
-              ? AppColors.borderSubtle
-              : AppColors.primary,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withValues(alpha: notif.isRead ? 0.02 : 0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+    return Column(
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          decoration: BoxDecoration(
+            color: notif.isRead
+                ? Colors.white
+                : const Color(0xFFFAF6EE),
+            borderRadius: BorderRadius.circular(14),
           ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            if (!notif.isRead) {
-              notifier.markAsRead(notif.id);
-            }
-            NotificationDetailSheet.show(context, notif);
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(12),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                if (!notif.isRead) {
+                  notifier.markAsRead(notif.id);
+                }
+                NotificationDetailSheet.show(context, notif);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -577,7 +572,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     height: 8,
                     margin: const EdgeInsets.only(top: 4),
                     decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                      color: Color(0xFFE89C1E),
                       shape: BoxShape.circle,
                     ),
                   )
@@ -595,6 +590,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
       ),
+    ),
+        const Divider(height: 1, color: AppColors.borderSubtle),
+      ],
     );
   }
 

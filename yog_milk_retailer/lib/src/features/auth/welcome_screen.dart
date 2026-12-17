@@ -7,6 +7,7 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_text_field.dart';
 import '../../core/localization/app_localizations.dart';
@@ -69,16 +70,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
           _buildLanguagePill(currentLocale),
           const SizedBox(width: AppSpacing.base),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body: YogAmbientBackground(
+        child: SizedBox.expand(
+          child: SafeArea(
+            child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,6 +204,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               ),
             ],
           ),
+        ),
+        ),
         ),
       ),
     );

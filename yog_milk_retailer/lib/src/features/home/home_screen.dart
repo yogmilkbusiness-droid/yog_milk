@@ -80,44 +80,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: _buildAppBar(
-        context,
-        l10n,
-        shopName,
-        area,
-        currentLocale,
-        cartState.itemCount,
-        unreadNotifs,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (cartState.itemCount > 0)
+            _buildOrderSummaryBar(context, l10n, cartState),
+          YogBottomNavigationBar(
+            currentIndex: _bottomNavIndex,
+            cartItemCount: cartState.itemCount,
+            onTap: (index) {
+              setState(() => _bottomNavIndex = index);
+              if (index == 1) {
+                context.push('/catalog');
+              } else if (index == 2) {
+                context.push('/orders');
+              } else if (index == 3) {
+                context.push('/invoices');
+              } else if (index == 4) {
+                context.push('/account');
+              }
+            },
+          ),
+        ],
       ),
-      bottomNavigationBar: YogBottomNavigationBar(
-        currentIndex: _bottomNavIndex,
-        cartItemCount: cartState.itemCount,
-        onTap: (index) {
-          setState(() => _bottomNavIndex = index);
-          if (index == 1) {
-            context.push('/catalog');
-          } else if (index == 2) {
-            context.push('/orders');
-          } else if (index == 3) {
-            context.push('/invoices');
-          } else if (index == 4) {
-            context.push('/account');
-          }
-        },
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await Future.wait([
-            ref.read(catalogProvider.notifier).refresh(),
-            ref.read(scheduleProvider.notifier).refreshSchedule(),
-          ]);
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.base),
-          children: [
-            // 1. Retailer Greeting Card
-            _buildRetailerGreeting(l10n, ownerName, area),
-            const SizedBox(height: AppSpacing.md),
+      body: YogAmbientBackground(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await Future.wait([
+              ref.read(catalogProvider.notifier).refresh(),
+              ref.read(scheduleProvider.notifier).refreshSchedule(),
+            ]);
+          },
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              // 1. Curved Navy Header (Logo, Shop, Actions, Greeting, Next Run)
+              _buildNavyHeader(
+                context,
+                l10n,
+                shopName,
+                ownerName,
+                area,
+                currentLocale,
+                cartState.itemCount,
+                unreadNotifs,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.base,
+                  AppSpacing.md,
+                  AppSpacing.base,
+                  AppSpacing.base,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
 
             // 2. Rule 4.1: Operational Ordering Gate Banner (Shown only when CLOSED)
             if (!scheduleState.isWindowOpen) ...[
@@ -196,268 +213,343 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: AppSpacing.xxl),
             ] else
               const SizedBox(height: AppSpacing.lg),
-          ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(
+  Widget _buildOrderSummaryBar(
+    BuildContext context,
+    AppLocalizations l10n,
+    CartState cartState,
+  ) {
+    final totalCrates = cartState.items.fold<int>(
+      0,
+      (sum, item) => sum + item.crateCount,
+    );
+
+    return Container(
+      color: Colors.transparent,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        AppSpacing.xs,
+        AppSpacing.base,
+        AppSpacing.xs,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => context.push('/cart'),
+          borderRadius: AppRadius.radiusXl,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: 10,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: AppRadius.radiusXl,
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x24173B78),
+                  blurRadius: 16,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.tr('Order Summary'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        l10n.trParams(
+                          '{items} items ({crates} crates) • Tomorrow 5:30 AM',
+                          {
+                            'items': '${cartState.totalUnits}',
+                            'crates': '$totalCrates',
+                          },
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.borderSubtle,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.brandOrange,
+                    borderRadius: AppRadius.radiusPill,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '₹${cartState.subtotal.toStringAsFixed(2)}',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavyHeader(
     BuildContext context,
     AppLocalizations l10n,
     String shopName,
+    String ownerName,
     String area,
     Locale currentLocale,
     int cartItemCount,
     int unreadNotifs,
   ) {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0.5,
-      titleSpacing: AppSpacing.base,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  shopName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: AppColors.statusSuccess,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              const Icon(
-                Icons.location_on_outlined,
-                size: 11,
-                color: AppColors.textMuted,
-              ),
-              const SizedBox(width: 2),
-              Flexible(
-                child: Text(
-                  area,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textMuted,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.secondary],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
-      actions: [
-        // Language Selector
-        _buildLanguageMenu(currentLocale),
-        // Notifications Bell
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: const Icon(
-                Icons.notifications_outlined,
-                color: AppColors.textPrimary,
-              ),
-              tooltip: l10n.tr('Notifications'),
-              onPressed: () => context.push('/notifications'),
-            ),
-            if (unreadNotifs > 0)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '$unreadNotifs',
-                    style: const TextStyle(
-                      color: AppColors.onPrimary,
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.base,
+            AppSpacing.sm,
+            AppSpacing.base,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top row: Logo, Shop Name & Area, Language, Notification, Cart
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Image.asset(
+                      'assets/images/yog_milk_logo_transparent.png',
+                      fit: BoxFit.contain,
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
-        // Shopping Cart Bag
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: const Icon(
-                Icons.shopping_bag_outlined,
-                color: AppColors.textPrimary,
-              ),
-              tooltip: l10n.tr('Morning Basket'),
-              onPressed: () => context.push('/cart'),
-            ),
-            if (cartItemCount > 0)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '$cartItemCount',
-                    style: const TextStyle(
-                      color: AppColors.onPrimary,
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          shopName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.titleMedium.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 11,
+                              color: AppColors.primaryContainer,
+                            ),
+                            const SizedBox(width: 2),
+                            Flexible(
+                              child: Text(
+                                area,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.primaryContainer,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                ),
+                  _buildLanguageMenu(currentLocale),
+                  const SizedBox(width: 4),
+                  _buildHeaderActionSquare(
+                    icon: Icons.notifications_outlined,
+                    badgeCount: unreadNotifs,
+                    tooltip: l10n.tr('Notifications'),
+                    onTap: () => context.push('/notifications'),
+                  ),
+                  const SizedBox(width: 6),
+                  _buildHeaderActionSquare(
+                    icon: Icons.shopping_bag_outlined,
+                    badgeCount: cartItemCount,
+                    tooltip: l10n.tr('Morning Basket'),
+                    onTap: () => context.push('/cart'),
+                  ),
+                ],
               ),
-          ],
+              const SizedBox(height: AppSpacing.base),
+              // Greeting & Next Run Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.tr('MORNING MILK'),
+                          style: AppTypography.labelSmall.copyWith(
+                            color: Colors.white.withValues(alpha: 0.78),
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.7,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.greeting(ownerName),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.headlineLarge.copyWith(
+                            fontFamily: AppTypography.fontHeading,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 22,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        l10n.tr('NEXT RUN'),
+                        style: AppTypography.labelSmall.copyWith(
+                          color: Colors.white.withValues(alpha: 0.78),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        l10n.tr('5:30 AM'),
+                        style: AppTypography.titleMedium.copyWith(
+                          color: AppColors.brandOrange,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(width: AppSpacing.xs),
-      ],
+      ),
     );
   }
 
-  Widget _buildRetailerGreeting(
-    AppLocalizations l10n,
-    String ownerName,
-    String area,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x062B2118),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.wb_sunny_rounded,
-                      size: 15,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        l10n.tr('MORNING MILK'),
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.secondary,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  l10n.greeting(ownerName),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headlineLarge.copyWith(
-                    fontFamily: AppTypography.fontHeading,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 20,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 14,
-                      color: AppColors.textMuted,
-                    ),
-                    const SizedBox(width: 2),
-                    Expanded(
-                      child: Text(
-                        area,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
-                          fontSize: 11,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+  Widget _buildHeaderActionSquare({
+    required IconData icon,
+    required int badgeCount,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Tooltip(
+              message: tooltip,
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Icon(icon, color: AppColors.primary, size: 19),
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderSubtle),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.tr('NEXT RUN'),
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
+        ),
+        if (badgeCount > 0)
+          Positioned(
+            top: -4,
+            right: -4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+              decoration: const BoxDecoration(
+                color: AppColors.brandOrange,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '$badgeCount',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w900,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.tr('5:30 AM'),
-                  style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -469,16 +561,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.base),
           decoration: BoxDecoration(
-            color: AppColors.surfaceVedic,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.primaryBorder),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.textPrimary.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            color: AppColors.surfaceCream,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.warmCream),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -491,20 +576,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
+                        horizontal: 10,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.amberGoldContainer,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         l10n.tr('FRESH FARM BATCH'),
                         style: const TextStyle(
-                          color: AppColors.onPrimary,
-                          fontSize: 9,
+                          color: Color(0xFFB85E0B),
+                          fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
+                          letterSpacing: 0.6,
                         ),
                       ),
                     ),
@@ -1017,14 +1102,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           )
         else if (availableList.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.base),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: AppRadius.radiusLg,
-              border: Border.all(color: AppColors.borderSubtle),
-            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Text(
               l10n.tr('No products available right now. Pull down to refresh.'),
               style: AppTypography.bodySmall.copyWith(
@@ -1108,19 +1187,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (activeOrders.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.base),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.borderSubtle),
-            ),
-            child: Text(
-              l10n.tr('No active orders right now. Orders you place will show here.'),
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.tr('No active orders right now. Orders you place will show here.'),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           )
         else
@@ -1383,26 +1468,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildLanguageMenu(Locale currentLocale) {
     return PopupMenuButton<String>(
       icon: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.surfaceVedic,
-          borderRadius: AppRadius.radiusPill,
-          border: Border.all(color: AppColors.borderSubtle),
+          color: AppColors.secondary,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.language, size: 14, color: AppColors.secondary),
-            const SizedBox(width: 3),
-            Text(
-              currentLocale.languageCode.toUpperCase(),
-              style: AppTypography.labelSmall.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-                fontSize: 11,
-              ),
-            ),
-          ],
+        child: Text(
+          currentLocale.languageCode.toUpperCase(),
+          style: AppTypography.labelSmall.copyWith(
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
+            fontSize: 11,
+          ),
         ),
       ),
       onSelected: (code) {

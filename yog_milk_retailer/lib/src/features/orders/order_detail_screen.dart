@@ -6,6 +6,7 @@ import '../../core/design_system/tokens/app_colors.dart';
 import '../../core/design_system/tokens/app_radius.dart';
 import '../../core/design_system/tokens/app_spacing.dart';
 import '../../core/design_system/tokens/app_typography.dart';
+import '../../core/design_system/widgets/yog_ambient_background.dart';
 import '../../core/design_system/widgets/yog_button.dart';
 import '../../core/design_system/widgets/yog_confirmation_dialog.dart';
 import '../../core/design_system/widgets/yog_dairy_artwork.dart';
@@ -95,24 +96,25 @@ class OrderDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Text(
           l10n.tr('Order Details'),
           style: AppTypography.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: Colors.white,
           ),
         ),
         actions: [
           IconButton(
             icon: const Icon(
               Icons.share_outlined,
-              color: AppColors.textSecondary,
+              color: Colors.white,
             ),
             tooltip: l10n.tr('Share Order'),
             onPressed: () {
@@ -216,9 +218,10 @@ class OrderDetailScreen extends ConsumerWidget {
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        children: [
+      body: YogAmbientBackground(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.base),
+          children: [
           // 1. Order Code Reference Chip Card
           _buildOrderReferenceCard(context, order),
           const SizedBox(height: AppSpacing.sm),
@@ -251,6 +254,7 @@ class OrderDetailScreen extends ConsumerWidget {
           _buildOrderProgressionTimeline(l10n, order),
           const SizedBox(height: 100), // Space for sticky bottom bar
         ],
+      ),
       ),
     );
   }

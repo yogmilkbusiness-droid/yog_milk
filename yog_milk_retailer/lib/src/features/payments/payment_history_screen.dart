@@ -50,15 +50,16 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () => context.pop(),
         ),
         title: Row(
           children: [
-            const Icon(Icons.spa_rounded, color: AppColors.secondary, size: 20),
+            const Icon(Icons.spa_rounded, color: AppColors.brandOrange, size: 20),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
@@ -66,7 +67,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -74,7 +75,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.receipt_long_rounded, color: AppColors.textPrimary),
+            icon: const Icon(Icons.receipt_long_rounded, color: Colors.white),
             tooltip: l10n.tr('View Invoices'),
             onPressed: () => context.push('/invoices'),
           ),

@@ -41,10 +41,11 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0.5,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -57,12 +58,12 @@ class _AccountOnHoldScreenState extends ConsumerState<AccountOnHoldScreen> {
           l10n.tr('Yog Milk'),
           style: AppTypography.titleLarge.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.brandOrange,
+            color: Colors.white,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.help_outline_rounded, color: AppColors.textSecondary),
+            icon: const Icon(Icons.help_outline_rounded, color: Colors.white),
             tooltip: l10n.tr('Support Help'),
             onPressed: () => _showHelpInfoDialog(context),
           ),
