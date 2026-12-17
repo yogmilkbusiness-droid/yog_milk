@@ -78,7 +78,8 @@ class SplashBlurDissolve extends StatelessWidget {
 }
 
 /// Mirrors the Android native splash screen (pure white background + centered YogMilk logo)
-/// so the feathered blur dissolve hands off seamlessly into the Flutter Splash Screen.
+/// sized to match Android 12+ `yog_milk_splash_icon_v31` (288x288 dp canvas with centered
+/// ~117.25x134.75 dp logo) so the feathered blur dissolve hands off seamlessly.
 class _NativeSplashMirror extends StatelessWidget {
   const _NativeSplashMirror();
 
@@ -89,8 +90,8 @@ class _NativeSplashMirror extends StatelessWidget {
       child: Center(
         child: Image.asset(
           'assets/images/yog_milk_logo_transparent.png',
-          width: 174,
-          height: 199.5,
+          width: 120.0,
+          height: 137.6,
           fit: BoxFit.contain,
           filterQuality: FilterQuality.high,
           gaplessPlayback: true,
