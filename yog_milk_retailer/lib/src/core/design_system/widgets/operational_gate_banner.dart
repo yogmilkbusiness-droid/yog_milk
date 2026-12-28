@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../localization/app_localizations.dart';
 import '../tokens/app_colors.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -29,15 +28,13 @@ class OperationalGateBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bgColor = isOpen
-        ? AppColors.statusSuccessContainer
-        : AppColors.statusErrorContainer;
+        ? const Color(0xFFE6F0EC)
+        : const Color(0xFFEEF2F7);
     final borderColor = isOpen
-        ? AppColors.statusSuccessBorder
-        : AppColors.statusErrorBorder;
-    final iconColor = isOpen ? AppColors.statusSuccess : AppColors.statusError;
-    final textColor = isOpen
-        ? AppColors.onStatusSuccess
-        : AppColors.onStatusError;
+        ? const Color(0xFFC5DFD5)
+        : const Color(0xFFD6DFEC);
+    final iconColor = AppColors.primary;
+    final textColor = AppColors.primary;
 
     final localizedNextOpen =
         (nextOpenTime != null && nextOpenTime!.isNotEmpty)
@@ -56,21 +53,30 @@ class OperationalGateBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.base,
-        vertical: AppSpacing.md,
+        horizontal: AppSpacing.md,
+        vertical: 14,
       ),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: AppRadius.radiusLg,
-        border: Border.all(color: borderColor, width: 1.2),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor, width: 1.0),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            isOpen ? Icons.check_circle_outline : Icons.lock_clock_outlined,
-            color: iconColor,
-            size: 22,
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              isOpen ? Icons.check_circle_outline : Icons.lock_clock_outlined,
+              color: iconColor,
+              size: 22,
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -82,14 +88,14 @@ class OperationalGateBanner extends StatelessWidget {
                   isOpen
                       ? l10n.orderingOpen
                       : (exceptionName != null && exceptionName!.isNotEmpty
-                            ? '${l10n.tr('Ordering Closed')} · $exceptionName'
-                            : l10n.orderingClosed),
-                  style: AppTypography.titleMedium.copyWith(
+                            ? '${l10n.tr('Order Window Closed')} · $exceptionName'
+                            : l10n.tr('Order Window Closed')),
+                  style: AppTypography.titleSmall.copyWith(
                     color: textColor,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xxs),
+                const SizedBox(height: 2),
                 Text(
                   isOpen
                       ? l10n.trParams(
@@ -98,7 +104,8 @@ class OperationalGateBanner extends StatelessWidget {
                         )
                       : closedBody,
                   style: AppTypography.bodySmall.copyWith(
-                    color: textColor.withValues(alpha: 0.9),
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
                     height: 1.35,
                   ),
                 ),

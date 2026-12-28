@@ -213,7 +213,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                     Text(
                       l10n.appTitle,
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.brandOrange,
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
                       ),

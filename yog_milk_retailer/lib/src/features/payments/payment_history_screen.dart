@@ -59,7 +59,7 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
         ),
         title: Row(
           children: [
-            const Icon(Icons.spa_rounded, color: AppColors.brandOrange, size: 20),
+            const Icon(Icons.spa_rounded, color: Color(0xFFFFC947), size: 20),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(

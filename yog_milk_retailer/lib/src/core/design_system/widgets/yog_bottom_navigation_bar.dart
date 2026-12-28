@@ -93,7 +93,7 @@ class YogBottomNavigationBar extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: () => onTap(index),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(24),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: AnimatedContainer(
@@ -101,10 +101,14 @@ class YogBottomNavigationBar extends StatelessWidget {
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? AppColors.softLavender
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              gradient: isSelected
+                  ? const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFC947), Color(0xFFF5B731)],
+                    )
+                  : null,
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -112,7 +116,7 @@ class YogBottomNavigationBar extends StatelessWidget {
                 Icon(
                   isSelected ? activeIcon : icon,
                   color: color,
-                  size: 21,
+                  size: 20,
                 ),
                 const SizedBox(height: 2),
                 FittedBox(
@@ -123,7 +127,7 @@ class YogBottomNavigationBar extends StatelessWidget {
                       color: color,
                       fontWeight:
                           isSelected ? FontWeight.w800 : FontWeight.w600,
-                      fontSize: 11,
+                      fontSize: 10.5,
                     ),
                     child: Text(label),
                   ),

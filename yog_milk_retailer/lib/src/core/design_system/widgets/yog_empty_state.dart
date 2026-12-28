@@ -35,18 +35,42 @@ class YogEmptyState extends StatelessWidget {
               Stack(
                 alignment: Alignment.bottomRight,
                 children: [
-                  const YogDairyIllustration(
-                    variant: YogDairyIllustrationVariant.milkBottle,
-                    size: 92,
+                  Container(
+                    width: 116,
+                    height: 116,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      gradient: const RadialGradient(
+                        colors: [
+                          AppColors.surfaceCream,
+                          AppColors.surfaceContainerHigh,
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.borderSubtle),
+                    ),
+                    child: const Center(
+                      child: YogDairyIllustration(
+                        variant: YogDairyIllustrationVariant.milkBottle,
+                        size: 84,
+                      ),
+                    ),
                   ),
                   Container(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.borderSubtle),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x14173B78),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    child: Icon(icon, size: 18, color: AppColors.secondary),
+                    child: Icon(icon, size: 18, color: AppColors.brandOrange),
                   ),
                 ],
               ),

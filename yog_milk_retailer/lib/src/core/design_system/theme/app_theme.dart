@@ -60,19 +60,19 @@ class AppTheme {
         labelSmall: AppTypography.labelSmall,
       ),
 
-      // AppBar Theme (Consistent Navy Blue Header)
+      // AppBar Theme (Clean Light Header matching Reference)
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF6F9F4),
+        foregroundColor: AppColors.primary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: AppTypography.headlineSmall.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
+          color: AppColors.primary,
+          fontWeight: FontWeight.w800,
         ),
-        iconTheme: const IconThemeData(color: Colors.white, size: 22),
+        iconTheme: const IconThemeData(color: AppColors.primary, size: 22),
       ),
 
       // Card Theme

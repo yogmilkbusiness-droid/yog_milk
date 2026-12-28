@@ -37,9 +37,8 @@ class CrateQuantityStepper extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: AppColors.lightBlueBackground,
+            color: const Color(0xFFE6F0EC),
             borderRadius: AppRadius.radiusPill,
-            border: Border.all(color: AppColors.borderSubtle, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -66,6 +65,7 @@ class CrateQuantityStepper extends StatelessWidget {
               ),
               _buildStepButton(
                 icon: Icons.add,
+                isPrimaryAccent: true,
                 onTap: quantity < maxQuantity
                     ? () => onChanged(
                         (quantity + 1).clamp(minQuantity, maxQuantity),
@@ -94,22 +94,44 @@ class CrateQuantityStepper extends StatelessWidget {
   Widget _buildStepButton({
     required IconData icon,
     required VoidCallback? onTap,
+    bool isPrimaryAccent = false,
   }) {
     final isEnabled = onTap != null;
+    if (isPrimaryAccent) {
+      return InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.radiusPill,
+        child: Container(
+          width: 36,
+          height: 36,
+          margin: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: isEnabled ? AppColors.primary : AppColors.surfaceDisabled,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 18,
+            color: isEnabled ? Colors.white : AppColors.textDisabled,
+          ),
+        ),
+      );
+    }
     return InkWell(
       onTap: onTap,
-      borderRadius: AppRadius.radiusMd,
+      borderRadius: AppRadius.radiusPill,
       child: Container(
         constraints: const BoxConstraints(
-          minWidth: 42,
-          minHeight: 42,
+          minWidth: 40,
+          minHeight: 40,
         ),
         alignment: Alignment.center,
         padding: const EdgeInsets.all(AppSpacing.xs),
         child: Icon(
           icon,
-          size: 20,
-          color: isEnabled ? AppColors.secondary : AppColors.textDisabled,
+          size: 18,
+          color: isEnabled ? AppColors.primary : AppColors.textDisabled,
         ),
       ),
     );

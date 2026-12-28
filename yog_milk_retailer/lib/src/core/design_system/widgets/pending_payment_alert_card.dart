@@ -1,7 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../localization/app_localizations.dart';
-import '../tokens/app_colors.dart';
-import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 
@@ -29,65 +28,71 @@ class PendingPaymentAlertCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+        vertical: 14,
       ),
       decoration: BoxDecoration(
-        color: AppColors.statusErrorContainer,
-        borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.statusErrorBorder, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A9F1239),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+        color: const Color(0xFFFEE2E2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFEF4444), width: 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 46,
+            height: 46,
             decoration: const BoxDecoration(
-              color: AppColors.statusError,
+              color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.priority_high_rounded,
-              color: Colors.white,
-              size: 19,
+            child: CustomPaint(
+              painter: const _AlertDashedCirclePainter(
+                color: Color(0xFFDC2626),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.currency_rupee_rounded,
+                  color: Color(0xFFDC2626),
+                  size: 20,
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.debtBlockTitle,
+                  l10n.trParams(
+                    '₹{amount} due',
+                    {'amount': pendingAmount.toStringAsFixed(2)},
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleSmall.copyWith(
-                    color: AppColors.onStatusError,
+                  style: AppTypography.titleMedium.copyWith(
+                    color: const Color(0xFF9F1D2C),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.trParams(
-                    'Order #{orderCode} • ₹{amount} due ({method})',
-                    {
-                      'orderCode': orderCode,
-                      'amount': pendingAmount.toStringAsFixed(2),
-                      'method': l10n.paymentMethodLabel(paymentMethod),
-                    },
-                  ),
-                  maxLines: 2,
+                  '#$orderCode, ${l10n.paymentMethodLabel(paymentMethod)}',
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.onStatusError.withValues(alpha: 0.85),
-                    fontSize: 12,
+                    color: const Color(0xFF7F1D1D),
+                    fontSize: 12.5,
+                    height: 1.3,
+                  ),
+                ),
+                Text(
+                  l10n.tr('Pay to place new orders'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: const Color(0xFF7F1D1D),
+                    fontSize: 12.5,
                     height: 1.3,
                   ),
                 ),
@@ -95,43 +100,61 @@ class PendingPaymentAlertCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          OutlinedButton(
+          ElevatedButton(
             onPressed: onViewOrder,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.onStatusError,
-              minimumSize: const Size(0, 34),
-              side: const BorderSide(
-                color: AppColors.statusErrorBorder,
-                width: 1,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 38),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppRadius.radiusPill,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.tr('View Details'),
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.onStatusError,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 14,
-                  color: AppColors.onStatusError,
-                ),
-              ],
+            child: Text(
+              l10n.tr('View'),
+              style: AppTypography.labelSmall.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _AlertDashedCirclePainter extends CustomPainter {
+  final Color color;
+
+  const _AlertDashedCirclePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke;
+
+    final radius = math.min(size.width, size.height) / 2 - 1;
+    final center = Offset(size.width / 2, size.height / 2);
+    const dashCount = 24;
+    const sweepPerStep = (2 * math.pi) / dashCount;
+
+    for (int i = 0; i < dashCount; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        i * sweepPerStep,
+        sweepPerStep * 0.56,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AlertDashedCirclePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

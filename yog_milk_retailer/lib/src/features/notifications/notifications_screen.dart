@@ -85,7 +85,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               child: Text(
                 l10n.tr('Mark all read'),
                 style: AppTypography.titleSmall.copyWith(
-                  color: AppColors.brandOrange,
+                  color: const Color(0xFFFFC947),
                 ),
               ),
             ),

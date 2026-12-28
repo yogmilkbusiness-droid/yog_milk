@@ -112,7 +112,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                     Text(
                       l10n.appTitle,
                       style: AppTypography.displayMedium.copyWith(
-                        color: AppColors.brandOrange,
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.5,
                       ),

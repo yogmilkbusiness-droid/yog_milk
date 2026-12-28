@@ -160,7 +160,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: AppColors.brandOrange,
+                      color: Color(0xFFFFC947),
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(
@@ -266,7 +266,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           // Single Product Image (Prominent full-width hero, aspect ratio preserved)
           if (hasImage)
             Padding(
-              padding: const EdgeInsets.only(bottom: 28),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.base,
+                36,
+                AppSpacing.base,
+                28,
+              ),
               child: CachedNetworkImage(
                 imageUrl: product.imageUrl!.trim(),
                 width: double.infinity,
@@ -280,7 +285,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             )
           else
             Padding(
-              padding: const EdgeInsets.only(bottom: 28),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.base,
+                36,
+                AppSpacing.base,
+                28,
+              ),
               child: Center(child: _buildHeroFallbackIcon(product)),
             ),
 
@@ -734,8 +744,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.softLavender,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFF6D6),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -811,22 +821,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         : source.contains('cow')
         ? YogDairyIllustrationVariant.cowMilk
         : YogDairyIllustrationVariant.milkBottle;
-    return Container(
-      width: 96,
-      height: 96,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: YogDairyIllustration(variant: variant, size: 72),
+    return YogDairyIllustration(
+      variant: variant,
+      size: 220,
+      showCircularFrame: false,
     );
   }
 

@@ -51,7 +51,7 @@ class AppTypography {
 
   static const TextStyle headlineMedium = TextStyle(
     fontFamily: fontHeading,
-    fontSize: 21,
+    fontSize: 22.5,
     fontWeight: FontWeight.w800,
     letterSpacing: 0,
     height: 1.4,
@@ -60,7 +60,7 @@ class AppTypography {
 
   static const TextStyle headlineSmall = TextStyle(
     fontFamily: fontHeading,
-    fontSize: 19,
+    fontSize: 20.5,
     fontWeight: FontWeight.w800,
     letterSpacing: 0,
     height: 1.4,
@@ -70,7 +70,7 @@ class AppTypography {
   // Title Styles (Afacad)
   static const TextStyle titleLarge = TextStyle(
     fontFamily: fontBody,
-    fontSize: 18,
+    fontSize: 19.5,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.15,
     height: 1.4,
@@ -79,7 +79,7 @@ class AppTypography {
 
   static const TextStyle titleMedium = TextStyle(
     fontFamily: fontBody,
-    fontSize: 16,
+    fontSize: 17.5,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.15,
     height: 1.42,
@@ -88,7 +88,7 @@ class AppTypography {
 
   static const TextStyle titleSmall = TextStyle(
     fontFamily: fontBody,
-    fontSize: 15,
+    fontSize: 16.5,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.1,
     height: 1.4,
@@ -98,7 +98,7 @@ class AppTypography {
   // Body Styles (Afacad)
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: fontBody,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.25,
     height: 1.5,
@@ -107,7 +107,7 @@ class AppTypography {
 
   static const TextStyle bodyMedium = TextStyle(
     fontFamily: fontBody,
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.25,
     height: 1.45,
@@ -116,7 +116,7 @@ class AppTypography {
 
   static const TextStyle bodySmall = TextStyle(
     fontFamily: fontBody,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.4,
     height: 1.4,
@@ -126,7 +126,7 @@ class AppTypography {
   // Label / Button Styles (Afacad)
   static const TextStyle labelLarge = TextStyle(
     fontFamily: fontBody,
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.1,
     height: 1.3,
@@ -135,7 +135,7 @@ class AppTypography {
 
   static const TextStyle labelMedium = TextStyle(
     fontFamily: fontBody,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.2,
     height: 1.3,
@@ -144,7 +144,7 @@ class AppTypography {
 
   static const TextStyle labelSmall = TextStyle(
     fontFamily: fontBody,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.3,
     height: 1.25,
@@ -154,7 +154,7 @@ class AppTypography {
   // Numerical / Currency Emphasis (Afacad)
   static const TextStyle metricLarge = TextStyle(
     fontFamily: fontBody,
-    fontSize: 29,
+    fontSize: 30,
     fontWeight: FontWeight.w900,
     letterSpacing: -0.5,
     height: 1.2,
@@ -163,7 +163,7 @@ class AppTypography {
 
   static const TextStyle metricMedium = TextStyle(
     fontFamily: fontBody,
-    fontSize: 21,
+    fontSize: 22.5,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.2,
     height: 1.25,

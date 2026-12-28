@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 
@@ -15,11 +16,13 @@ enum YogDairyIllustrationVariant {
 class YogDairyIllustration extends StatelessWidget {
   final YogDairyIllustrationVariant variant;
   final double size;
+  final bool showCircularFrame;
 
   const YogDairyIllustration({
     super.key,
     required this.variant,
     this.size = 56,
+    this.showCircularFrame = true,
   });
 
   @override
@@ -27,7 +30,12 @@ class YogDairyIllustration extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _DairyIllustrationPainter(variant)),
+      child: CustomPaint(
+        painter: _DairyIllustrationPainter(
+          variant,
+          showCircularFrame: showCircularFrame,
+        ),
+      ),
     );
   }
 }
@@ -76,8 +84,12 @@ class YogMilkDairyCrest extends StatelessWidget {
 
 class _DairyIllustrationPainter extends CustomPainter {
   final YogDairyIllustrationVariant variant;
+  final bool showCircularFrame;
 
-  const _DairyIllustrationPainter(this.variant);
+  const _DairyIllustrationPainter(
+    this.variant, {
+    this.showCircularFrame = true,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -329,172 +341,188 @@ class _DairyIllustrationPainter extends CustomPainter {
     canvas.drawRRect(capRect, stroke);
   }
 
-  void _paintCowEmblem(Canvas canvas, Size size, double s, Paint stroke) {
-    final center = Offset(size.width / 2, size.height / 2);
+  void _paintCircularBadgeFrame(Canvas canvas, Offset center, double s) {
+    // 1. Cream-yellow outer ring
     canvas.drawCircle(
       center,
-      s * 0.45,
-      Paint()..color = AppColors.surfaceVedic,
+      s * 0.49,
+      Paint()..color = const Color(0xFFFFF4CC),
     );
-    // Subtle milk splash wave at bottom
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(center.dx, center.dy + s * 0.31),
-        width: s * 0.54,
-        height: s * 0.14,
-      ),
+    // 2. Crisp white inner circle
+    canvas.drawCircle(
+      center,
+      s * 0.425,
       Paint()..color = Colors.white,
     );
-    canvas.drawCircle(
-      Offset(center.dx + s * 0.24, center.dy - s * 0.22),
-      s * 0.09,
-      Paint()..color = AppColors.primary,
-    );
+    // 3. Golden-amber dashed border
+    final dashPaint = Paint()
+      ..color = const Color(0xFFD9A12B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (s * 0.015).clamp(1.0, 2.8)
+      ..strokeCap = StrokeCap.round;
+    const dashCount = 44;
+    const step = (2 * math.pi) / dashCount;
+    final ringRect = Rect.fromCircle(center: center, radius: s * 0.425);
+    for (int i = 0; i < dashCount; i++) {
+      canvas.drawArc(ringRect, i * step, step * 0.52, false, dashPaint);
+    }
+  }
 
+  void _paintCowEmblem(Canvas canvas, Size size, double s, Paint stroke) {
+    final center = Offset(size.width / 2, size.height / 2);
+    if (showCircularFrame) {
+      _paintCircularBadgeFrame(canvas, center, s);
+    }
+
+    final u = showCircularFrame ? s : s * 1.45;
+    const inkColor = Color(0xFF1B352D);
+    const snoutFill = Color(0xFFFADAD8);
+    final line = Paint()
+      ..color = inkColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (u * 0.030).clamp(1.8, 7.0)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // 1. Pointed horizontal triangular ears
     final leftEar = Path()
-      ..moveTo(center.dx - s * 0.20, center.dy - s * 0.12)
-      ..quadraticBezierTo(
-        center.dx - s * 0.34,
-        center.dy - s * 0.16,
-        center.dx - s * 0.28,
-        center.dy - s * 0.02,
-      )
+      ..moveTo(center.dx - u * 0.14, center.dy - u * 0.06)
+      ..lineTo(center.dx - u * 0.27, center.dy - u * 0.05)
+      ..lineTo(center.dx - u * 0.15, center.dy + u * 0.03)
       ..close();
     final rightEar = Path()
-      ..moveTo(center.dx + s * 0.20, center.dy - s * 0.12)
-      ..quadraticBezierTo(
-        center.dx + s * 0.34,
-        center.dy - s * 0.16,
-        center.dx + s * 0.28,
-        center.dy - s * 0.02,
-      )
+      ..moveTo(center.dx + u * 0.14, center.dy - u * 0.06)
+      ..lineTo(center.dx + u * 0.27, center.dy - u * 0.05)
+      ..lineTo(center.dx + u * 0.15, center.dy + u * 0.03)
       ..close();
-    canvas.drawPath(leftEar, Paint()..color = AppColors.primaryContainer);
-    canvas.drawPath(rightEar, Paint()..color = AppColors.primaryContainer);
-    canvas.drawPath(leftEar, stroke);
-    canvas.drawPath(rightEar, stroke);
+    canvas.drawPath(leftEar, Paint()..color = Colors.white);
+    canvas.drawPath(rightEar, Paint()..color = Colors.white);
+    canvas.drawPath(leftEar, line);
+    canvas.drawPath(rightEar, line);
 
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(center.dx - s * 0.16, center.dy - s * 0.20),
-        width: s * 0.14,
-        height: s * 0.16,
-      ),
-      2.2,
-      2.2,
-      false,
-      stroke,
-    );
-    canvas.drawArc(
-      Rect.fromCenter(
-        center: Offset(center.dx + s * 0.16, center.dy - s * 0.20),
-        width: s * 0.14,
-        height: s * 0.16,
-      ),
-      -1.2,
-      2.2,
-      false,
-      stroke,
-    );
+    // 2. Curved upward U-shaped horns
+    final leftHorn = Path()
+      ..moveTo(center.dx - u * 0.11, center.dy - u * 0.12)
+      ..quadraticBezierTo(
+        center.dx - u * 0.20,
+        center.dy - u * 0.14,
+        center.dx - u * 0.19,
+        center.dy - u * 0.23,
+      );
+    final rightHorn = Path()
+      ..moveTo(center.dx + u * 0.11, center.dy - u * 0.12)
+      ..quadraticBezierTo(
+        center.dx + u * 0.20,
+        center.dy - u * 0.14,
+        center.dx + u * 0.19,
+        center.dy - u * 0.23,
+      );
+    canvas.drawPath(leftHorn, line);
+    canvas.drawPath(rightHorn, line);
 
+    // 3. Rounded white head
     final head = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: center, width: s * 0.42, height: s * 0.44),
-      Radius.circular(s * 0.16),
+      Rect.fromCenter(
+        center: Offset(center.dx, center.dy + u * 0.02),
+        width: u * 0.30,
+        height: u * 0.34,
+      ),
+      Radius.circular(u * 0.14),
     );
     canvas.drawRRect(head, Paint()..color = Colors.white);
-    canvas.drawRRect(head, stroke);
+    canvas.drawRRect(head, line);
 
-    final muzzle = RRect.fromRectAndRadius(
+    // 4. Soft pink snout
+    final snout = RRect.fromRectAndRadius(
       Rect.fromCenter(
-        center: Offset(center.dx, center.dy + s * 0.12),
-        width: s * 0.34,
-        height: s * 0.18,
+        center: Offset(center.dx, center.dy + u * 0.105),
+        width: u * 0.22,
+        height: u * 0.125,
       ),
-      Radius.circular(s * 0.09),
+      Radius.circular(u * 0.062),
     );
-    canvas.drawRRect(muzzle, Paint()..color = AppColors.primaryContainer);
-    canvas.drawRRect(muzzle, stroke);
+    canvas.drawRRect(snout, Paint()..color = snoutFill);
+    canvas.drawRRect(snout, line);
 
-    final dot = Paint()..color = AppColors.textPrimary;
-    canvas.drawCircle(Offset(center.dx - s * 0.09, center.dy - s * 0.04), s * 0.026, dot);
-    canvas.drawCircle(Offset(center.dx + s * 0.09, center.dy - s * 0.04), s * 0.026, dot);
-    canvas.drawCircle(Offset(center.dx - s * 0.06, center.dy + s * 0.12), s * 0.022, dot);
-    canvas.drawCircle(Offset(center.dx + s * 0.06, center.dy + s * 0.12), s * 0.022, dot);
+    // 5. Eyes & nostrils
+    final dot = Paint()..color = inkColor;
+    canvas.drawCircle(Offset(center.dx - u * 0.065, center.dy - u * 0.025), u * 0.015, dot);
+    canvas.drawCircle(Offset(center.dx + u * 0.065, center.dy - u * 0.025), u * 0.015, dot);
+    canvas.drawCircle(Offset(center.dx - u * 0.038, center.dy + u * 0.105), u * 0.013, dot);
+    canvas.drawCircle(Offset(center.dx + u * 0.038, center.dy + u * 0.105), u * 0.013, dot);
   }
 
   void _paintBuffaloEmblem(Canvas canvas, Size size, double s, Paint stroke) {
     final center = Offset(size.width / 2, size.height / 2);
-    canvas.drawCircle(
-      center,
-      s * 0.45,
-      Paint()..color = AppColors.surfaceVedic,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(center.dx, center.dy + s * 0.31),
-        width: s * 0.54,
-        height: s * 0.14,
-      ),
-      Paint()..color = Colors.white,
-    );
+    if (showCircularFrame) {
+      _paintCircularBadgeFrame(canvas, center, s);
+    }
 
-    final hornPaint = Paint()
-      ..color = AppColors.textPrimary
+    final u = showCircularFrame ? s : s * 1.45;
+    const inkColor = Color(0xFF1B352D);
+    const snoutFill = Color(0xFFFADAD8);
+    final line = Paint()
+      ..color = inkColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = (s * 0.062).clamp(1.8, 3.6)
+      ..strokeWidth = (u * 0.030).clamp(1.8, 7.0)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // 1. Thick curved drooping buffalo horns
+    final hornPaint = Paint()
+      ..color = inkColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (u * 0.042).clamp(2.2, 9.5)
       ..strokeCap = StrokeCap.round;
     final leftHorn = Path()
-      ..moveTo(center.dx - s * 0.12, center.dy - s * 0.16)
+      ..moveTo(center.dx - u * 0.12, center.dy - u * 0.10)
       ..quadraticBezierTo(
-        center.dx - s * 0.38,
-        center.dy - s * 0.24,
-        center.dx - s * 0.30,
-        center.dy - s * 0.02,
+        center.dx - u * 0.25,
+        center.dy - u * 0.16,
+        center.dx - u * 0.24,
+        center.dy + u * 0.02,
       );
     final rightHorn = Path()
-      ..moveTo(center.dx + s * 0.12, center.dy - s * 0.16)
+      ..moveTo(center.dx + u * 0.12, center.dy - u * 0.10)
       ..quadraticBezierTo(
-        center.dx + s * 0.38,
-        center.dy - s * 0.24,
-        center.dx + s * 0.30,
-        center.dy - s * 0.02,
+        center.dx + u * 0.25,
+        center.dy - u * 0.16,
+        center.dx + u * 0.24,
+        center.dy + u * 0.02,
       );
     canvas.drawPath(leftHorn, hornPaint);
     canvas.drawPath(rightHorn, hornPaint);
 
+    // 2. Rounded white head
     final head = RRect.fromRectAndRadius(
       Rect.fromCenter(
-        center: Offset(center.dx, center.dy + s * 0.03),
-        width: s * 0.40,
-        height: s * 0.42,
+        center: Offset(center.dx, center.dy + u * 0.02),
+        width: u * 0.30,
+        height: u * 0.34,
       ),
-      Radius.circular(s * 0.15),
+      Radius.circular(u * 0.14),
     );
     canvas.drawRRect(head, Paint()..color = Colors.white);
-    canvas.drawRRect(head, stroke);
+    canvas.drawRRect(head, line);
 
-    canvas.drawCircle(
-      Offset(center.dx, center.dy - s * 0.08),
-      s * 0.055,
-      Paint()..color = AppColors.primary,
-    );
-
-    final muzzle = RRect.fromRectAndRadius(
+    // 3. Soft pink snout
+    final snout = RRect.fromRectAndRadius(
       Rect.fromCenter(
-        center: Offset(center.dx, center.dy + s * 0.15),
-        width: s * 0.32,
-        height: s * 0.16,
+        center: Offset(center.dx, center.dy + u * 0.105),
+        width: u * 0.22,
+        height: u * 0.125,
       ),
-      Radius.circular(s * 0.08),
+      Radius.circular(u * 0.062),
     );
-    canvas.drawRRect(muzzle, Paint()..color = AppColors.primaryContainer);
-    canvas.drawRRect(muzzle, stroke);
+    canvas.drawRRect(snout, Paint()..color = snoutFill);
+    canvas.drawRRect(snout, line);
 
-    final dot = Paint()..color = AppColors.textPrimary;
-    canvas.drawCircle(Offset(center.dx - s * 0.09, center.dy + s * 0.0), s * 0.025, dot);
-    canvas.drawCircle(Offset(center.dx + s * 0.09, center.dy + s * 0.0), s * 0.025, dot);
-    canvas.drawCircle(Offset(center.dx - s * 0.055, center.dy + s * 0.15), s * 0.02, dot);
-    canvas.drawCircle(Offset(center.dx + s * 0.055, center.dy + s * 0.15), s * 0.02, dot);
+    // 4. Eyes & nostrils
+    final dot = Paint()..color = inkColor;
+    canvas.drawCircle(Offset(center.dx - u * 0.065, center.dy - u * 0.025), u * 0.015, dot);
+    canvas.drawCircle(Offset(center.dx + u * 0.065, center.dy - u * 0.025), u * 0.015, dot);
+    canvas.drawCircle(Offset(center.dx - u * 0.038, center.dy + u * 0.105), u * 0.013, dot);
+    canvas.drawCircle(Offset(center.dx + u * 0.038, center.dy + u * 0.105), u * 0.013, dot);
   }
 
   void _drawMilkDrop(
@@ -525,7 +553,8 @@ class _DairyIllustrationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DairyIllustrationPainter oldDelegate) =>
-      oldDelegate.variant != variant;
+      oldDelegate.variant != variant ||
+      oldDelegate.showCircularFrame != showCircularFrame;
 }
 
 /// Gentle milk-drop pulse indicator for loading and empty states.

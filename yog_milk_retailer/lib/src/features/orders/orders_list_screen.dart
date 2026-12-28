@@ -99,24 +99,19 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
         child: SafeArea(
           child: Column(
           children: [
-            // 1. Navy Header with search and category tabs
+            // 1. Light Header with search, amber-orange filter pills, and orange wave
             Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.primary, AppColors.secondary],
-                ),
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(24),
-                ),
+              color: Colors.transparent,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.base,
+                AppSpacing.base,
+                AppSpacing.base,
+                AppSpacing.xs,
               ),
-              padding: const EdgeInsets.all(AppSpacing.base),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
                         child: Column(
@@ -125,35 +120,19 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                             Text(
                               l10n.tr('Your Orders'),
                               style: AppTypography.headlineMedium.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 24,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
                               l10n.tr('Fresh milk sent every morning'),
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.primaryContainer,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/images/yog_milk_logo.png',
-                            width: 40,
-                            height: 40,
-                            fit: BoxFit.cover,
-                          ),
                         ),
                       ),
                     ],
@@ -216,7 +195,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const YogOrangeWaveDivider(),
 
             // 2. Orders List
             Expanded(
@@ -305,12 +284,19 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primary
-                : AppColors.surfaceVedic,
+            gradient: isSelected
+                ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFC947), Color(0xFFF5B731)],
+                  )
+                : null,
+            color: isSelected ? null : Colors.white,
             borderRadius: AppRadius.radiusPill,
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.borderSubtle,
+              color: isSelected
+                  ? const Color(0xFFF5B731)
+                  : AppColors.borderSubtle,
             ),
           ),
           child: Row(
@@ -319,9 +305,9 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                 label,
                 style: AppTypography.labelSmall.copyWith(
                   color: isSelected
-                      ? AppColors.onPrimary
+                      ? AppColors.primary
                       : AppColors.textSecondary,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 6),
@@ -329,8 +315,8 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.secondary
-                      : AppColors.surfaceContainerHigh,
+                      ? Colors.white.withValues(alpha: 0.7)
+                      : const Color(0xFFFFF6D6),
                   borderRadius: AppRadius.radiusPill,
                 ),
                 child: Text(
@@ -338,9 +324,7 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: isSelected
-                        ? AppColors.onPrimary
-                        : AppColors.onPrimaryContainer,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -356,16 +340,28 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
     final isPaymentPending =
         order.paymentStatus == PaymentLifecycleStatus.pending;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs,
-            vertical: AppSpacing.md,
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.base),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isPaymentPending
+              ? AppColors.statusWarningBorder
+              : AppColors.borderSubtle,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A142F68),
+            blurRadius: 12,
+            offset: Offset(0, 3),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // Row 1: Order Code, Copy Icon, Date
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -621,31 +617,65 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                    height: 36,
-                    child: YogButton.outline(
-                      label: l10n.tr('Details'),
-                      height: 36,
-                      isFullWidth: false,
-                      onPressed: () {
-                        context.push('/orders/${order.id}');
-                      },
+                  OutlinedButton(
+                    onPressed: () {
+                      context.push('/orders/${order.id}');
+                    },
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.textPrimary,
+                      minimumSize: const Size(0, 34),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      side: const BorderSide(color: AppColors.borderSubtle),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadius.radiusPill,
+                      ),
+                    ),
+                    child: Text(
+                      l10n.tr('Details'),
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  SizedBox(
-                    height: 36,
-                    child: YogButton(
-                      label: l10n.tr('Track'),
-                      icon: const Icon(
-                        Icons.location_searching_rounded,
-                        size: 14,
-                      ),
-                      height: 36,
-                      isFullWidth: false,
-                      onPressed: () {
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
                         context.push('/orders/${order.id}/tracking');
                       },
+                      borderRadius: AppRadius.radiusPill,
+                      child: Ink(
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFFFC947), Color(0xFFF5B731)],
+                          ),
+                          borderRadius: AppRadius.radiusPill,
+                        ),
+                        child: Center(
+                          child: Text(
+                            l10n.tr('Track'),
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -654,9 +684,6 @@ class _OrdersListScreenState extends ConsumerState<OrdersListScreen> {
           ),
         ],
       ),
-        ),
-        const Divider(height: 1, color: AppColors.borderSubtle),
-      ],
     );
   }
 }

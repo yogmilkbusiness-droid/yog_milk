@@ -130,11 +130,11 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         },
       ),
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF7F8FC),
+        foregroundColor: AppColors.primary,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.primary),
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -144,9 +144,9 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               l10n.invoices,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+              style: AppTypography.titleLarge.copyWith(
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
               ),
             ),
             Text(
@@ -154,15 +154,15 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.primaryContainer,
-                fontSize: 10,
+                color: AppColors.textSecondary,
+                fontSize: 10.5,
               ),
             ),
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
             tooltip: l10n.retryLabel,
             onPressed: () => notifier.refresh(),
           ),
@@ -185,8 +185,6 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               meta.isLiveBacked ? meta.stats.totalDue : 0,
               pendingCount,
             ),
-            const SizedBox(height: AppSpacing.md),
-            _buildSearchBar(l10n),
             const SizedBox(height: AppSpacing.sm),
             _buildFilterPills(
               l10n,
@@ -195,8 +193,12 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
               pendingCount,
             ),
             const SizedBox(height: AppSpacing.xs),
+            const YogOrangeWaveDivider(),
+            const SizedBox(height: AppSpacing.xs),
+            _buildSearchBar(l10n),
+            const SizedBox(height: AppSpacing.xs),
             _buildDateFilterChips(l10n),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
 
             if (meta.isLoading && displayedInvoices.isEmpty)
               _buildLoadingSkeleton()
@@ -251,14 +253,21 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: pendingCount > 0
+              ? const [Color(0xFFC93B4B), Color(0xFF9F1D2C)]
+              : const [AppColors.primary, Color(0xFF0E2552)],
+        ),
         borderRadius: AppRadius.radiusXl,
-        border: Border.all(color: AppColors.borderSubtle),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x0A142F68),
-            blurRadius: 14,
-            offset: Offset(0, 4),
+            color: pendingCount > 0
+                ? const Color(0x26C93B4B)
+                : const Color(0x22173B78),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -273,7 +282,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 Text(
                   l10n.invoiceTotalLabel,
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textMuted,
+                    color: Colors.white.withValues(alpha: 0.78),
                     fontSize: 11,
                   ),
                 ),
@@ -285,7 +294,8 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                     '₹${totalBilled.toStringAsFixed(2)}',
                     style: AppTypography.headlineSmall.copyWith(
                       fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
+                      color: Colors.white,
+                      fontSize: 24,
                     ),
                   ),
                 ),
@@ -293,7 +303,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 Text(
                   '$totalCount ${l10n.invoices}',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textMuted,
+                    color: Colors.white.withValues(alpha: 0.78),
                     fontSize: 11,
                   ),
                 ),
@@ -304,10 +314,17 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
+                  gradient: pendingCount > 0
+                      ? const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFC947), Color(0xFFF5B731)],
+                        )
+                      : null,
                   color: pendingCount > 0
-                      ? AppColors.statusWarningContainer
+                      ? null
                       : AppColors.statusSuccessContainer,
                   borderRadius: AppRadius.radiusPill,
                 ),
@@ -317,10 +334,10 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                       : l10n.tr('All Settled'),
                   style: AppTypography.labelSmall.copyWith(
                     color: pendingCount > 0
-                        ? AppColors.onStatusWarning
+                        ? AppColors.primary
                         : AppColors.onStatusSuccess,
                     fontWeight: FontWeight.w800,
-                    fontSize: 10,
+                    fontSize: 10.5,
                   ),
                 ),
               ),
@@ -329,7 +346,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 Text(
                   '${l10n.outstandingBalanceLabel}: ₹${totalDue.toStringAsFixed(2)}',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.onStatusWarning,
+                    color: const Color(0xFFFFE4E6),
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
                   ),
@@ -415,19 +432,21 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 style: AppTypography.labelSmall.copyWith(
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected
-                      ? AppColors.onPrimary
+                      ? AppColors.primary
                       : AppColors.textPrimary,
                 ),
               ),
               selected: isSelected,
               onSelected: (_) => _onStatusSelected(f['id']!),
-              selectedColor: AppColors.primary,
+              selectedColor: const Color(0xFFFFC947),
               backgroundColor: Colors.white,
-              checkmarkColor: AppColors.onPrimary,
+              checkmarkColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: AppRadius.radiusPill,
                 side: BorderSide(
-                  color: isSelected ? AppColors.primary : AppColors.borderSubtle,
+                  color: isSelected
+                      ? const Color(0xFFF5B731)
+                      : AppColors.borderSubtle,
                 ),
               ),
             ),
@@ -541,7 +560,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                       l10n.outstandingBalanceLabel,
                       '₹${inv.amountDue.toStringAsFixed(2)}',
                       inv.amountDue > 0
-                          ? AppColors.onStatusWarning
+                          ? AppColors.statusError
                           : AppColors.textMuted,
                     ),
                   ),
@@ -610,12 +629,12 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
         ? AppColors.statusErrorContainer
         : inv.isSettled
             ? AppColors.statusSuccessContainer
-            : AppColors.statusWarningContainer;
+            : AppColors.statusErrorContainer;
     final fg = inv.isVoided
         ? AppColors.onStatusError
         : inv.isSettled
             ? AppColors.onStatusSuccess
-            : AppColors.onStatusWarning;
+            : AppColors.onStatusError;
     final label = inv.isVoided
         ? l10n.tr('VOIDED')
         : inv.isSettled

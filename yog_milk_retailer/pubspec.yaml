@@ -48,6 +48,8 @@ flutter:
     - assets/images/onboarding_farm_purity.jpg
     - assets/images/onboarding_booth_dispatch.jpg
     - assets/images/onboarding_crate_bills.jpg
+    - assets/images/cow_milk_illustration.png
+    - assets/images/buffalo_milk_illustration.png
 
   fonts:
     - family: Philosopher

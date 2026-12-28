@@ -38,7 +38,7 @@ class AppColors {
   static const Color paleNavyTint = Color(0xFFE4EAFE);
 
   // Soft Lavender (#EEF2FF) Background & Pure White (#FFFFFF) Surfaces
-  static const Color background = Color(0xFFEEF2FF);
+  static const Color background = Color(0xFFF6F9F4);
   static const Color surfaceVedic = Color(0xFFFFF7E8);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceContainerLow = Color(0xFFEEF2FF);

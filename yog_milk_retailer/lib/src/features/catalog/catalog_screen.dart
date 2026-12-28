@@ -11,7 +11,6 @@ import '../../core/design_system/widgets/yog_dairy_artwork.dart';
 import '../../core/design_system/widgets/yog_empty_state.dart';
 import '../../core/design_system/widgets/yog_product_card.dart';
 import '../../core/localization/app_localizations.dart';
-import '../../core/mock_engine/auth_controller.dart';
 import '../../core/mock_engine/cart_controller.dart';
 import '../../core/mock_engine/catalog_controller.dart';
 import '../../core/mock_engine/contracts/catalog_repository.dart';
@@ -69,9 +68,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final cartNotifier = ref.read(cartProvider.notifier);
     final catalogState = ref.watch(catalogProvider);
     final scheduleState = ref.watch(scheduleProvider);
-    final authState = ref.watch(authControllerProvider);
-    final retailer = authState.profile;
-    final area = retailer?.area ?? 'Kothrud, Pune';
 
     // Filter approved Cow & Buffalo milk products by search query, category, fat content, and stock availability
     final approvedProducts = catalogState.retailerProducts;
@@ -161,6 +157,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       ),
       body: YogAmbientBackground(
         child: SafeArea(
+          top: false,
           child: Stack(
           children: [
             // Main Scrollable Content
@@ -173,147 +170,79 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
               },
               child: CustomScrollView(
                 slivers: [
-                  // 1. Dawn Batch Status Bar
+                  // 1. Navy Header extending through status bar (matches Profile header)
                   SliverToBoxAdapter(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.base,
-                        vertical: AppSpacing.xs,
-                      ),
-                      color: AppColors.infoLightBlue.withValues(alpha: 0.55),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.statusInfo,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    l10n.tr('Morning Batch Ready · Kept Cold at 4°C'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.onInfoLightBlue,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                      color: AppColors.primary,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.base,
+                            vertical: AppSpacing.sm,
                           ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Icon(
-                                Icons.location_on_rounded,
-                                size: 14,
-                                color: AppColors.onInfoLightBlue,
-                              ),
-                              const SizedBox(width: 2),
-                              Text(
-                                area,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.onInfoLightBlue,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // 2. Navy Header with Brand & Cart Icon
-                  SliverToBoxAdapter(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.base,
-                        vertical: AppSpacing.md,
-                      ),
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [AppColors.primary, AppColors.secondary],
-                        ),
-                        borderRadius: BorderRadius.vertical(
-                          bottom: Radius.circular(24),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 38,
-                                  height: 38,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: ClipOval(
-                                    child: Image.asset(
-                                      'assets/images/yog_milk_logo.png',
-                                      width: 38,
-                                      height: 38,
-                                      fit: BoxFit.cover,
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: ClipOval(
+                                        child: Image.asset(
+                                          'assets/images/yog_milk_logo.png',
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.tr('Yog Milk'),
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.titleMedium
-                                            .copyWith(
-                                              fontSize: 21,
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w800,
-                                            ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.tr('Yog Milk'),
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.titleLarge
+                                                .copyWith(
+                                                  fontSize: 21,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: Colors.white,
+                                                  letterSpacing: -0.3,
+                                                ),
+                                          ),
+                                          Text(
+                                            l10n.tr('FRESH DAIRY WHOLESALE'),
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.labelSmall
+                                                .copyWith(
+                                                  color: AppColors
+                                                      .primaryContainer,
+                                                  fontSize: 8.5,
+                                                  letterSpacing: 0.8,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                        ],
                                       ),
-                                      Text(
-                                        l10n.tr('FROM NATURE TO NOURISH YOU'),
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.labelSmall
-                                            .copyWith(
-                                              color: AppColors.primaryContainer,
-                                              fontSize: 9,
-                                              letterSpacing: 0.5,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
                           Row(
                             children: [
                               IconButton(
                                 icon: Icon(
                                   Icons.bolt_rounded,
                                   color: scheduleState.isWindowOpen
-                                      ? AppColors.brandOrange
+                                      ? const Color(0xFFFFC947)
                                       : AppColors.primaryContainer,
                                 ),
                                 tooltip: scheduleState.isWindowOpen
@@ -340,7 +269,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: const BoxDecoration(
-                                          color: AppColors.amberGold,
+                                          color: Color(0xFFFFC947),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Text(
@@ -359,6 +288,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           ),
                         ],
                       ),
+                        ),
+                      ),
                     ),
                   ),
 
@@ -368,7 +299,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       color: Colors.white,
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.base,
-                        0,
+                        AppSpacing.sm,
                         AppSpacing.base,
                         AppSpacing.sm,
                       ),
@@ -538,74 +469,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     ),
                   ),
 
-                  // 5. Dawn Guarantee Ribbon (Boxless)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.base,
-                        AppSpacing.sm,
-                        AppSpacing.base,
-                        AppSpacing.xs,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 2,
-                          vertical: AppSpacing.xs,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.wb_twilight_rounded,
-                                    size: 16,
-                                    color: AppColors.secondary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      l10n.tr(
-                                        'Order by 5:00 PM for 5:30 AM Morning Delivery',
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.labelSmall.copyWith(
-                                        color: AppColors.textPrimary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.secondary.withValues(
-                                  alpha: 0.1,
-                                ),
-                                borderRadius: AppRadius.radiusPill,
-                              ),
-                              child: Text(
-                                l10n.tr('YogMilk Pure'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.secondary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  const SliverToBoxAdapter(
+                    child: YogOrangeWaveDivider(),
                   ),
 
                   if (!scheduleState.isWindowOpen)
@@ -814,12 +679,19 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                                 width: 34,
                                 height: 34,
                                 decoration: const BoxDecoration(
-                                  color: AppColors.amberGold,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xFFFFC947),
+                                      Color(0xFFF5B731),
+                                    ],
+                                  ),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   Icons.water_drop_rounded,
-                                  color: Colors.white,
+                                  color: AppColors.primary,
                                   size: 18,
                                 ),
                               ),

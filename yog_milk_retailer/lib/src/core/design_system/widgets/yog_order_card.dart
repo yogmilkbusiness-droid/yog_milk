@@ -35,119 +35,173 @@ class YogOrderCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isPaymentPending = paymentStatus.toUpperCase() == 'PENDING';
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs,
-            vertical: AppSpacing.md,
-          ),
-          child: Column(
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.base),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF6D6),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Row 1: Order Code, Date & Status Pill
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            // Row 1: Order Code, Date & Order Status Badge
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '#$orderCode',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                        ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '#$orderCode',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.titleSmall.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
                       ),
-                      Text(
-                        formattedDate,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textMuted,
-                        ),
+                    ),
+                    Text(
+                      formattedDate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.textMuted,
+                        fontSize: 11.5,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                YogStatusBadge(status: orderStatus),
-              ],
-            ),
-            const Divider(height: AppSpacing.lg),
-
-            // Row 2: Items Summary
-            Text(
-              itemsSummary,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textPrimary,
-                height: 1.4,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Row 3: Payment status and Amount
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            '${l10n.paymentMethodLabel(paymentMethod)} • ',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          YogStatusBadge(
-                            status: paymentStatus,
-                            customLabel: isPaymentPending
-                                ? l10n.tr('Payment Due')
-                                : l10n.tr('Paid'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '₹${totalAmount.toStringAsFixed(2)}',
-                          style: AppTypography.metricMedium,
-                        ),
-                      ),
-                    ],
+              const SizedBox(width: AppSpacing.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFDF0D5),
+                  borderRadius: AppRadius.radiusPill,
+                ),
+                child: Text(
+                  '• ${l10n.statusLabel(orderStatus)}',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: const Color(0xFF9A5A1A),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11.5,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                SizedBox(
-                  height: 36,
-                  child: YogButton(
-                    label: l10n.tr('Details'),
-                    variant: YogButtonVariant.outline,
-                    height: 36,
-                    isFullWidth: false,
-                    onPressed: onViewDetails,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            height: 1,
+            child: CustomPaint(
+              painter: _DashedLinePainter(color: const Color(0xFFE5D29A)),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            itemsSummary,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Text(
+                '${l10n.paymentMethodLabel(paymentMethod)}, ',
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 11.5,
+                ),
+              ),
+              Text(
+                isPaymentPending
+                    ? l10n.tr('Payment due')
+                    : l10n.statusLabel(paymentStatus),
+                style: AppTypography.labelSmall.copyWith(
+                  color: isPaymentPending
+                      ? const Color(0xFF9A5A1A)
+                      : AppColors.statusSuccess,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                '₹${totalAmount.toStringAsFixed(2)}',
+                style: AppTypography.headlineSmall.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 19,
+                ),
+              ),
+              OutlinedButton(
+                onPressed: onViewDetails,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppColors.primary,
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 6,
+                  ),
+                  side: const BorderSide(color: AppColors.primary, width: 1.2),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.radiusPill,
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+                child: Text(
+                  l10n.tr('Details'),
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      const Divider(height: 1, color: AppColors.borderSubtle),
-    ],
     );
   }
+}
+
+class _DashedLinePainter extends CustomPainter {
+  final Color color;
+
+  const _DashedLinePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.1;
+    const dashWidth = 4.0;
+    const dashSpace = 4.0;
+    double x = 0;
+    while (x < size.width) {
+      canvas.drawLine(Offset(x, 0), Offset(x + dashWidth, 0), paint);
+      x += dashWidth + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

@@ -129,7 +129,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: AppColors.brandOrange,
+                        color: Color(0xFFFFC947),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -153,7 +153,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: const BoxDecoration(
-                        color: AppColors.brandOrange,
+                        color: Color(0xFFFFC947),
                         shape: BoxShape.circle,
                       ),
                       constraints: const BoxConstraints(
@@ -220,7 +220,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             defaultAddress: defaultAddress.fullAddress,
             l10n: l10n,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
+          const YogOrangeWaveDivider(),
+          const SizedBox(height: AppSpacing.sm),
 
           // 2. GROUP 1: Orders & Finance
           _buildSectionHeader(l10n.ordersFinance),
@@ -502,14 +504,21 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFE8F0FF),
+            Color(0xFFF3EBFF),
+          ],
+        ),
         borderRadius: AppRadius.radiusXl,
         border: Border.all(color: AppColors.borderSubtle),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x062B2118),
-            blurRadius: 10,
-            offset: Offset(0, 3),
+            color: Color(0x0D173B78),
+            blurRadius: 14,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -661,7 +670,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.base, vertical: 10),
             decoration: const BoxDecoration(
-              color: AppColors.surfaceVedic,
+              color: Color(0xFFFFF4DC),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               border: Border(
                 top: BorderSide(color: AppColors.borderSubtle),
@@ -775,7 +784,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: AppColors.softLavender,
+                color: const Color(0xFFFFF6D6),
                 borderRadius: AppRadius.radiusMd,
               ),
               child:

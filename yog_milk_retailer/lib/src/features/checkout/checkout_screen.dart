@@ -104,7 +104,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
         title: Row(
           children: [
-            const Icon(Icons.spa_rounded, color: AppColors.brandOrange, size: 20),
+            const Icon(Icons.spa_rounded, color: Color(0xFFFFC947), size: 20),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
@@ -133,7 +133,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               children: [
                 const Icon(
                   Icons.lock_rounded,
-                  color: AppColors.brandOrange,
+                  color: Color(0xFFFFC947),
                   size: 14,
                 ),
                 const SizedBox(width: 4),

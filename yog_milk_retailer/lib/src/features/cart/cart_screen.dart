@@ -107,7 +107,7 @@ class CartScreen extends ConsumerWidget {
               children: [
                 const Icon(
                   Icons.wb_twilight_rounded,
-                  color: AppColors.brandOrange,
+                  color: Color(0xFFFFC947),
                   size: 14,
                 ),
                 const SizedBox(width: 4),
@@ -489,9 +489,8 @@ class CartScreen extends ConsumerWidget {
                     Container(
                       height: 36,
                       decoration: BoxDecoration(
-                        color: AppColors.lightBlueBackground,
+                        color: const Color(0xFFE6F0EC),
                         borderRadius: AppRadius.radiusPill,
-                        border: Border.all(color: AppColors.borderSubtle),
                       ),
                       child: Row(
                         children: [
