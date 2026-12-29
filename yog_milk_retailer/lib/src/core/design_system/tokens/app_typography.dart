@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 /// Centralized Typography tokens for YOG MILK.
-/// Headings: Philosopher
-/// Body / Interface / Numerals: Afacad
+/// Unified Font Family across entire app: Philosopher (Regular & Bold)
 class AppTypography {
   AppTypography._();
 
   static const String fontHeading = 'Philosopher';
-  static const String fontBody = 'Afacad';
+  static const String fontBody = 'Philosopher';
 
   // Display Styles (Philosopher)
   static const TextStyle displayLarge = TextStyle(
